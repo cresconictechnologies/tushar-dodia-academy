@@ -8,11 +8,11 @@
   <div class="container">
     <div style="display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px;">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
-      <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.95rem;">100-Slide Documentary Portfolio &middot; Mr. Tushar Dodia in Action</div>
+      <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.95rem;">{{ cms.gallery_page.hero_badge if cms and cms.gallery_page and cms.gallery_page.hero_badge else '100-Slide Documentary Portfolio &middot; Mr. Tushar Dodia in Action' }}</div>
     </div>
-    <h1 class="page-hero-title">Visual Evidence of Transformation</h1>
+    <h1 class="page-hero-title">{{ cms.gallery_page.hero_title if cms and cms.gallery_page and cms.gallery_page.hero_title else 'Visual Evidence of Transformation' }}</h1>
     <p class="page-hero-subtitle">
-      Explore high-resolution documentary photographs covering corporate bank leadership, university lectures, parenting seminars, and national felicitations across Maharashtra and India.
+      {{ cms.gallery_page.hero_subtitle if cms and cms.gallery_page and cms.gallery_page.hero_subtitle else 'Explore high-resolution documentary photographs covering corporate bank leadership, university lectures, parenting seminars, and national felicitations across Maharashtra and India.' }}
     </p>
   </div>
 </section>

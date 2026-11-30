@@ -109,13 +109,13 @@
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
           <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
           <div>
-            <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--royal-navy);">TUSHAR DODIA</div>
-            <div style="color: var(--saffron-dark); font-size: 0.76rem; letter-spacing: 0.5px; font-weight: 800;">BE COMP GOLD MEDALIST · CFA · FRM · DIRECTOR</div>
+            <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--royal-navy);">{{ cms.footer.brand_name if cms and cms.footer and cms.footer.brand_name else 'TUSHAR DODIA' }}</div>
+            <div style="color: var(--saffron-dark); font-size: 0.76rem; letter-spacing: 0.5px; font-weight: 800;">{{ cms.footer.brand_title if cms and cms.footer and cms.footer.brand_title else 'BE COMP GOLD MEDALIST · CFA · FRM · DIRECTOR' }}</div>
           </div>
         </div>
         <p class="footer-brand-desc">
-          "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।"<br>
-          Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership &amp; Mahabharata situational strategy.
+          "{{ cms.footer.quote if cms and cms.footer and cms.footer.quote else 'सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।' }}"<br>
+          {{ cms.footer.tagline if cms and cms.footer and cms.footer.tagline else 'Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership & Mahabharata situational strategy.' }}
         </p>
         <div class="footer-social-row">
           <a href="{{ cms.contact.youtube_channel if cms and cms.contact and cms.contact.youtube_channel else 'https://www.youtube.com/@TusharDodia' }}" target="_blank" class="footer-social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
@@ -190,7 +190,7 @@
     </div>
 
     <div class="container footer-bottom">
-      <div>&copy; 2026 Mr. Tushar Dodia &amp; Dodia Academy · All Rights Reserved.</div>
+      <div>{{ cms.footer.copyright if cms and cms.footer and cms.footer.copyright else '&copy; 2026 Mr. Tushar Dodia &amp; Dodia Academy · All Rights Reserved.' }}</div>
       <div>
         Director DIN: 10265315 · Dhanpragati Urban Nidhi Ltd · 
         {% if is_admin %}

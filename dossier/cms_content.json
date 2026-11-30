@@ -26,6 +26,87 @@
     "summary_p1": "I spent 8 years in the corporate financial nerve centers of Mumbai and Pune — engineering enterprise software at Persistent Systems, optimizing payment networks at FIS Global, and commanding financial workflows at Citicorp.",
     "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development."
   },
+  "philosophy": {
+    "signature_quote": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
+    "signature_author": "MR. TUSHAR DODIA",
+    "ram_title": "Lord Ram: The Maryada",
+    "ram_desc": "Maryada, servant leadership, and unyielding duty in institutional governance.",
+    "krishna_title": "Lord Krishna: Dynamic Realpolitik",
+    "krishna_desc": "Gita 2.47 Nishkama Karma, dynamic strategy, and overcoming execution gaps.",
+    "shivaji_title": "Chhatrapati Shivaji Maharaj: Grounded Grit",
+    "shivaji_desc": "Mawala empowerment, moral fortitude, and 'Training Through Trekking' in Sahyadri.",
+    "tripillar_heading": "The Tri-Pillar Human Architecture",
+    "tripillar_sub": "Synthesizing corporate quantitative discipline, emotional mastery, and timeless Indian philosophical principles.",
+    "iq_title": "Intellectual Rigor (IQ)",
+    "iq_desc": "Rooted in CFA/FRM quantitative frameworks, computer science systems thinking, and structured financial analysis.",
+    "eq_title": "Emotional Balance (EQ)",
+    "eq_desc": "Grounding high achievers with stress resilience, anger management, and authentic communication.",
+    "sq_title": "Spiritual / Ethical Core (SQ)",
+    "sq_desc": "Connecting daily execution with moral integrity, family harmony, and servant leadership."
+  },
+  "about_page": {
+    "hero_title": "Mr. Tushar Jagdish Dodia",
+    "hero_badge": "Leadership & Mentorship Profile",
+    "hero_subtitle": "Educationist, Motivational Speaker, Quantitative Risk Specialist & Founding Director of Dhanpragati Urban Nidhi Limited.",
+    "story_heading": "From Citicorp High Finance to Grassroots Transformation",
+    "story_p1": "Mr. Tushar Dodia represents a rare convergence in Indian education and corporate leadership: an elite quantitative finance technocrat who deeply reveres classical Indian philosophy and civilizational ethos.",
+    "story_p2": "After earning a Gold Medal in Computer Engineering and completing his MBA in Finance with a prestigious CFA Scholarship from Mumbai University, he achieved dual global professional benchmarks: the CFA (Chartered Financial Analyst, USA) and FRM (Financial Risk Manager, USA). He spent 8 years commanding software development and financial analytics at Persistent Systems Pune, Fidelity Information Services (FIS) Mumbai, and as a Finance Manager at Citicorp.",
+    "director_title": "Dhanpragati Urban Nidhi Limited",
+    "director_cin": "CIN: U64990MH2023PLN407987",
+    "director_din": "10265315",
+    "director_mandate": "Cooperative & Micro-Savings — Promoting grassroot financial thrift",
+    "timeline_heading": "Career & Leadership Milestones",
+    "timeline_subtitle": "A decade of engineering, Wall Street financial risk modeling, and youth transformation.",
+    "awards_heading": "Awards & Felicitations",
+    "awards_subtitle": "Honoured across prestigious stages in Maharashtra for contributions to education and society.",
+    "cta_heading": "Schedule an Institutional Keynote or Board Advisory",
+    "cta_desc": "Mr. Tushar Dodia accepts select keynote, board advisory, faculty development, and bank manager training engagements across India."
+  },
+  "services_page": {
+    "hero_title": "Programs Engineered for Real Institutional Impact",
+    "hero_badge": "Executive Consulting & Institutional Capacity Building",
+    "hero_subtitle": "Quantitative discipline, corporate operational standards, and emotional grounding delivered personally by Mr. Tushar Dodia for cooperative banks, academic institutions, and student cohorts.",
+    "trekking_title": "Training Through Trekking",
+    "trekking_desc": "Experiential leadership workshops conducted in nature's rugged classrooms. Designed for medical students, management batches, and youth leaders to build physical grit, team reliance, and intuitive clarity.",
+    "trekking_quote": "We forgot the trail during the trek, yet came back richer — with clarity, confidence, and calm. Life's best lessons are rarely found on marked routes. Lost the path. Found perspective.",
+    "counselling_title": "1-on-1 Career & Parent Counselling",
+    "counselling_desc": "Personalized in-depth debriefing session based on the student's 8-page psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations, eliminate toxic pressure, and design a customized daily execution calendar.",
+    "curriculum_heading": "Complete Institutional Curriculum Topics",
+    "curriculum_sub": "Curriculum modularity allows colleges, schools, and corporate bodies to select specific modules for customized half-day or multi-day interventions."
+  },
+  "assessment_section": {
+    "badge": "Personally Evaluated by Mr. Tushar Dodia",
+    "heading": "The 8-Page Comprehensive Psychometric Report",
+    "quote": "Unlike generic computer tests that hand you a 1-paragraph automated score, I personally analyze the 75 behavioral parameters of your child to reveal the invisible execution bottlenecks holding them back.",
+    "feature1_title": "Starter vs. Finisher Execution Funnel",
+    "feature1_desc": "Tracks Idea Spark (92%) → Initial Planning (74%) → Execution (48%) → Final Completion (28%).",
+    "feature2_title": "Consistency & Distraction Risk Index",
+    "feature2_desc": "Measures high academic capacity against phone addiction, procrastination, and dopamine loops.",
+    "feature3_title": "Personal Mentorship Letter to Parents (Page 8)",
+    "feature3_desc": "Direct handwritten-style verdict giving parents concrete tactical steps to protect their child's future."
+  },
+  "videos_page": {
+    "hero_title": "Video Wisdom Vault & \"2 Mins Thought\"",
+    "hero_badge": "85,000+ Viewers · \"2 Mins Thought\" with Tushar Sir",
+    "hero_subtitle": "Explore over 160 video episodes addressing psychological resilience, Ramayana & Mahabharata leadership lessons, study strategies, and cooperative banking excellence.",
+    "section_title": "Explore Video Archives",
+    "section_subtitle": "Search or filter through 160 curated episodes by topic and category."
+  },
+  "gallery_page": {
+    "hero_title": "Visual Evidence of Transformation",
+    "hero_badge": "100-Slide Documentary Portfolio · Mr. Tushar Dodia in Action",
+    "hero_subtitle": "Explore high-resolution documentary photographs covering corporate bank leadership, university lectures, parenting seminars, and national felicitations across Maharashtra and India.",
+    "mosaic_heading": "Mr. Tushar Dodia in Action",
+    "mosaic_subtitle": "Real on-ground moments across corporate boardrooms, university auditoriums, youth bootcamps, and wilderness camps."
+  },
+  "footer": {
+    "brand_name": "TUSHAR DODIA",
+    "brand_title": "BE COMP GOLD MEDALIST · CFA · FRM · DIRECTOR",
+    "quote": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
+    "tagline": "Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership & Mahabharata situational strategy.",
+    "copyright": "© 2026 Dodia Academy of Education & Human Development. All rights reserved.",
+    "disclaimer": "Confidential Diagnostic Frameworks. Evaluated Personally by Mr. Tushar Dodia."
+  },
   "programs": [
     {
       "id": "banking",
@@ -174,6 +255,13 @@
     "youtube_channel": "https://www.youtube.com/@TusharDodia",
     "instagram_handle": "https://www.instagram.com/2minsthought",
     "linkedin_profile": "https://www.linkedin.com/in/tushar-dodia-b4535651",
-    "facebook_profile": "https://www.facebook.com/share/17kx2XH1wQ/"
+    "facebook_profile": "https://www.facebook.com/share/17kx2XH1wQ/",
+    "hero_title": "Initiate an Institutional Dialogue",
+    "hero_badge": "Direct Access to Executive Office",
+    "hero_subtitle": "Connect directly with Mr. Tushar Dodia for cooperative banking workshops, school/college personality seminars, or individual psychometric debriefs.",
+    "form_heading": "Send an Inquiry",
+    "form_desc": "Fill the form below and Mr. Tushar Dodia or his executive team will respond within 24 hours.",
+    "desk_title": "Dodia Academy of Education & Human Development",
+    "desk_desc": "Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks."
   }
 }

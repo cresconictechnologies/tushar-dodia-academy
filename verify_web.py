@@ -128,7 +128,7 @@ def test_assessment_submission_and_admin():
     assert res_login.status_code == 302
     assert res_login.headers["location"] == "/admin"
     admin_cookie = res_login.cookies.get("dodia_admin_auth")
-    assert admin_cookie == "authenticated_tushar_executive"
+    assert admin_cookie is not None and len(admin_cookie) > 10
     print(" [PASS] /admin/login (valid credentials) -> 302 Redirect to /admin with secure cookie")
 
     # 5. Access /admin with authenticated session

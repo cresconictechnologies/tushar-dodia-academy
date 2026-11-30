@@ -155,8 +155,8 @@
 <section style="padding: 70px 0; background: var(--bg-page);">
   <div class="container">
     <div class="section-header">
-      <h2 class="section-title">Mr. Tushar Dodia in Action</h2>
-      <p class="section-subtitle">Real on-ground moments across corporate boardrooms, university auditoriums, youth bootcamps, and wilderness camps.</p>
+      <h2 class="section-title">{{ cms.gallery_page.mosaic_heading if cms and cms.gallery_page and cms.gallery_page.mosaic_heading else 'Mr. Tushar Dodia in Action' }}</h2>
+      <p class="section-subtitle">{{ cms.gallery_page.mosaic_subtitle if cms and cms.gallery_page and cms.gallery_page.mosaic_subtitle else 'Real on-ground moments across corporate boardrooms, university auditoriums, youth bootcamps, and wilderness camps.' }}</p>
     </div>
 
     <div class="tushar-action-mosaic">
@@ -227,8 +227,8 @@
 <section class="pillars-section">
   <div class="container">
     <div class="section-header">
-      <h2 class="section-title">The Tri-Pillar Human Architecture</h2>
-      <p class="section-subtitle">Synthesizing corporate quantitative discipline, emotional mastery, and timeless Indian philosophical principles.</p>
+      <h2 class="section-title">{{ cms.philosophy.tripillar_heading if cms and cms.philosophy and cms.philosophy.tripillar_heading else 'The Tri-Pillar Human Architecture' }}</h2>
+      <p class="section-subtitle">{{ cms.philosophy.tripillar_sub if cms and cms.philosophy and cms.philosophy.tripillar_sub else 'Synthesizing corporate quantitative discipline, emotional mastery, and timeless Indian philosophical principles.' }}</p>
     </div>
 
     <div class="pillars-grid">
@@ -236,10 +236,10 @@
       <div class="pillar-card iq">
         <div class="pillar-header-row">
           <span class="pillar-numeral">I.</span>
-          <h3 class="pillar-title">Intellectual Rigor (IQ)</h3>
+          <h3 class="pillar-title">{{ cms.philosophy.iq_title if cms and cms.philosophy and cms.philosophy.iq_title else 'Intellectual Rigor (IQ)' }}</h3>
         </div>
         <p class="pillar-desc">
-          Rooted in CFA/FRM quantitative frameworks, computer science systems thinking, and structured financial analysis.
+          {{ cms.philosophy.iq_desc if cms and cms.philosophy and cms.philosophy.iq_desc else 'Rooted in CFA/FRM quantitative frameworks, computer science systems thinking, and structured financial analysis.' }}
         </p>
         <ul class="pillar-list">
           <li><i class="fa-solid fa-check"></i> Logical Reasoning &amp; Decision Matrices</li>
@@ -253,10 +253,10 @@
       <div class="pillar-card eq">
         <div class="pillar-header-row">
           <span class="pillar-numeral">II.</span>
-          <h3 class="pillar-title">Emotional Mastery (EQ)</h3>
+          <h3 class="pillar-title">{{ cms.philosophy.eq_title if cms and cms.philosophy and cms.philosophy.eq_title else 'Emotional Mastery (EQ)' }}</h3>
         </div>
         <p class="pillar-desc">
-          Building grit, interpersonal poise, and stress resilience for high-pressure corporate and academic environments.
+          {{ cms.philosophy.eq_desc if cms and cms.philosophy and cms.philosophy.eq_desc else 'Building grit, interpersonal poise, and stress resilience for high-pressure corporate and academic environments.' }}
         </p>
         <ul class="pillar-list">
           <li><i class="fa-solid fa-check"></i> Starter vs. Finisher Execution Funnel</li>
@@ -270,10 +270,10 @@
       <div class="pillar-card sq">
         <div class="pillar-header-row">
           <span class="pillar-numeral">III.</span>
-          <h3 class="pillar-title">Spiritual &amp; Ethical Compass (SQ)</h3>
+          <h3 class="pillar-title">{{ cms.philosophy.sq_title if cms and cms.philosophy and cms.philosophy.sq_title else 'Spiritual &amp; Ethical Compass (SQ)' }}</h3>
         </div>
         <p class="pillar-desc">
-          Drawing from the Ramayana, Mahabharata, and Gita to anchor ambition in unwavering dharma, duty, and public trust.
+          {{ cms.philosophy.sq_desc if cms and cms.philosophy and cms.philosophy.sq_desc else 'Drawing from the Ramayana, Mahabharata, and Gita to anchor ambition in unwavering dharma, duty, and public trust.' }}
         </p>
         <ul class="pillar-list">
           <li><i class="fa-solid fa-check"></i> Ramayana Servant Leadership Principles</li>
@@ -305,9 +305,9 @@
             <span style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--royal-blue);">मर्यादा</span>
             <span style="font-size: 0.75rem; font-weight: 800; color: #1e3a8a; background: #dbeafe; padding: 4px 10px; border-radius: var(--radius-full); text-transform: uppercase;">Ramayana Governance</span>
           </div>
-          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.3;">Lord Ram: The Maryada &amp; Institutional Duty Paradigm</h3>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.3;">{{ cms.philosophy.ram_title if cms and cms.philosophy and cms.philosophy.ram_title else 'Lord Ram: The Maryada &amp; Institutional Duty Paradigm' }}</h3>
           <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 14px;">
-            Governance anchored in unyielding moral boundaries, where public trust and institutional credibility supersede personal ambition. Tushar Sir translates <em>Ram Rajya</em> principles into transparent cooperative banking balance sheets, non-adversarial loan recovery tact, and executive integrity under audit scrutiny.
+            {{ cms.philosophy.ram_desc if cms and cms.philosophy and cms.philosophy.ram_desc else 'Governance anchored in unyielding moral boundaries, where public trust and institutional credibility supersede personal ambition. Tushar Sir translates Ram Rajya principles into transparent cooperative banking balance sheets, non-adversarial loan recovery tact, and executive integrity under audit scrutiny.' }}
           </p>
           <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
             <strong>Documented Reference:</strong> <em>"2 Mins Thought" Episode 38 (The Silent Sacrifice of Urmila) &amp; Cooperative Banking Modules</em>
@@ -325,9 +325,9 @@
             <span style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--saffron-dark);">कर्मयोग</span>
             <span style="font-size: 0.75rem; font-weight: 800; color: #78350f; background: #fef3c7; padding: 4px 10px; border-radius: var(--radius-full); text-transform: uppercase;">Gita Strategy</span>
           </div>
-          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.3;">Lord Krishna: Dynamic Realpolitik &amp; Karmic Focus</h3>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.3;">{{ cms.philosophy.krishna_title if cms and cms.philosophy and cms.philosophy.krishna_title else 'Lord Krishna: Dynamic Realpolitik &amp; Karmic Focus' }}</h3>
           <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 14px;">
-            Mastering crisis through situational agility, emotional detachment, and decisive tactical clarity. Drawing from the Bhagavad Gita (2.47), Tushar Sir trains students and corporate leaders to conquer the <em>Starter vs. Finisher execution gap</em> by focusing completely on disciplined input rather than outcome paralysis.
+            {{ cms.philosophy.krishna_desc if cms and cms.philosophy and cms.philosophy.krishna_desc else 'Mastering crisis through situational agility, emotional detachment, and decisive tactical clarity. Drawing from the Bhagavad Gita (2.47), Tushar Sir trains students and corporate leaders to conquer the Starter vs. Finisher execution gap by focusing completely on disciplined input rather than outcome paralysis.' }}
           </p>
           <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
             <strong>Documented Reference:</strong> <em>Mahabharata Strategic Decision Matrices &amp; Psychometric Starter-vs-Finisher Index</em>
@@ -345,9 +345,9 @@
             <span style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: #15803d;">स्वराज्य</span>
             <span style="font-size: 0.75rem; font-weight: 800; color: #14532d; background: #dcfce7; padding: 4px 10px; border-radius: var(--radius-full); text-transform: uppercase;">Fortress Leadership</span>
           </div>
-          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.3;">Chhatrapati Shivaji Maharaj: Grounded Grit &amp; Mawala Empowerment</h3>
+          <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.3;">{{ cms.philosophy.shivaji_title if cms and cms.philosophy and cms.philosophy.shivaji_title else 'Chhatrapati Shivaji Maharaj: Grounded Grit &amp; Mawala Empowerment' }}</h3>
           <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.65; margin-bottom: 14px;">
-            The supreme paradigm of decentralized frontline initiative, resource optimization, and ethical governance. Tushar Sir's flagship <em>"Training Through Trekking"</em> curriculum in the Sahyadri hills directly implements Shivaji Maharaj's philosophy — cultivating endurance, teamwork, and fearless leadership in nature.
+            {{ cms.philosophy.shivaji_desc if cms and cms.philosophy and cms.philosophy.shivaji_desc else 'The supreme paradigm of decentralized frontline initiative, resource optimization, and ethical governance. Tushar Sir\'s flagship \"Training Through Trekking\" curriculum in the Sahyadri hills directly implements Shivaji Maharaj\'s philosophy — cultivating endurance, teamwork, and fearless leadership in nature.' }}
           </p>
           <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
             <strong>Documented Reference:</strong> <em>Official Portfolio (Slide 18: Shivaji Maharaj Module) &amp; Sahyadri Wilderness Camps</em>
@@ -369,33 +369,33 @@
       <div class="assessment-content">
         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
           <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
-          <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.92rem;">Personally Evaluated by Mr. Tushar Dodia</div>
+          <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.92rem;">{{ cms.assessment_section.badge if cms and cms.assessment_section and cms.assessment_section.badge else 'Personally Evaluated by Mr. Tushar Dodia' }}</div>
         </div>
-        <h2 class="section-title" style="margin-top: 10px;">The 8-Page Comprehensive Psychometric Report</h2>
+        <h2 class="section-title" style="margin-top: 10px;">{{ cms.assessment_section.heading if cms and cms.assessment_section and cms.assessment_section.heading else 'The 8-Page Comprehensive Psychometric Report' }}</h2>
         <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">
-          "Unlike generic computer tests that hand you a 1-paragraph automated score, <strong>I personally analyze the 75 behavioral parameters</strong> of your child to reveal the invisible execution bottlenecks holding them back."
+          {{ cms.assessment_section.quote if cms and cms.assessment_section and cms.assessment_section.quote else '"Unlike generic computer tests that hand you a 1-paragraph automated score, <strong>I personally analyze the 75 behavioral parameters</strong> of your child to reveal the invisible execution bottlenecks holding them back."' | safe }}
         </p>
 
         <ul class="assessment-feature-list">
           <li class="assessment-feature-item">
             <div class="af-icon"><i class="fa-solid fa-funnel-dollar"></i></div>
             <div>
-              <div class="af-title">Starter vs. Finisher Execution Funnel</div>
-              <div class="af-desc">Tracks Idea Spark (92%) &rarr; Initial Planning (74%) &rarr; Execution (48%) &rarr; Final Completion (28%).</div>
+              <div class="af-title">{{ cms.assessment_section.feature1_title if cms and cms.assessment_section and cms.assessment_section.feature1_title else 'Starter vs. Finisher Execution Funnel' }}</div>
+              <div class="af-desc">{{ cms.assessment_section.feature1_desc if cms and cms.assessment_section and cms.assessment_section.feature1_desc else 'Tracks Idea Spark (92%) &rarr; Initial Planning (74%) &rarr; Execution (48%) &rarr; Final Completion (28%).' | safe }}</div>
             </div>
           </li>
           <li class="assessment-feature-item">
             <div class="af-icon"><i class="fa-solid fa-shield-halved"></i></div>
             <div>
-              <div class="af-title">Consistency &amp; Distraction Risk Index</div>
-              <div class="af-desc">Measures high academic capacity against phone addiction, procrastination, and dopamine loops.</div>
+              <div class="af-title">{{ cms.assessment_section.feature2_title if cms and cms.assessment_section and cms.assessment_section.feature2_title else 'Consistency &amp; Distraction Risk Index' }}</div>
+              <div class="af-desc">{{ cms.assessment_section.feature2_desc if cms and cms.assessment_section and cms.assessment_section.feature2_desc else 'Measures high academic capacity against phone addiction, procrastination, and dopamine loops.' }}</div>
             </div>
           </li>
           <li class="assessment-feature-item">
             <div class="af-icon"><i class="fa-solid fa-feather-pointed"></i></div>
             <div>
-              <div class="af-title">Personal Mentorship Letter to Parents (Page 8)</div>
-              <div class="af-desc">Direct handwritten-style verdict giving parents concrete tactical steps to protect their child's future.</div>
+              <div class="af-title">{{ cms.assessment_section.feature3_title if cms and cms.assessment_section and cms.assessment_section.feature3_title else 'Personal Mentorship Letter to Parents (Page 8)' }}</div>
+              <div class="af-desc">{{ cms.assessment_section.feature3_desc if cms and cms.assessment_section and cms.assessment_section.feature3_desc else 'Direct handwritten-style verdict giving parents concrete tactical steps to protect their child\'s future.' }}</div>
             </div>
           </li>
         </ul>
@@ -519,8 +519,8 @@
 <section style="background: #ffffff; color: var(--text-primary); padding: 90px 0;">
   <div class="container">
     <div class="section-header">
-      <h2 class="section-title">"2 Mins Thought" Series with Tushar Sir</h2>
-      <p class="section-subtitle">Concise, high-impact video reflections on personal leadership, relationships, and ancient wisdom.</p>
+      <h2 class="section-title">{{ cms.videos_page.section_title if cms and cms.videos_page and cms.videos_page.section_title else '"2 Mins Thought" Series with Tushar Sir' }}</h2>
+      <p class="section-subtitle">{{ cms.videos_page.section_subtitle if cms and cms.videos_page and cms.videos_page.section_subtitle else 'Concise, high-impact video reflections on personal leadership, relationships, and ancient wisdom.' }}</p>
     </div>
 
     <div class="videos-grid" style="margin-bottom: 40px;">
@@ -584,9 +584,9 @@
     <div style="display: inline-block; margin-bottom: 16px;">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Mr. Tushar Dodia" style="width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--royal-blue); object-fit: cover;">
     </div>
-    <h2 style="font-size: 2.4rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">Connect Directly with Mr. Tushar Dodia</h2>
+    <h2 style="font-size: 2.4rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">{{ cms.about_page.cta_heading if cms and cms.about_page and cms.about_page.cta_heading else 'Connect Directly with Mr. Tushar Dodia' }}</h2>
     <p style="font-size: 1.15rem; font-weight: 600; margin: 0 auto 30px; max-width: 54ch; color: var(--text-secondary); line-height: 1.6;">
-      Whether you represent a financial institution seeking executive leadership development, a school/college organizing student bootcamps, or a parent seeking 1-on-1 psychometric guidance for your child — reach out directly.
+      {{ cms.about_page.cta_desc if cms and cms.about_page and cms.about_page.cta_desc else 'Whether you represent a financial institution seeking executive leadership development, a school/college organizing student bootcamps, or a parent seeking 1-on-1 psychometric guidance for your child — reach out directly.' }}
     </p>
     <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
       <a href="https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs" target="_blank" class="btn btn-primary" style="background:#15803d; color:#ffffff; border:none; padding:15px 32px; font-size:1.05rem; border-radius: var(--radius-full); box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);">

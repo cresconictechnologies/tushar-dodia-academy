@@ -8,11 +8,11 @@
   <div class="container">
     <div style="display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px;">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
-      <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.95rem;">85,000+ Viewers &middot; "2 Mins Thought" with Tushar Sir</div>
+      <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.95rem;">{{ cms.videos_page.hero_badge if cms and cms.videos_page and cms.videos_page.hero_badge else '85,000+ Viewers &middot; "2 Mins Thought" with Tushar Sir' }}</div>
     </div>
-    <h1 class="page-hero-title">Video Wisdom Vault &amp; "2 Mins Thought"</h1>
+    <h1 class="page-hero-title">{{ cms.videos_page.hero_title if cms and cms.videos_page and cms.videos_page.hero_title else 'Video Wisdom Vault &amp; "2 Mins Thought"' }}</h1>
     <p class="page-hero-subtitle">
-      Explore over 160 video episodes addressing psychological resilience, Ramayana &amp; Mahabharata leadership lessons, study strategies, and cooperative banking excellence.
+      {{ cms.videos_page.hero_subtitle if cms and cms.videos_page and cms.videos_page.hero_subtitle else 'Explore over 160 video episodes addressing psychological resilience, Ramayana &amp; Mahabharata leadership lessons, study strategies, and cooperative banking excellence.' }}
     </p>
   </div>
 </section>
@@ -22,8 +22,8 @@
   <div class="container">
     
     <div class="section-header" style="margin-bottom: 24px;">
-      <h2 class="section-title">Explore Video Archives</h2>
-      <p class="section-subtitle">Search or filter through 160 curated episodes by topic and category.</p>
+      <h2 class="section-title">{{ cms.videos_page.section_title if cms and cms.videos_page and cms.videos_page.section_title else 'Explore Video Archives' }}</h2>
+      <p class="section-subtitle">{{ cms.videos_page.section_subtitle if cms and cms.videos_page and cms.videos_page.section_subtitle else 'Search or filter through 160 curated episodes by topic and category.' }}</p>
     </div>
 
     <!-- Instant Search Bar -->

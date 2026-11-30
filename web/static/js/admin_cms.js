@@ -124,7 +124,13 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateHero(currentCms.hero || {});
       hydrateBio(currentCms.bio || {});
       hydratePrograms(currentCms.programs || []);
+      hydratePhilosophy(currentCms.philosophy || {});
+      hydrateAbout(currentCms.about_page || {});
+      hydrateServices(currentCms.services_page || {});
+      hydrateAssessment(currentCms.assessment_section || {});
+      hydrateMedia(currentCms.videos_page || {}, currentCms.gallery_page || {});
       hydrateContact(currentCms.contact || {});
+      hydrateFooter(currentCms.footer || {});
     } catch (err) {
       console.error(err);
       showCmsToast('Could not load website CMS settings', 'error');
@@ -588,8 +594,252 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 7. Contact Coordinates Editor
+  // 4. Philosophy & Ancient Wisdom Editor
+  function hydratePhilosophy(data) {
+    if (document.getElementById('philQuote')) document.getElementById('philQuote').value = data.signature_quote || '';
+    if (document.getElementById('philAuthor')) document.getElementById('philAuthor').value = data.signature_author || '';
+    if (document.getElementById('philTripillarHeading')) document.getElementById('philTripillarHeading').value = data.tripillar_heading || '';
+    if (document.getElementById('philTripillarSub')) document.getElementById('philTripillarSub').value = data.tripillar_sub || '';
+    if (document.getElementById('philIqTitle')) document.getElementById('philIqTitle').value = data.iq_title || '';
+    if (document.getElementById('philIqDesc')) document.getElementById('philIqDesc').value = data.iq_desc || '';
+    if (document.getElementById('philEqTitle')) document.getElementById('philEqTitle').value = data.eq_title || '';
+    if (document.getElementById('philEqDesc')) document.getElementById('philEqDesc').value = data.eq_desc || '';
+    if (document.getElementById('philSqTitle')) document.getElementById('philSqTitle').value = data.sq_title || '';
+    if (document.getElementById('philSqDesc')) document.getElementById('philSqDesc').value = data.sq_desc || '';
+    if (document.getElementById('philRamTitle')) document.getElementById('philRamTitle').value = data.ram_title || '';
+    if (document.getElementById('philRamDesc')) document.getElementById('philRamDesc').value = data.ram_desc || '';
+    if (document.getElementById('philKrishnaTitle')) document.getElementById('philKrishnaTitle').value = data.krishna_title || '';
+    if (document.getElementById('philKrishnaDesc')) document.getElementById('philKrishnaDesc').value = data.krishna_desc || '';
+    if (document.getElementById('philShivajiTitle')) document.getElementById('philShivajiTitle').value = data.shivaji_title || '';
+    if (document.getElementById('philShivajiDesc')) document.getElementById('philShivajiDesc').value = data.shivaji_desc || '';
+  }
+
+  document.getElementById('savePhilosophyBtn')?.addEventListener('click', async () => {
+    const payload = {
+      signature_quote: document.getElementById('philQuote')?.value || '',
+      signature_author: document.getElementById('philAuthor')?.value || '',
+      tripillar_heading: document.getElementById('philTripillarHeading')?.value || '',
+      tripillar_sub: document.getElementById('philTripillarSub')?.value || '',
+      iq_title: document.getElementById('philIqTitle')?.value || '',
+      iq_desc: document.getElementById('philIqDesc')?.value || '',
+      eq_title: document.getElementById('philEqTitle')?.value || '',
+      eq_desc: document.getElementById('philEqDesc')?.value || '',
+      sq_title: document.getElementById('philSqTitle')?.value || '',
+      sq_desc: document.getElementById('philSqDesc')?.value || '',
+      ram_title: document.getElementById('philRamTitle')?.value || '',
+      ram_desc: document.getElementById('philRamDesc')?.value || '',
+      krishna_title: document.getElementById('philKrishnaTitle')?.value || '',
+      krishna_desc: document.getElementById('philKrishnaDesc')?.value || '',
+      shivaji_title: document.getElementById('philShivajiTitle')?.value || '',
+      shivaji_desc: document.getElementById('philShivajiDesc')?.value || ''
+    };
+
+    try {
+      const res = await fetch('/api/admin/cms/section/philosophy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showCmsToast('Philosophy & Ancient Wisdom updated & live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save philosophy settings', 'error');
+    }
+  });
+
+  // 5. About Page Editor
+  function hydrateAbout(data) {
+    if (document.getElementById('aboutHeroTitle')) document.getElementById('aboutHeroTitle').value = data.hero_title || '';
+    if (document.getElementById('aboutHeroBadge')) document.getElementById('aboutHeroBadge').value = data.hero_badge || '';
+    if (document.getElementById('aboutHeroSubtitle')) document.getElementById('aboutHeroSubtitle').value = data.hero_subtitle || '';
+    if (document.getElementById('aboutStoryHeading')) document.getElementById('aboutStoryHeading').value = data.story_heading || '';
+    if (document.getElementById('aboutStoryP1')) document.getElementById('aboutStoryP1').value = data.story_p1 || '';
+    if (document.getElementById('aboutStoryP2')) document.getElementById('aboutStoryP2').value = data.story_p2 || '';
+    if (document.getElementById('aboutDirectorTitle')) document.getElementById('aboutDirectorTitle').value = data.director_title || '';
+    if (document.getElementById('aboutDirectorCin')) document.getElementById('aboutDirectorCin').value = data.director_cin || '';
+    if (document.getElementById('aboutDirectorDin')) document.getElementById('aboutDirectorDin').value = data.director_din || '';
+    if (document.getElementById('aboutDirectorMandate')) document.getElementById('aboutDirectorMandate').value = data.director_mandate || '';
+    if (document.getElementById('aboutTimelineHeading')) document.getElementById('aboutTimelineHeading').value = data.timeline_heading || '';
+    if (document.getElementById('aboutTimelineSubtitle')) document.getElementById('aboutTimelineSubtitle').value = data.timeline_subtitle || '';
+    if (document.getElementById('aboutAwardsHeading')) document.getElementById('aboutAwardsHeading').value = data.awards_heading || '';
+    if (document.getElementById('aboutAwardsSubtitle')) document.getElementById('aboutAwardsSubtitle').value = data.awards_subtitle || '';
+    if (document.getElementById('aboutCtaHeading')) document.getElementById('aboutCtaHeading').value = data.cta_heading || '';
+    if (document.getElementById('aboutCtaDesc')) document.getElementById('aboutCtaDesc').value = data.cta_desc || '';
+  }
+
+  document.getElementById('saveAboutBtn')?.addEventListener('click', async () => {
+    const payload = {
+      hero_title: document.getElementById('aboutHeroTitle')?.value || '',
+      hero_badge: document.getElementById('aboutHeroBadge')?.value || '',
+      hero_subtitle: document.getElementById('aboutHeroSubtitle')?.value || '',
+      story_heading: document.getElementById('aboutStoryHeading')?.value || '',
+      story_p1: document.getElementById('aboutStoryP1')?.value || '',
+      story_p2: document.getElementById('aboutStoryP2')?.value || '',
+      director_title: document.getElementById('aboutDirectorTitle')?.value || '',
+      director_cin: document.getElementById('aboutDirectorCin')?.value || '',
+      director_din: document.getElementById('aboutDirectorDin')?.value || '',
+      director_mandate: document.getElementById('aboutDirectorMandate')?.value || '',
+      timeline_heading: document.getElementById('aboutTimelineHeading')?.value || '',
+      timeline_subtitle: document.getElementById('aboutTimelineSubtitle')?.value || '',
+      awards_heading: document.getElementById('aboutAwardsHeading')?.value || '',
+      awards_subtitle: document.getElementById('aboutAwardsSubtitle')?.value || '',
+      cta_heading: document.getElementById('aboutCtaHeading')?.value || '',
+      cta_desc: document.getElementById('aboutCtaDesc')?.value || ''
+    };
+
+    try {
+      const res = await fetch('/api/admin/cms/section/about_page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showCmsToast('About Tushar Sir Page updated & live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save about page', 'error');
+    }
+  });
+
+  // 6. Services & Trekking Page Editor
+  function hydrateServices(data) {
+    if (document.getElementById('servHeroTitle')) document.getElementById('servHeroTitle').value = data.hero_title || '';
+    if (document.getElementById('servHeroBadge')) document.getElementById('servHeroBadge').value = data.hero_badge || '';
+    if (document.getElementById('servHeroSubtitle')) document.getElementById('servHeroSubtitle').value = data.hero_subtitle || '';
+    if (document.getElementById('servCounsellingTitle')) document.getElementById('servCounsellingTitle').value = data.counselling_title || '';
+    if (document.getElementById('servCounsellingDesc')) document.getElementById('servCounsellingDesc').value = data.counselling_desc || '';
+    if (document.getElementById('servTrekkingTitle')) document.getElementById('servTrekkingTitle').value = data.trekking_title || '';
+    if (document.getElementById('servTrekkingDesc')) document.getElementById('servTrekkingDesc').value = data.trekking_desc || '';
+    if (document.getElementById('servTrekkingQuote')) document.getElementById('servTrekkingQuote').value = data.trekking_quote || '';
+    if (document.getElementById('servCurriculumHeading')) document.getElementById('servCurriculumHeading').value = data.curriculum_heading || '';
+    if (document.getElementById('servCurriculumSub')) document.getElementById('servCurriculumSub').value = data.curriculum_sub || '';
+  }
+
+  document.getElementById('saveServicesBtn')?.addEventListener('click', async () => {
+    const payload = {
+      hero_title: document.getElementById('servHeroTitle')?.value || '',
+      hero_badge: document.getElementById('servHeroBadge')?.value || '',
+      hero_subtitle: document.getElementById('servHeroSubtitle')?.value || '',
+      counselling_title: document.getElementById('servCounsellingTitle')?.value || '',
+      counselling_desc: document.getElementById('servCounsellingDesc')?.value || '',
+      trekking_title: document.getElementById('servTrekkingTitle')?.value || '',
+      trekking_desc: document.getElementById('servTrekkingDesc')?.value || '',
+      trekking_quote: document.getElementById('servTrekkingQuote')?.value || '',
+      curriculum_heading: document.getElementById('servCurriculumHeading')?.value || '',
+      curriculum_sub: document.getElementById('servCurriculumSub')?.value || ''
+    };
+
+    try {
+      const res = await fetch('/api/admin/cms/section/services_page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showCmsToast('Services & Trekking page updated & live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save services page', 'error');
+    }
+  });
+
+  // 7. Assessment Section Editor
+  function hydrateAssessment(data) {
+    if (document.getElementById('assessBadge')) document.getElementById('assessBadge').value = data.badge || '';
+    if (document.getElementById('assessHeading')) document.getElementById('assessHeading').value = data.heading || '';
+    if (document.getElementById('assessQuote')) document.getElementById('assessQuote').value = data.quote || '';
+    if (document.getElementById('assessF1Title')) document.getElementById('assessF1Title').value = data.feature1_title || '';
+    if (document.getElementById('assessF1Desc')) document.getElementById('assessF1Desc').value = data.feature1_desc || '';
+    if (document.getElementById('assessF2Title')) document.getElementById('assessF2Title').value = data.feature2_title || '';
+    if (document.getElementById('assessF2Desc')) document.getElementById('assessF2Desc').value = data.feature2_desc || '';
+    if (document.getElementById('assessF3Title')) document.getElementById('assessF3Title').value = data.feature3_title || '';
+    if (document.getElementById('assessF3Desc')) document.getElementById('assessF3Desc').value = data.feature3_desc || '';
+  }
+
+  document.getElementById('saveAssessmentBtn')?.addEventListener('click', async () => {
+    const payload = {
+      badge: document.getElementById('assessBadge')?.value || '',
+      heading: document.getElementById('assessHeading')?.value || '',
+      quote: document.getElementById('assessQuote')?.value || '',
+      feature1_title: document.getElementById('assessF1Title')?.value || '',
+      feature1_desc: document.getElementById('assessF1Desc')?.value || '',
+      feature2_title: document.getElementById('assessF2Title')?.value || '',
+      feature2_desc: document.getElementById('assessF2Desc')?.value || '',
+      feature3_title: document.getElementById('assessF3Title')?.value || '',
+      feature3_desc: document.getElementById('assessF3Desc')?.value || ''
+    };
+
+    try {
+      const res = await fetch('/api/admin/cms/section/assessment_section', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showCmsToast('Assessment spotlight section updated & live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save assessment section', 'error');
+    }
+  });
+
+  // 8. Media Vault & Gallery Editor
+  function hydrateMedia(videosData, galleryData) {
+    if (document.getElementById('vidHeroTitle')) document.getElementById('vidHeroTitle').value = videosData.hero_title || '';
+    if (document.getElementById('vidHeroBadge')) document.getElementById('vidHeroBadge').value = videosData.hero_badge || '';
+    if (document.getElementById('vidHeroSubtitle')) document.getElementById('vidHeroSubtitle').value = videosData.hero_subtitle || '';
+    if (document.getElementById('vidSectionTitle')) document.getElementById('vidSectionTitle').value = videosData.section_title || '';
+    if (document.getElementById('vidSectionSubtitle')) document.getElementById('vidSectionSubtitle').value = videosData.section_subtitle || '';
+
+    if (document.getElementById('galHeroTitle')) document.getElementById('galHeroTitle').value = galleryData.hero_title || '';
+    if (document.getElementById('galHeroBadge')) document.getElementById('galHeroBadge').value = galleryData.hero_badge || '';
+    if (document.getElementById('galHeroSubtitle')) document.getElementById('galHeroSubtitle').value = galleryData.hero_subtitle || '';
+    if (document.getElementById('galMosaicHeading')) document.getElementById('galMosaicHeading').value = galleryData.mosaic_heading || '';
+    if (document.getElementById('galMosaicSubtitle')) document.getElementById('galMosaicSubtitle').value = galleryData.mosaic_subtitle || '';
+  }
+
+  document.getElementById('saveMediaBtn')?.addEventListener('click', async () => {
+    const vidPayload = {
+      hero_title: document.getElementById('vidHeroTitle')?.value || '',
+      hero_badge: document.getElementById('vidHeroBadge')?.value || '',
+      hero_subtitle: document.getElementById('vidHeroSubtitle')?.value || '',
+      section_title: document.getElementById('vidSectionTitle')?.value || '',
+      section_subtitle: document.getElementById('vidSectionSubtitle')?.value || ''
+    };
+
+    const galPayload = {
+      hero_title: document.getElementById('galHeroTitle')?.value || '',
+      hero_badge: document.getElementById('galHeroBadge')?.value || '',
+      hero_subtitle: document.getElementById('galHeroSubtitle')?.value || '',
+      mosaic_heading: document.getElementById('galMosaicHeading')?.value || '',
+      mosaic_subtitle: document.getElementById('galMosaicSubtitle')?.value || ''
+    };
+
+    try {
+      const [res1, res2] = await Promise.all([
+        fetch('/api/admin/cms/section/videos_page', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(vidPayload)
+        }),
+        fetch('/api/admin/cms/section/gallery_page', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(galPayload)
+        })
+      ]);
+      if (!res1.ok || !res2.ok) throw new Error('Save failed');
+      showCmsToast('Video & Photo media texts updated & live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save media texts', 'error');
+    }
+  });
+
+  // 9. Contact Coordinates Editor
   function hydrateContact(data) {
+    if (document.getElementById('contactHeroTitle')) document.getElementById('contactHeroTitle').value = data.hero_title || '';
+    if (document.getElementById('contactHeroBadge')) document.getElementById('contactHeroBadge').value = data.hero_badge || '';
+    if (document.getElementById('contactHeroSubtitle')) document.getElementById('contactHeroSubtitle').value = data.hero_subtitle || '';
+    if (document.getElementById('contactFormHeading')) document.getElementById('contactFormHeading').value = data.form_heading || '';
+    if (document.getElementById('contactFormDesc')) document.getElementById('contactFormDesc').value = data.form_desc || '';
+
     if (document.getElementById('contactPhone')) document.getElementById('contactPhone').value = data.phone || '';
     if (document.getElementById('contactWhatsapp')) document.getElementById('contactWhatsapp').value = data.whatsapp || '';
     if (document.getElementById('contactEmail')) document.getElementById('contactEmail').value = data.email || '';
@@ -602,6 +852,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('saveContactBtn')?.addEventListener('click', async () => {
     const payload = {
+      hero_title: document.getElementById('contactHeroTitle')?.value || '',
+      hero_badge: document.getElementById('contactHeroBadge')?.value || '',
+      hero_subtitle: document.getElementById('contactHeroSubtitle')?.value || '',
+      form_heading: document.getElementById('contactFormHeading')?.value || '',
+      form_desc: document.getElementById('contactFormDesc')?.value || '',
       phone: document.getElementById('contactPhone')?.value || '',
       whatsapp: document.getElementById('contactWhatsapp')?.value || '',
       email: document.getElementById('contactEmail')?.value || '',
@@ -623,6 +878,38 @@ document.addEventListener('DOMContentLoaded', () => {
       showCmsToast('Contact coordinates & links updated & live!', 'success');
     } catch (err) {
       showCmsToast('Failed to update contact details', 'error');
+    }
+  });
+
+  // 10. Global Footer & Legal Editor
+  function hydrateFooter(data) {
+    if (document.getElementById('footerBrandName')) document.getElementById('footerBrandName').value = data.brand_name || '';
+    if (document.getElementById('footerBrandTitle')) document.getElementById('footerBrandTitle').value = data.brand_title || '';
+    if (document.getElementById('footerQuote')) document.getElementById('footerQuote').value = data.quote || '';
+    if (document.getElementById('footerTagline')) document.getElementById('footerTagline').value = data.tagline || '';
+    if (document.getElementById('footerCopyright')) document.getElementById('footerCopyright').value = data.copyright || '';
+  }
+
+  document.getElementById('saveFooterBtn')?.addEventListener('click', async () => {
+    const payload = {
+      brand_name: document.getElementById('footerBrandName')?.value || '',
+      brand_title: document.getElementById('footerBrandTitle')?.value || '',
+      quote: document.getElementById('footerQuote')?.value || '',
+      tagline: document.getElementById('footerTagline')?.value || '',
+      copyright: document.getElementById('footerCopyright')?.value || '',
+      disclaimer: currentCms?.footer?.disclaimer || 'Confidential Diagnostic Frameworks. Evaluated Personally by Mr. Tushar Dodia.'
+    };
+
+    try {
+      const res = await fetch('/api/admin/cms/section/footer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showCmsToast('Universal footer and branding updated & live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save footer settings', 'error');
     }
   });
 

@@ -8,11 +8,11 @@
   <div class="container">
     <div style="display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px;">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
-      <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.95rem;">Direct Access to Executive Office</div>
+      <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.95rem;">{{ cms.contact.hero_badge if cms and cms.contact and cms.contact.hero_badge else 'Direct Access to Executive Office' }}</div>
     </div>
-    <h1 class="page-hero-title">Initiate an Institutional Dialogue</h1>
+    <h1 class="page-hero-title">{{ cms.contact.hero_title if cms and cms.contact and cms.contact.hero_title else 'Initiate an Institutional Dialogue' }}</h1>
     <p class="page-hero-subtitle">
-      Connect directly with Mr. Tushar Dodia for cooperative banking workshops, school/college personality seminars, or individual psychometric debriefs.
+      {{ cms.contact.hero_subtitle if cms and cms.contact and cms.contact.hero_subtitle else 'Connect directly with Mr. Tushar Dodia for cooperative banking workshops, school/college personality seminars, or individual psychometric debriefs.' }}
     </p>
   </div>
 </section>
@@ -25,8 +25,8 @@
       
       <!-- Contact Form -->
       <div class="contact-form-box">
-        <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px;">Send an Inquiry</h2>
-        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 24px;">Fill the form below and Mr. Tushar Dodia or his executive team will respond within 24 hours.</p>
+        <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px;">{{ cms.contact.form_heading if cms and cms.contact and cms.contact.form_heading else 'Send an Inquiry' }}</h2>
+        <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 24px;">{{ cms.contact.form_desc if cms and cms.contact and cms.contact.form_desc else 'Fill the form below and Mr. Tushar Dodia or his executive team will respond within 24 hours.' }}</p>
 
         <form id="contactForm">
           <div class="form-group">
@@ -89,10 +89,10 @@
             </div>
           </div>
           <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.25;">
-            Dodia Academy of Education &amp; Human Development
+            {{ cms.contact.desk_title if cms and cms.contact and cms.contact.desk_title else 'Dodia Academy of Education &amp; Human Development' }}
           </h3>
           <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; margin-bottom: 24px;">
-            Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks.
+            {{ cms.contact.desk_desc if cms and cms.contact and cms.contact.desk_desc else 'Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks.' }}
           </p>
 
           <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px;">

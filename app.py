@@ -43,7 +43,13 @@ from engine.database import (
     db_insert_or_replace_submission_raw,
     db_insert_or_replace_inquiry_raw,
     get_db_connection,
-    get_database_status
+    get_database_status,
+    get_cms_section,
+    save_cms_section,
+    get_all_cms_content,
+    reorder_homepage_sections,
+    reset_cms_section,
+    DEFAULT_CMS_DATA
 )
 from engine.security import (
     SecurityHeadersMiddleware,
@@ -182,6 +188,7 @@ async def health_check():
 
 @app.get("/")
 async def home_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -189,75 +196,88 @@ async def home_page(request: Request):
             "active_page": "home",
             "photos_count": len(CACHED_PHOTOS),
             "videos_count": len(CACHED_VIDEOS),
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
 @app.get("/about")
 async def about_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="about.html",
         context={
             "active_page": "about",
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
 @app.get("/assessment")
 async def assessment_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="assessment.html",
         context={
             "active_page": "assessment",
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
 @app.get("/services")
 async def services_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="services.html",
         context={
             "active_page": "services",
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
 @app.get("/gallery")
 async def gallery_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="gallery.html",
         context={
             "active_page": "gallery",
             "photos": CACHED_PHOTOS,
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
 @app.get("/videos")
 async def videos_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="videos.html",
         context={
             "active_page": "videos",
             "videos": CACHED_VIDEOS,
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
 @app.get("/contact")
 async def contact_page(request: Request):
+    cms_data = get_all_cms_content()
     return templates.TemplateResponse(
         request=request,
         name="contact.html",
         context={
             "active_page": "contact",
-            "is_admin": is_admin_authenticated(request)
+            "is_admin": is_admin_authenticated(request),
+            "cms": cms_data
         }
     )
 
@@ -351,6 +371,7 @@ async def admin_dashboard(request: Request):
     
     submissions = load_submissions()
     inquiries = load_inquiries()
+    cms_data = get_all_cms_content()
     
     total_submissions = len(submissions)
     high_risks = sum(1 for s in submissions if "HIGH" in str(s.get("consistency_risk", "")).upper())
@@ -368,13 +389,21 @@ async def admin_dashboard(request: Request):
             "total_inquiries": len(inquiries),
             "high_risks": high_risks,
             "pending_evals": pending_evals,
-            "avg_gap": avg_gap
+            "avg_gap": avg_gap,
+            "cms": cms_data
         }
     )
 
 # ==============================================================================
 # Public API Endpoints
 # ==============================================================================
+
+@app.get("/api/cms/public")
+async def api_cms_public():
+    """
+    Public endpoint delivering live CMS content for front-of-house components and client applications.
+    """
+    return get_all_cms_content()
 
 @app.get("/api/photos")
 async def api_photos(category: Optional[str] = None):
@@ -634,6 +663,93 @@ async def api_stats():
 # ==============================================================================
 # Admin Private API Endpoints
 # ==============================================================================
+
+@app.get("/api/admin/cms")
+async def api_admin_get_cms(request: Request):
+    """
+    Returns all CMS sections for administrative management and editor hydration.
+    Requires verified admin session authentication.
+    """
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized: Administrative access required.")
+    return get_all_cms_content()
+
+@app.post("/api/admin/cms/section/{section_key}")
+async def api_admin_update_cms_section(section_key: str, request: Request):
+    """
+    Updates configuration and contents for a specific CMS section.
+    Persists to database engine and mirrors to dossier/cms_content.json.
+    """
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized: Administrative access required.")
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON request body.")
+
+    data = payload.get("data") if (isinstance(payload, dict) and "data" in payload and len(payload) == 1) else payload
+
+    success = save_cms_section(section_key, data)
+    if not success:
+        raise HTTPException(status_code=500, detail=f"Failed to persist CMS section '{section_key}'.")
+
+    return {
+        "success": True,
+        "section_key": section_key,
+        "data": get_cms_section(section_key),
+        "message": f"Section '{section_key}' updated successfully."
+    }
+
+@app.post("/api/admin/cms/sections/reorder")
+async def api_admin_reorder_sections(request: Request):
+    """
+    Updates homepage section display sequence and visibility toggles.
+    Persists to database engine and mirrors to dossier/cms_content.json.
+    """
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized: Administrative access required.")
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON request body.")
+
+    sections = payload.get("sections", payload) if isinstance(payload, dict) else payload
+    if not isinstance(sections, list):
+        raise HTTPException(status_code=400, detail="Payload must be a list of sections or {sections: [...]}")
+
+    success = reorder_homepage_sections(sections)
+    if not success:
+        raise HTTPException(status_code=500, detail="Failed to reorder homepage sections.")
+
+    return {
+        "success": True,
+        "homepage_sections": get_cms_section("homepage_sections"),
+        "message": "Homepage sections order and visibility saved successfully."
+    }
+
+@app.post("/api/admin/cms/reset/{section_key}")
+async def api_admin_reset_section(section_key: str, request: Request):
+    """
+    Restores a specific CMS section back to official baseline defaults.
+    """
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized: Administrative access required.")
+
+    if section_key not in DEFAULT_CMS_DATA:
+        raise HTTPException(status_code=404, detail=f"No official baseline default found for section '{section_key}'.")
+
+    success = reset_cms_section(section_key)
+    if not success:
+        raise HTTPException(status_code=500, detail=f"Failed to reset section '{section_key}'.")
+
+    return {
+        "success": True,
+        "section_key": section_key,
+        "data": get_cms_section(section_key),
+        "message": f"Section '{section_key}' reset to official defaults."
+    }
 
 @app.get("/api/admin/submissions")
 async def api_admin_submissions(request: Request):

@@ -7,6 +7,7 @@ and Local SQLite with WAL mode, with automatic JSON mirror synchronization.
 import os
 import sqlite3
 import json
+import copy
 import logging
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -21,6 +22,7 @@ DOSSIER_DIR.mkdir(exist_ok=True)
 SQLITE_DB_PATH = DOSSIER_DIR / "academy.db"
 SUBMISSIONS_JSON = DOSSIER_DIR / "submissions.json"
 INQUIRIES_JSON = DOSSIER_DIR / "inquiries.json"
+CMS_CONTENT_JSON = DOSSIER_DIR / "cms_content.json"
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
@@ -83,11 +85,13 @@ def init_db():
     if is_postgres_configured():
         try:
             _init_pg_schema()
+            seed_cms_defaults_if_empty()
             return
         except Exception as e:
             logger.error("Failed to initialize PostgreSQL schema, falling back to SQLite: %s", e)
 
     _init_sqlite_schema()
+    seed_cms_defaults_if_empty()
 
 def _init_pg_schema():
     """Initializes tables on PostgreSQL."""
@@ -146,6 +150,11 @@ def _init_pg_schema():
         ip_address VARCHAR(64) NOT NULL,
         attempted_at VARCHAR(64) NOT NULL,
         success INT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS cms_content (
+        section_key VARCHAR(64) PRIMARY KEY,
+        content_json TEXT NOT NULL,
+        updated_at VARCHAR(64) NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_created ON submissions(created_at DESC);
@@ -212,6 +221,11 @@ def _init_sqlite_schema():
         ip_address TEXT NOT NULL,
         attempted_at TEXT NOT NULL,
         success INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS cms_content (
+        section_key VARCHAR(64) PRIMARY KEY,
+        content_json TEXT NOT NULL,
+        updated_at VARCHAR(64) NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
@@ -283,6 +297,10 @@ def sync_json_backups():
         inqs = get_all_inquiries()
         with open(INQUIRIES_JSON, "w", encoding="utf-8") as f:
             json.dump(inqs, f, indent=2, ensure_ascii=False)
+
+        cms = get_all_cms_content()
+        with open(CMS_CONTENT_JSON, "w", encoding="utf-8") as f:
+            json.dump(cms, f, indent=2, ensure_ascii=False)
     except Exception as e:
         logger.warning("Could not sync JSON backups: %s", e)
 
@@ -826,6 +844,452 @@ def delete_admin_session(token: str):
         conn.commit()
     finally:
         conn.close()
+
+# ------------------------------------------------------------------------------
+# CMS & Visual Section Engine
+# ------------------------------------------------------------------------------
+
+DEFAULT_CMS_DATA: Dict[str, Any] = {
+    "announcement": {
+        "enabled": True,
+        "badge": "ADMISSIONS 2026-27",
+        "message": "Executive Leadership & Student Diagnostic Assessments Open for 2026-2027 Cohort",
+        "link_text": "Book Assessment",
+        "link_url": "/assessment",
+        "theme": "saffron"  # 'saffron' | 'royal' | 'gold'
+    },
+    "hero": {
+        "title": "Modern Strategy. Ancient Wisdom.",
+        "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles.",
+        "primary_cta_label": "Free Psychometric Test",
+        "primary_cta_link": "/assessment",
+        "secondary_cta_label": "Consult with Tushar Sir",
+        "secondary_cta_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you",
+        "tagline_credentials": "BE Computer (Gold Medalist) | MBA Finance | CFA (USA) | FRM (USA)",
+        "stat_learners": "85,000+",
+        "stat_learners_label": "Learners & Video Viewers",
+        "stat_director_din": "DIN: 10265315",
+        "photo_url": "/static/img/tushar_dodia/hero_portrait.jpg"
+    },
+    "bio": {
+        "heading": "Leadership Transcends Spreadsheets",
+        "quote": "True leadership is not measured in spreadsheets alone — it is forged in character.",
+        "summary_p1": "I spent 8 years in the corporate financial nerve centers of Mumbai and Pune — engineering enterprise software at Persistent Systems, optimizing payment networks at FIS Global, and commanding financial workflows at Citicorp.",
+        "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development."
+    },
+    "programs": [
+        {
+            "id": "banking",
+            "title": "Cooperative Bank & Branch Manager Leadership",
+            "category": "FLAGSHIP CORPORATE MODULE",
+            "fee": "₹35,000",
+            "duration": "2-Day Executive Intensive",
+            "audience": "Branch Managers, Credit Officers & Senior Banking Staff",
+            "features": [
+                "Non-Adversarial NPA Recovery & borrower trust preservation",
+                "Branch Culture Transformation & inter-branch conflict resolution",
+                "Stress & Anger Regulation under audit and target pressures",
+                "Proven across 69 Branch Managers @ Rajarshi Shahu Multistate Bank"
+            ],
+            "cta_label": "Inquire with Tushar Sir",
+            "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Cooperative%20Bank%20Leadership%20Training",
+            "is_active": True,
+            "order_index": 1
+        },
+        {
+            "id": "teachers",
+            "title": "Teacher Faculty & Pedagogy Excellence",
+            "category": "FACULTY EMPOWERMENT",
+            "fee": "₹35,000",
+            "duration": "1-Day Full Immersion Workshop",
+            "audience": "School & Junior College Educators, Principals & Trustees",
+            "features": [
+                "Dynamic Classroom Engagement & flipped-learning mastery",
+                "Social-Emotional Learning (SEL) & distress recognition",
+                "Digital tool adoption and interactive classroom presentation",
+                "Educator self-care, vocal stamina and burnout prevention"
+            ],
+            "cta_label": "Inquire for School Workshop",
+            "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Teacher%20Faculty%20Development%20Program",
+            "is_active": True,
+            "order_index": 2
+        },
+        {
+            "id": "students",
+            "title": "Student Personality & Career Mastery",
+            "category": "YOUTH TRANSFORMATION",
+            "fee": "₹30,000",
+            "duration": "2-Day High-Impact Bootcamp",
+            "audience": "High School, 11th-12th & Undergraduate Students",
+            "features": [
+                "Public Speaking, Spoken English poise and stage drill mastery",
+                "Group Discussion, Personal Interview and resume structure",
+                "Digital dopamine detox & time-blocking protocols",
+                "Strategic career mapping across Science, Engineering, Medicine & CFA"
+            ],
+            "cta_label": "Inquire for Student Bootcamp",
+            "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Student%20Personality%20Workshop",
+            "is_active": True,
+            "order_index": 3
+        },
+        {
+            "id": "counselling",
+            "title": "1-on-1 Career & Parent Diagnostic Counselling",
+            "category": "INDIVIDUAL MENTORSHIP",
+            "fee": "₹150 / Hour",
+            "duration": "60 Minutes Personalized Consultation",
+            "audience": "Students & Parents seeking clarity and alignment",
+            "features": [
+                "Deep dive into candidate's 8-page psychometric diagnostic report",
+                "Actionable resolution of Idea Spark vs. Execution Completion Gap",
+                "Stream alignment (NEET, JEE, CA/CS, Design, Humanities)",
+                "Constructive emotional resolution to remove toxic academic anxiety"
+            ],
+            "cta_label": "Book 1-on-1 Appointment",
+            "cta_link": "https://wa.me/917741823212?text=I%20would%20like%20to%20book%20a%201-on-1%20Counselling%20Session%20with%20Tushar%20Sir",
+            "is_active": True,
+            "order_index": 4
+        }
+    ],
+    "homepage_sections": [
+        {
+            "id": "announcement",
+            "name": "Announcement Ribbon",
+            "desc": "Top notification bar for active cohorts and urgent alerts",
+            "is_visible": True,
+            "order_index": 1
+        },
+        {
+            "id": "hero",
+            "name": "Hero Banner",
+            "desc": "Primary value proposition, mentor portrait, and core CTAs",
+            "is_visible": True,
+            "order_index": 2
+        },
+        {
+            "id": "credentials",
+            "name": "Credentials & Client Trust Strip",
+            "desc": "Institutional trust badges and corporate client highlights",
+            "is_visible": True,
+            "order_index": 3
+        },
+        {
+            "id": "about_preview",
+            "name": "About Mentor Spotlight",
+            "desc": "Biographical summary, academic pedigree, and tri-pillar philosophy",
+            "is_visible": True,
+            "order_index": 4
+        },
+        {
+            "id": "programs",
+            "name": "Programs & Services Grid",
+            "desc": "Featured executive and student training program cards",
+            "is_visible": True,
+            "order_index": 5
+        },
+        {
+            "id": "assessment_cta",
+            "name": "Diagnostic Assessment Callout",
+            "desc": "High-conversion banner driving psychometric test completions",
+            "is_visible": True,
+            "order_index": 6
+        },
+        {
+            "id": "gallery_preview",
+            "name": "Photo Gallery Showcase",
+            "desc": "On-ground photos of workshops, university lectures, and treks",
+            "is_visible": True,
+            "order_index": 7
+        },
+        {
+            "id": "video_vault_preview",
+            "name": "YouTube Video Vault Preview",
+            "desc": "Featured video masterclasses from @TusharDodia",
+            "is_visible": True,
+            "order_index": 8
+        },
+        {
+            "id": "contact_strip",
+            "name": "Contact & Location Coordinates",
+            "desc": "Direct WhatsApp, phone, email, and office address strip",
+            "is_visible": True,
+            "order_index": 9
+        }
+    ],
+    "contact": {
+        "phone": "+91 7741823212",
+        "whatsapp": "917741823212",
+        "email": "tushar.dodia235@gmail.com",
+        "address": "Buldhana, Maharashtra 443001, India",
+        "director_din": "10265315",
+        "youtube_channel": "https://www.youtube.com/@TusharDodia",
+        "instagram_handle": "https://www.instagram.com/2minsthought",
+        "linkedin_profile": "https://www.linkedin.com/in/tushar-dodia-b4535651",
+        "facebook_profile": "https://www.facebook.com/share/17kx2XH1wQ/"
+    }
+}
+
+def get_cms_section(section_key: str) -> Any:
+    """
+    Fetches a specific CMS section by its key.
+    Returns official default if not found or if database query fails.
+    """
+    default_val = copy.deepcopy(DEFAULT_CMS_DATA.get(section_key, {}))
+
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("SELECT content_json FROM cms_content WHERE section_key = %s;", (section_key,))
+            row = cur.fetchone()
+            conn.close()
+            if row and row.get("content_json"):
+                parsed = json.loads(row["content_json"])
+                if isinstance(default_val, dict) and isinstance(parsed, dict):
+                    merged = copy.deepcopy(default_val)
+                    merged.update(parsed)
+                    return merged
+                return parsed
+            return default_val
+        except Exception as e:
+            logger.error("Postgres get_cms_section failed for '%s': %s", section_key, e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT content_json FROM cms_content WHERE section_key = ?;", (section_key,))
+        row = cur.fetchone()
+        if row and row["content_json"]:
+            parsed = json.loads(row["content_json"])
+            if isinstance(default_val, dict) and isinstance(parsed, dict):
+                merged = copy.deepcopy(default_val)
+                merged.update(parsed)
+                return merged
+            return parsed
+        return default_val
+    except Exception as e:
+        logger.error("SQLite get_cms_section failed for '%s': %s", section_key, e)
+        return default_val
+    finally:
+        conn.close()
+
+def save_cms_section(section_key: str, data: Any) -> bool:
+    """
+    Persists a CMS section to the active database (Postgres/SQLite)
+    and synchronizes to dossier/cms_content.json.
+    """
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    content_json = json.dumps(data, ensure_ascii=False)
+
+    success = False
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("""
+            INSERT INTO cms_content (section_key, content_json, updated_at)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (section_key) DO UPDATE
+            SET content_json = EXCLUDED.content_json, updated_at = EXCLUDED.updated_at;
+            """, (section_key, content_json, now_str))
+            conn.commit()
+            conn.close()
+            success = True
+        except Exception as e:
+            logger.error("Postgres save_cms_section failed for '%s': %s", section_key, e)
+
+    if not success:
+        conn = get_sqlite_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute("""
+            INSERT INTO cms_content (section_key, content_json, updated_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(section_key) DO UPDATE
+            SET content_json = excluded.content_json, updated_at = excluded.updated_at;
+            """, (section_key, content_json, now_str))
+            conn.commit()
+            success = True
+        except Exception as e:
+            logger.error("SQLite save_cms_section failed for '%s': %s", section_key, e)
+            success = False
+        finally:
+            conn.close()
+
+    if success:
+        try:
+            all_content = get_all_cms_content()
+            with open(CMS_CONTENT_JSON, "w", encoding="utf-8") as f:
+                json.dump(all_content, f, indent=2, ensure_ascii=False)
+        except Exception as e:
+            logger.warning("Could not sync CMS JSON file: %s", e)
+
+    return success
+
+def get_all_cms_content() -> Dict[str, Any]:
+    """
+    Returns all CMS sections merged with official defaults.
+    Ensures complete resilience against missing keys.
+    """
+    result = copy.deepcopy(DEFAULT_CMS_DATA)
+
+    rows = []
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("SELECT section_key, content_json FROM cms_content;")
+            rows = cur.fetchall()
+            conn.close()
+        except Exception as e:
+            logger.error("Postgres get_all_cms_content failed: %s", e)
+
+    if not rows:
+        conn = get_sqlite_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT section_key, content_json FROM cms_content;")
+            rows = cur.fetchall()
+        except Exception as e:
+            logger.error("SQLite get_all_cms_content failed: %s", e)
+        finally:
+            conn.close()
+
+    for row in rows:
+        key = row["section_key"]
+        try:
+            parsed = json.loads(row["content_json"])
+            if key in result and isinstance(result[key], dict) and isinstance(parsed, dict):
+                result[key].update(parsed)
+            else:
+                result[key] = parsed
+        except Exception as e:
+            logger.warning("Failed parsing content_json for section '%s': %s", key, e)
+
+    return result
+
+def reorder_homepage_sections(sections_order: List[Dict[str, Any]]) -> bool:
+    """Updates the order and visibility of homepage sections."""
+    try:
+        current_sections = get_cms_section("homepage_sections")
+        if not isinstance(current_sections, list):
+            current_sections = copy.deepcopy(DEFAULT_CMS_DATA["homepage_sections"])
+
+        section_map = {s["id"]: copy.deepcopy(s) for s in current_sections if isinstance(s, dict) and "id" in s}
+
+        updated_list = []
+        for idx, item in enumerate(sections_order):
+            sec_id = item.get("id")
+            if sec_id and sec_id in section_map:
+                target = section_map[sec_id]
+                target["order_index"] = item.get("order_index", idx + 1)
+                if "is_visible" in item:
+                    target["is_visible"] = bool(item["is_visible"])
+                if "name" in item:
+                    target["name"] = str(item["name"])
+                if "desc" in item:
+                    target["desc"] = str(item["desc"])
+                updated_list.append(target)
+                del section_map[sec_id]
+            elif sec_id:
+                item_copy = copy.deepcopy(item)
+                item_copy["order_index"] = item.get("order_index", idx + 1)
+                if "is_visible" not in item_copy:
+                    item_copy["is_visible"] = True
+                updated_list.append(item_copy)
+
+        # Append any remaining sections that weren't in the input list
+        remaining_idx = len(updated_list) + 1
+        for sec_id, target in section_map.items():
+            target["order_index"] = remaining_idx
+            updated_list.append(target)
+            remaining_idx += 1
+
+        updated_list.sort(key=lambda x: x.get("order_index", 999))
+        return save_cms_section("homepage_sections", updated_list)
+    except Exception as e:
+        logger.error("Failed to reorder homepage sections: %s", e)
+        return False
+
+def reset_cms_section(section_key: str) -> bool:
+    """Resets a section to its official default configuration."""
+    if section_key in DEFAULT_CMS_DATA:
+        return save_cms_section(section_key, copy.deepcopy(DEFAULT_CMS_DATA[section_key]))
+    return False
+
+def seed_cms_defaults_if_empty():
+    """
+    Seeds default CMS content dictionary if cms_content table has missing records.
+    Also ensures dossier/cms_content.json is initialized.
+    """
+    try:
+        existing_keys = set()
+
+        if is_postgres_configured():
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute("SELECT section_key FROM cms_content;")
+                rows = cur.fetchall()
+                conn.close()
+                existing_keys = {r["section_key"] for r in rows}
+            except Exception as e:
+                logger.warning("Postgres fetch cms_content keys check failed: %s", e)
+
+        if not existing_keys:
+            conn = get_sqlite_connection()
+            try:
+                cur = conn.cursor()
+                cur.execute("SELECT section_key FROM cms_content;")
+                rows = cur.fetchall()
+                existing_keys = {r["section_key"] for r in rows}
+            except Exception as e:
+                logger.warning("SQLite fetch cms_content keys check failed: %s", e)
+            finally:
+                conn.close()
+
+        missing_keys = set(DEFAULT_CMS_DATA.keys()) - existing_keys
+        if missing_keys:
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            logger.info("Seeding missing CMS sections (%s) into database...", missing_keys)
+            for sec_key in missing_keys:
+                sec_val = DEFAULT_CMS_DATA[sec_key]
+                content_json = json.dumps(sec_val, ensure_ascii=False)
+                if is_postgres_configured():
+                    try:
+                        conn = get_pg_connection()
+                        cur = conn.cursor()
+                        cur.execute("""
+                        INSERT INTO cms_content (section_key, content_json, updated_at)
+                        VALUES (%s, %s, %s)
+                        ON CONFLICT (section_key) DO NOTHING;
+                        """, (sec_key, content_json, now_str))
+                        conn.commit()
+                        conn.close()
+                    except Exception as e:
+                        logger.error("Postgres seed error on %s: %s", sec_key, e)
+
+                conn = get_sqlite_connection()
+                try:
+                    cur = conn.cursor()
+                    cur.execute("""
+                    INSERT INTO cms_content (section_key, content_json, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(section_key) DO NOTHING;
+                    """, (sec_key, content_json, now_str))
+                    conn.commit()
+                except Exception as e:
+                    logger.error("SQLite seed error on %s: %s", sec_key, e)
+                finally:
+                    conn.close()
+
+        # Always ensure dossier/cms_content.json exists and is populated
+        if not CMS_CONTENT_JSON.exists():
+            with open(CMS_CONTENT_JSON, "w", encoding="utf-8") as f:
+                json.dump(get_all_cms_content(), f, indent=2, ensure_ascii=False)
+
+    except Exception as e:
+        logger.error("Error in seed_cms_defaults_if_empty: %s", e)
 
 # Auto-initialize database schema on startup
 init_db()

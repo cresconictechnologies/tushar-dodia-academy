@@ -10,18 +10,17 @@
   <div class="container hero-grid">
     <div class="hero-content">
       <h1 class="hero-title">
-        Modern Strategy.<br>
-        <span class="gold-gradient">Ancient Wisdom.</span>
+        {{ cms.hero.title if cms and cms.hero and cms.hero.title else 'Modern Strategy.<br><span class="gold-gradient">Ancient Wisdom.</span>' | safe }}
       </h1>
       <p class="hero-desc">
-        Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles. Led personally by <strong>Mr. Tushar Dodia</strong> (BE Computer Gold Medalist, MBA Finance, CFA USA, FRM USA, Ex-Citicorp Finance Manager &amp; Director of Dhanpragati Urban Nidhi Ltd).
+        {{ cms.hero.subtitle if cms and cms.hero and cms.hero.subtitle else 'Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles. Led personally by <strong>Mr. Tushar Dodia</strong> (BE Computer Gold Medalist, MBA Finance, CFA USA, FRM USA, Ex-Citicorp Finance Manager &amp; Director of Dhanpragati Urban Nidhi Ltd).' | safe }}
       </p>
       <div class="hero-btn-group">
-        <a href="/assessment" class="btn btn-primary">
-          <i class="fa-solid fa-clipboard-check"></i> Free Psychometric Test
+        <a href="{{ cms.hero.primary_cta_link if cms and cms.hero and cms.hero.primary_cta_link else '/assessment' }}" class="btn btn-primary">
+          <i class="fa-solid fa-clipboard-check"></i> {{ cms.hero.primary_cta_label if cms and cms.hero and cms.hero.primary_cta_label else 'Free Psychometric Test' }}
         </a>
-        <a href="https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you" target="_blank" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
-          <i class="fa-brands fa-whatsapp" style="color: #15803d;"></i> Consult with Tushar Sir
+        <a href="{{ cms.hero.secondary_cta_link if cms and cms.hero and cms.hero.secondary_cta_link else 'https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you' }}" target="_blank" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
+          <i class="fa-brands fa-whatsapp" style="color: #15803d;"></i> {{ cms.hero.secondary_cta_label if cms and cms.hero and cms.hero.secondary_cta_label else 'Consult with Tushar Sir' }}
         </a>
       </div>
       <div class="hero-cred-strip">
@@ -43,7 +42,7 @@
     <!-- Tushar Sir Hero Portrait with Floating Badges -->
     <div class="hero-image-wrapper">
       <div class="hero-card-frame">
-        <img src="/static/img/tushar_dodia/hero_portrait.jpg" alt="Mr. Tushar Dodia" class="hero-portrait" style="object-position: top center;">
+        <img src="{{ cms.hero.photo_url if cms and cms.hero and cms.hero.photo_url else '/static/img/tushar_dodia/hero_portrait.jpg' }}" alt="Mr. Tushar Dodia" class="hero-portrait" style="object-position: top center;">
         
         <div class="hero-floating-badge" style="left: -15px; bottom: 15px;">
           <div class="floating-icon-box">
@@ -51,13 +50,13 @@
           </div>
           <div>
             <div class="floating-text-num counter-val" data-target="85000" data-suffix="+">0</div>
-            <div class="floating-text-label">Learners &amp; Video Viewers</div>
+            <div class="floating-text-label">{{ cms.hero.stat_learners_label if cms and cms.hero and cms.hero.stat_learners_label else 'Learners & Video Viewers' }}</div>
           </div>
         </div>
 
         <div style="position: absolute; top: -12px; right: -12px; background: #ffffff; border: 2px solid var(--royal-blue); border-radius: var(--radius-md); padding: 8px 14px; box-shadow: var(--shadow-lg); text-align: right;">
           <div style="font-size: 0.72rem; color: var(--royal-blue); font-weight: 800; text-transform: uppercase;">MCA Registered</div>
-          <div style="font-size: 0.88rem; color: var(--royal-navy); font-weight: 800;">DIN: 10265315</div>
+          <div style="font-size: 0.88rem; color: var(--royal-navy); font-weight: 800;">DIN: {{ cms.hero.stat_director_din if cms and cms.hero and cms.hero.stat_director_din else '10265315' }}</div>
         </div>
       </div>
     </div>
@@ -69,7 +68,7 @@
   <div class="container" style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; text-align: center;">
     <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--saffron-dark); object-fit: cover;">
     <div style="font-family: var(--font-heading); font-size: 1.15rem; font-style: italic; color: var(--royal-navy); font-weight: 700;">
-      "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।"
+      "{{ cms.bio.quote if cms and cms.bio and cms.bio.quote else 'सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।' }}"
     </div>
     <span style="color: var(--saffron-dark); font-weight: 800; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 1px;">— Mr. Tushar Dodia</span>
   </div>
@@ -452,44 +451,60 @@
     </div>
 
     <div class="services-grid">
-      <!-- Bank Training -->
-      <div class="service-card">
-        <img src="/static/img/tushar_dodia/bank_training_stage.jpg" alt="Bank Training" class="service-card-img">
-        <div class="service-card-body">
-          <div class="service-card-price">₹35,000 <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ Full-Day Immersion</span></div>
-          <h3 class="service-card-title">Cooperative Bank &amp; Branch Leadership</h3>
-          <p class="service-card-desc">
-            Equipping Branch Managers with modern NPA recovery tact, financial risk audits, customer emotional connection, and ethical banking governance. Proven across 69 branch managers at Rajarshi Shahu Multistate.
-          </p>
-          <a href="/services#banking" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Syllabus</a>
+      {% if cms and cms.programs %}
+        {% for prog in cms.programs if prog.is_active %}
+        <div class="service-card">
+          <img src="/static/img/tushar_dodia/{{ 'bank_training_stage.jpg' if loop.index == 1 else ('parenting_seminar.jpg' if loop.index == 2 else ('student_workshop.jpg' if loop.index == 3 else 'profile_slide1.jpg')) }}" alt="{{ prog.title }}" class="service-card-img">
+          <div class="service-card-body">
+            <div class="service-card-price">{{ prog.fee }} <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ {{ prog.duration }}</span></div>
+            <h3 class="service-card-title">{{ prog.title }}</h3>
+            <p class="service-card-desc">
+              <strong>{{ prog.audience }}</strong>: {{ prog.features | join(' · ') if prog.features else '' }}
+            </p>
+            <a href="{{ prog.cta_link or '/services#' + prog.id }}" class="btn btn-outline-navy" style="width: 100%;">{{ prog.cta_label or 'Program Details & Syllabus' }}</a>
+          </div>
         </div>
-      </div>
+        {% endfor %}
+      {% else %}
+        <!-- Bank Training -->
+        <div class="service-card">
+          <img src="/static/img/tushar_dodia/bank_training_stage.jpg" alt="Bank Training" class="service-card-img">
+          <div class="service-card-body">
+            <div class="service-card-price">₹35,000 <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ Full-Day Immersion</span></div>
+            <h3 class="service-card-title">Cooperative Bank &amp; Branch Leadership</h3>
+            <p class="service-card-desc">
+              Equipping Branch Managers with modern NPA recovery tact, financial risk audits, customer emotional connection, and ethical banking governance. Proven across 69 branch managers at Rajarshi Shahu Multistate.
+            </p>
+            <a href="/services#banking" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Syllabus</a>
+          </div>
+        </div>
 
-      <!-- Teacher Training -->
-      <div class="service-card">
-        <img src="/static/img/tushar_dodia/parenting_seminar.jpg" alt="Teacher Training" class="service-card-img">
-        <div class="service-card-body">
-          <div class="service-card-price">₹35,000 <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ Faculty Workshop</span></div>
-          <h3 class="service-card-title">Teacher Faculty &amp; Pedagogy Excellence</h3>
-          <p class="service-card-desc">
-            Transforming educators from rote lecturers into emotional anchors. Covers classroom engagement dynamics, remote teaching tools, flipped classrooms, and addressing student anxiety.
-          </p>
-          <a href="/services#teachers" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Syllabus</a>
+        <!-- Teacher Training -->
+        <div class="service-card">
+          <img src="/static/img/tushar_dodia/parenting_seminar.jpg" alt="Teacher Training" class="service-card-img">
+          <div class="service-card-body">
+            <div class="service-card-price">₹35,000 <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ Faculty Workshop</span></div>
+            <h3 class="service-card-title">Teacher Faculty &amp; Pedagogy Excellence</h3>
+            <p class="service-card-desc">
+              Transforming educators from rote lecturers into emotional anchors. Covers classroom engagement dynamics, remote teaching tools, flipped classrooms, and addressing student anxiety.
+            </p>
+            <a href="/services#teachers" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Syllabus</a>
+          </div>
         </div>
-      </div>
 
-      <!-- Student Personality -->
-      <div class="service-card">
-        <img src="/static/img/tushar_dodia/student_workshop.jpg" alt="Student Workshop" class="service-card-img">
-        <div class="service-card-body">
-          <div class="service-card-price">₹30,000 <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ Institutional Cohort</span></div>
-          <h3 class="service-card-title">Student Personality &amp; Career Vision</h3>
-          <p class="service-card-desc">
-            Comprehensive personality cultivation for schools and colleges: public speaking, group discussions, personal interview drills, digital detox, and engineering/commerce/arts pathways.
-          </p>
-          <a href="/services#students" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Syllabus</a>
+        <!-- Student Personality -->
+        <div class="service-card">
+          <img src="/static/img/tushar_dodia/student_workshop.jpg" alt="Student Workshop" class="service-card-img">
+          <div class="service-card-body">
+            <div class="service-card-price">₹30,000 <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ Institutional Cohort</span></div>
+            <h3 class="service-card-title">Student Personality &amp; Career Vision</h3>
+            <p class="service-card-desc">
+              Comprehensive personality cultivation for schools and colleges: public speaking, group discussions, personal interview drills, digital detox, and engineering/commerce/arts pathways.
+            </p>
+            <a href="/services#students" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Syllabus</a>
+          </div>
         </div>
-      </div>
+      {% endif %}
     </div>
 
     <div style="text-align: center; margin-top: 45px;">

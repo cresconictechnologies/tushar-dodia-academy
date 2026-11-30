@@ -85,7 +85,7 @@
             <div>
               <div style="font-size: 0.78rem; font-weight: 800; color: var(--royal-blue); text-transform: uppercase; letter-spacing: 0.5px;">Executive Desk</div>
               <div style="font-size: 1.25rem; font-weight: 800; color: var(--royal-navy);">Mr. Tushar Dodia</div>
-              <div style="font-size: 0.78rem; color: var(--saffron-dark); font-weight: 800;">DIRECTOR DIN: 10265315</div>
+              <div style="font-size: 0.78rem; color: var(--saffron-dark); font-weight: 800;">DIRECTOR DIN: {{ cms.contact.director_din if cms and cms.contact and cms.contact.director_din else '10265315' }}</div>
             </div>
           </div>
           <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; line-height: 1.25;">
@@ -100,7 +100,7 @@
               <i class="fa-solid fa-location-dot" style="color: var(--royal-blue); font-size: 1.2rem; margin-top: 3px;"></i>
               <div>
                 <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.95rem;">Head Office Address</div>
-                <div style="color: var(--text-secondary); font-size: 0.88rem;">Buldhana, Maharashtra 443001, India</div>
+                <div style="color: var(--text-secondary); font-size: 0.88rem;">{{ cms.contact.address if cms and cms.contact and cms.contact.address else 'Buldhana, Maharashtra 443001, India' }}</div>
               </div>
             </div>
 
@@ -108,7 +108,7 @@
               <i class="fa-solid fa-phone" style="color: var(--royal-blue); font-size: 1.2rem; margin-top: 3px;"></i>
               <div>
                 <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.95rem;">Direct Telephone</div>
-                <div style="color: var(--text-secondary); font-size: 0.88rem;">+91 7741823212</div>
+                <div style="color: var(--text-secondary); font-size: 0.88rem;">{{ cms.contact.phone if cms and cms.contact and cms.contact.phone else '+91 7741823212' }}</div>
               </div>
             </div>
 
@@ -116,7 +116,7 @@
               <i class="fa-solid fa-envelope" style="color: var(--royal-blue); font-size: 1.2rem; margin-top: 3px;"></i>
               <div>
                 <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.95rem;">Official Email</div>
-                <div style="color: var(--text-secondary); font-size: 0.88rem;">tushar.dodia235@gmail.com</div>
+                <div style="color: var(--text-secondary); font-size: 0.88rem;">{{ cms.contact.email if cms and cms.contact and cms.contact.email else 'tushar.dodia235@gmail.com' }}</div>
               </div>
             </div>
 
@@ -124,7 +124,7 @@
               <i class="fa-solid fa-id-badge" style="color: var(--royal-blue); font-size: 1.2rem; margin-top: 3px;"></i>
               <div>
                 <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.95rem;">Corporate Directorship</div>
-                <div style="color: var(--text-secondary); font-size: 0.88rem;">Director DIN: 10265315 (Dhanpragati Urban Nidhi Ltd)</div>
+                <div style="color: var(--text-secondary); font-size: 0.88rem;">Director DIN: {{ cms.contact.director_din if cms and cms.contact and cms.contact.director_din else '10265315' }} (Dhanpragati Urban Nidhi Ltd)</div>
               </div>
             </div>
           </div>

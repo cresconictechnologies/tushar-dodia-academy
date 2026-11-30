@@ -23,8 +23,25 @@
 </head>
 <body>
 
+  <!-- Top Announcement Bar (Dynamic from CMS) -->
+  {% if cms and cms.announcement and cms.announcement.enabled %}
+  <div class="top-announcement-bar theme-{{ cms.announcement.theme | default('saffron') }}" id="publicAnnouncementBar">
+    <div class="container announcement-inner">
+      {% if cms.announcement.badge %}
+      <span class="announcement-badge">{{ cms.announcement.badge }}</span>
+      {% endif %}
+      <span class="announcement-msg">{{ cms.announcement.message }}</span>
+      {% if cms.announcement.link_text and cms.announcement.link_url %}
+      <a href="{{ cms.announcement.link_url }}" class="announcement-link" target="_blank">
+        {{ cms.announcement.link_text }} <i class="fa-solid fa-arrow-right"></i>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
   <!-- Navigation Bar -->
-  <header class="navbar">
+  <header class="navbar" style="{% if cms and cms.announcement and cms.announcement.enabled %}top: 38px;{% endif %}">
     <div class="container nav-container">
       <a href="/" class="nav-brand">
         <div class="nav-avatar-box">
@@ -101,11 +118,11 @@
           Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership &amp; Mahabharata situational strategy.
         </p>
         <div class="footer-social-row">
-          <a href="https://www.youtube.com/@TusharDodia" target="_blank" class="footer-social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://www.instagram.com/2minsthought" target="_blank" class="footer-social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://www.linkedin.com/in/tushar-dodia-b4535651" target="_blank" class="footer-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-          <a href="https://www.facebook.com/share/17kx2XH1wQ/" target="_blank" class="footer-social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://wa.me/917741823212" target="_blank" class="footer-social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="{{ cms.contact.youtube_channel if cms and cms.contact and cms.contact.youtube_channel else 'https://www.youtube.com/@TusharDodia' }}" target="_blank" class="footer-social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="{{ cms.contact.instagram_handle if cms and cms.contact and cms.contact.instagram_handle else 'https://www.instagram.com/2minsthought' }}" target="_blank" class="footer-social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="{{ cms.contact.linkedin_profile if cms and cms.contact and cms.contact.linkedin_profile else 'https://www.linkedin.com/in/tushar-dodia-b4535651' }}" target="_blank" class="footer-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="{{ cms.contact.facebook_profile if cms and cms.contact and cms.contact.facebook_profile else 'https://www.facebook.com/share/17kx2XH1wQ/' }}" target="_blank" class="footer-social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://wa.me/{{ cms.contact.whatsapp if cms and cms.contact and cms.contact.whatsapp else '917741823212' }}" target="_blank" class="footer-social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
         </div>
       </div>
 
@@ -131,10 +148,16 @@
       <div>
         <h4 class="footer-col-title">Institutional Programs</h4>
         <ul class="footer-links">
-          <li><a href="/services#banking">Cooperative Bank Leadership (₹35k)</a></li>
-          <li><a href="/services#teachers">Teacher Faculty Workshop (₹35k)</a></li>
-          <li><a href="/services#students">Student Personality Bootcamp (₹30k)</a></li>
-          <li><a href="/services#counselling">1-on-1 Parent Counselling (₹150/hr)</a></li>
+          {% if cms and cms.programs %}
+            {% for prog in cms.programs if prog.is_active %}
+            <li><a href="/services#{{ prog.id }}">{{ prog.title }} ({{ prog.fee }})</a></li>
+            {% endfor %}
+          {% else %}
+            <li><a href="/services#banking">Cooperative Bank Leadership (₹35k)</a></li>
+            <li><a href="/services#teachers">Teacher Faculty Workshop (₹35k)</a></li>
+            <li><a href="/services#students">Student Personality Bootcamp (₹30k)</a></li>
+            <li><a href="/services#counselling">1-on-1 Parent Counselling (₹150/hr)</a></li>
+          {% endif %}
           <li><a href="/assessment">Junior Assessment Form (Age 4–11)</a></li>
           <li><a href="/assessment">Senior Assessment Form (Age 12–16)</a></li>
         </ul>
@@ -144,19 +167,19 @@
         <h4 class="footer-col-title">Executive Office</h4>
         <div class="footer-contact-item">
           <i class="fa-solid fa-location-dot"></i>
-          <span>Dodia Academy, Buldhana, Maharashtra 443001, India</span>
+          <span>{{ cms.contact.address if cms and cms.contact and cms.contact.address else 'Dodia Academy, Buldhana, Maharashtra 443001, India' }}</span>
         </div>
         <div class="footer-contact-item">
           <i class="fa-solid fa-phone"></i>
-          <span>+91 7741823212</span>
+          <span>{{ cms.contact.phone if cms and cms.contact and cms.contact.phone else '+91 7741823212' }}</span>
         </div>
         <div class="footer-contact-item">
           <i class="fa-solid fa-envelope"></i>
-          <span>tushar.dodia235@gmail.com</span>
+          <span>{{ cms.contact.email if cms and cms.contact and cms.contact.email else 'tushar.dodia235@gmail.com' }}</span>
         </div>
         <div class="footer-contact-item">
           <i class="fa-solid fa-id-card"></i>
-          <span>Director DIN: 10265315 (MCA India)</span>
+          <span>Director DIN: {{ cms.contact.director_din if cms and cms.contact and cms.contact.director_din else '10265315' }} (MCA India)</span>
         </div>
         <div style="margin-top: 16px;">
           <a href="/dossier/downloads/tushar_dodia_brochure.pdf" target="_blank" class="btn btn-secondary" style="padding: 8px 18px; font-size: 0.82rem; width: 100%;">

@@ -1861,3 +1861,116 @@ img {
   .floating-avatar-box { width: 40px; height: 40px; }
   .floating-pill-title { font-size: 0.8rem; }
 }
+
+/* ==========================================================================
+   TOP ANNOUNCEMENT BAR & VISUAL CMS STYLES
+   ========================================================================== */
+
+.top-announcement-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.top-announcement-bar.theme-saffron {
+  background: linear-gradient(90deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+}
+
+.top-announcement-bar.theme-royal {
+  background: linear-gradient(90deg, #1e3a8a 0%, #1e40af 100%);
+  color: #ffffff;
+}
+
+.top-announcement-bar.theme-gold {
+  background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
+  color: #854d0e;
+}
+
+.announcement-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.announcement-badge {
+  background: rgba(255, 255, 255, 0.25);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.theme-gold .announcement-badge {
+  background: #ca8a04;
+  color: #ffffff;
+}
+
+.announcement-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.announcement-link:hover {
+  opacity: 0.9;
+}
+
+/* CMS Admin Sub-Nav Buttons */
+.cms-nav-btn {
+  transition: all 0.2s ease;
+}
+
+.cms-nav-btn:hover {
+  background: #f1f5f9 !important;
+  color: var(--royal-navy) !important;
+}
+
+.cms-nav-btn.active {
+  background: var(--royal-blue) !important;
+  color: #ffffff !important;
+  border-color: var(--royal-blue) !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+/* CMS Section Cards (Drag-and-Drop) */
+.cms-section-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.cms-section-card:active {
+  cursor: grabbing;
+}
+
+/* Toast Animation */
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

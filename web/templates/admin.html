@@ -98,7 +98,7 @@
 
     </div>
 
-    <!-- Tab Bar: Submissions vs Inquiries -->
+    <!-- Tab Bar: Submissions vs Inquiries vs CMS -->
     <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid var(--border-light); padding-bottom: 12px; flex-wrap: wrap;">
       <button id="tabSubmissionsBtn" type="button" class="btn" style="background: var(--royal-blue); color: #ffffff; border: none; padding: 10px 22px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-full); box-shadow: 0 4px 10px rgba(37,99,235,0.2);">
         <i class="fa-solid fa-clipboard-user"></i>
@@ -109,6 +109,11 @@
         <i class="fa-solid fa-envelope-open-text"></i>
         Institutional &amp; Client Inquiries
         <span style="background: #e2e8f0; color: var(--royal-navy); padding: 2px 8px; border-radius: var(--radius-full); font-size: 0.78rem;">{{ total_inquiries }}</span>
+      </button>
+      <button id="tabCmsBtn" type="button" class="btn" style="background: #ffffff; color: var(--text-secondary); border: 1px solid var(--border-light); padding: 10px 22px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-full); transition: all 0.2s ease;">
+        <i class="fa-solid fa-wand-magic-sparkles" style="color: #d97706;"></i>
+        Website CMS &amp; Layout Manager
+        <span style="background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; padding: 2px 8px; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 800;">DRAG &amp; DROP</span>
       </button>
     </div>
 
@@ -389,6 +394,378 @@
         </div>
 
       </div>
+    </div>
+
+    <!-- VIEW 3: Visual Website CMS & Section Manager Section -->
+    <div id="cmsViewSection" style="display: none;">
+      
+      <!-- CMS Header Card & Sub-Navigation Bar -->
+      <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 22px 26px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 18px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #d97706; margin-right: 6px;"></i>
+                Visual Website CMS &amp; Layout Manager
+              </h2>
+              <span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;">
+                <i class="fa-solid fa-bolt" style="color: #d97706;"></i> INSTANT LIVE SYNC
+              </span>
+            </div>
+            <p style="font-size: 0.86rem; color: #64748b; margin: 6px 0 0;">
+              Customize live site copy, announcement alerts, workshop pricing, and reorder homepage blocks without touching any code.
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="/" target="_blank" class="btn btn-secondary" style="background: #f8fafc; border: 1px solid var(--border-light); font-size: 0.85rem; padding: 8px 16px; text-decoration: none;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Public Site
+            </a>
+          </div>
+        </div>
+
+        <!-- Sub-Nav Pill Navigation -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border-light); padding-top: 16px;">
+          <button type="button" class="cms-nav-btn active" data-target="panelLayout" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: var(--royal-blue); color: #ffffff;">
+            <i class="fa-solid fa-arrows-up-down-left-right" style="margin-right: 4px;"></i> 1. Homepage Layout (Drag &amp; Drop)
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelAnnouncement" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
+            <i class="fa-solid fa-bullhorn" style="margin-right: 4px;"></i> 2. Top Announcement Bar
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelHero" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
+            <i class="fa-solid fa-star" style="margin-right: 4px;"></i> 3. Hero &amp; Positioning
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelPrograms" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
+            <i class="fa-solid fa-tags" style="margin-right: 4px;"></i> 4. Programs &amp; Pricing (₹)
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelBio" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
+            <i class="fa-solid fa-quote-left" style="margin-right: 4px;"></i> 5. Philosophy &amp; Quote
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelContact" style="padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
+            <i class="fa-solid fa-phone" style="margin-right: 4px;"></i> 6. Contact &amp; Social Links
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL 1: Homepage Drag-and-Drop Layout -->
+      <div id="panelLayout" class="cms-panel" style="display: block;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-grip-vertical" style="color: var(--royal-blue); margin-right: 8px;"></i>
+                Homepage Section Order &amp; Visibility
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Drag blocks up or down to reorder sections. Use the toggle switch to show or hide any block on the live website.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn-reset-section" data-section="homepage_sections" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Order
+              </button>
+              <button type="button" id="saveLayoutOrderBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Order
+              </button>
+            </div>
+          </div>
+
+          <!-- Drag and Drop List Container -->
+          <div id="cmsSectionsList" style="min-height: 200px;">
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+              <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem;"></i> Loading sections...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: Top Announcement Bar with Live Preview -->
+      <div id="panelAnnouncement" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-bullhorn" style="color: #d97706; margin-right: 8px;"></i>
+                Top Announcement &amp; Alert Banner
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Display a prominent notice bar at the very top of the website for registrations, upcoming bootcamps, or webinars.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn-reset-section" data-section="announcement" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Default
+              </button>
+              <button type="button" id="saveAnnouncementBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Banner
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Visual Preview Card -->
+          <div style="margin-bottom: 24px;">
+            <label style="font-size: 0.78rem; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 6px;">Live Visual Preview</label>
+            <div id="announcementLivePreview" style="border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-sm);"></div>
+          </div>
+
+          <!-- Form Fields -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+            <div>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 12px; cursor: pointer;">
+                <input type="checkbox" id="announcementEnabled" style="width: 18px; height: 18px; accent-color: var(--royal-blue); cursor: pointer;">
+                <span>Enable Announcement Banner on Live Site</span>
+              </label>
+
+              <label for="announcementBadge" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Badge Text (e.g. NEW, NOTICE, BATCH)</label>
+              <input type="text" id="announcementBadge" class="form-input" placeholder="e.g. NEW ANNOUNCEMENT" style="margin-bottom: 14px;">
+
+              <label for="announcementTheme" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Color Theme</label>
+              <select id="announcementTheme" class="form-select" style="margin-bottom: 14px;">
+                <option value="saffron">Saffron Gold (Executive Accent)</option>
+                <option value="royal">Royal Navy (Corporate Blue)</option>
+                <option value="gold">Warm Gold (High Contrast)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="announcementMessage" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Banner Message</label>
+              <textarea id="announcementMessage" rows="2" class="form-textarea" placeholder="Enter headline announcement for visitors..." style="margin-bottom: 14px;"></textarea>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label for="announcementLinkText" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Button / Link Text</label>
+                  <input type="text" id="announcementLinkText" class="form-input" placeholder="e.g. Consult Tushar Sir">
+                </div>
+                <div>
+                  <label for="announcementLinkUrl" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Destination URL</label>
+                  <input type="text" id="announcementLinkUrl" class="form-input" placeholder="e.g. https://wa.me/917741823212">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PANEL 3: Hero & Positioning -->
+      <div id="panelHero" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-star" style="color: #f59e0b; margin-right: 8px;"></i>
+                Hero Headline &amp; Corporate Positioning
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Update the primary homepage title, introductory statement, CTA buttons, and credibility badges.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn-reset-section" data-section="hero" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Default
+              </button>
+              <button type="button" id="saveHeroBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Hero
+              </button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
+            <div>
+              <label for="heroTitle" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Main Headline Title</label>
+              <input type="text" id="heroTitle" class="form-input" style="font-weight: 800; font-size: 1rem; margin-bottom: 14px;">
+
+              <label for="heroSubtitle" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Introductory Bio &amp; Executive Summary</label>
+              <textarea id="heroSubtitle" rows="4" class="form-textarea" style="margin-bottom: 14px; font-size: 0.88rem;"></textarea>
+
+              <label for="heroTagline" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Credentials Strip</label>
+              <input type="text" id="heroTagline" class="form-input" style="margin-bottom: 14px;">
+            </div>
+
+            <div>
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 16px; margin-bottom: 14px;">
+                <div style="font-weight: 800; font-size: 0.85rem; color: var(--royal-navy); margin-bottom: 10px;">Primary CTA Button</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div>
+                    <label for="heroPrimaryCtaLabel" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Label</label>
+                    <input type="text" id="heroPrimaryCtaLabel" class="form-input">
+                  </div>
+                  <div>
+                    <label for="heroPrimaryCtaLink" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Target URL</label>
+                    <input type="text" id="heroPrimaryCtaLink" class="form-input">
+                  </div>
+                </div>
+              </div>
+
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 16px; margin-bottom: 14px;">
+                <div style="font-weight: 800; font-size: 0.85rem; color: var(--royal-navy); margin-bottom: 10px;">Secondary CTA Button</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div>
+                    <label for="heroSecondaryCtaLabel" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Label</label>
+                    <input type="text" id="heroSecondaryCtaLabel" class="form-input">
+                  </div>
+                  <div>
+                    <label for="heroSecondaryCtaLink" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Target URL</label>
+                    <input type="text" id="heroSecondaryCtaLink" class="form-input">
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label for="heroStatLearners" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Learners Counter</label>
+                  <input type="text" id="heroStatLearners" class="form-input">
+                </div>
+                <div>
+                  <label for="heroStatDin" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Director DIN</label>
+                  <input type="text" id="heroStatDin" class="form-input">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PANEL 4: Programs & Pricing Editor -->
+      <div id="panelPrograms" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-tags" style="color: #0284c7; margin-right: 8px;"></i>
+                Programs, Workshops &amp; Institutional Fees
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Update consulting fees, workshop durations, curriculum features, or add new institutional programs with 1 click.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" id="addNewProgramBtn" style="background: #eff6ff; color: var(--royal-blue); border: 1px solid #bfdbfe; padding: 8px 16px; font-size: 0.82rem; font-weight: 800; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-plus"></i> Add New Program
+              </button>
+              <button type="button" class="btn-reset-section" data-section="programs" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+              </button>
+              <button type="button" id="saveProgramsBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Programs
+              </button>
+            </div>
+          </div>
+
+          <!-- Programs Dynamic Cards List -->
+          <div id="programsListContainer">
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+              <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem;"></i> Loading programs...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: Philosophy & Quote -->
+      <div id="panelBio" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-quote-left" style="color: #d97706; margin-right: 8px;"></i>
+                Philosophy, Hindi Quote &amp; Mentorship Story
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Edit Mr. Tushar Dodia's signature Sanskrit/Hindi quote and the biographical philosophy spotlight.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn-reset-section" data-section="bio" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Default
+              </button>
+              <button type="button" id="saveBioBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Bio
+              </button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
+            <div>
+              <label for="bioQuote" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Signature Quote (Displayed on Gold Strip)</label>
+              <input type="text" id="bioQuote" class="form-input" style="font-size: 1.05rem; font-style: italic; font-weight: 700; color: var(--royal-navy);">
+            </div>
+
+            <div>
+              <label for="bioHeading" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Philosophy Section Heading</label>
+              <input type="text" id="bioHeading" class="form-input" style="font-weight: 800;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
+              <div>
+                <label for="bioP1" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Summary Paragraph 1</label>
+                <textarea id="bioP1" rows="5" class="form-textarea" style="font-size: 0.88rem;"></textarea>
+              </div>
+              <div>
+                <label for="bioP2" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Summary Paragraph 2</label>
+                <textarea id="bioP2" rows="5" class="form-textarea" style="font-size: 0.88rem;"></textarea>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PANEL 6: Contact & Social Coordinates -->
+      <div id="panelContact" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-phone" style="color: #15803d; margin-right: 8px;"></i>
+                Direct Communication &amp; Official Coordinates
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Manage direct WhatsApp hotline, phone numbers, academy postal address, and verified social media channels.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn-reset-section" data-section="contact" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Default
+              </button>
+              <button type="button" id="saveContactBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Contacts
+              </button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+            <div>
+              <label for="contactPhone" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Official Phone Number</label>
+              <input type="text" id="contactPhone" class="form-input" style="margin-bottom: 12px;">
+
+              <label for="contactWhatsapp" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">WhatsApp Number (without + or spaces)</label>
+              <input type="text" id="contactWhatsapp" class="form-input" style="margin-bottom: 12px;">
+
+              <label for="contactEmail" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Official Email</label>
+              <input type="text" id="contactEmail" class="form-input" style="margin-bottom: 12px;">
+
+              <label for="contactDin" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Director DIN (MCA Registered)</label>
+              <input type="text" id="contactDin" class="form-input">
+            </div>
+
+            <div>
+              <label for="contactAddress" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Physical Academy Address</label>
+              <textarea id="contactAddress" rows="2" class="form-textarea" style="margin-bottom: 12px;"></textarea>
+
+              <label for="contactYoutube" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">YouTube Channel URL</label>
+              <input type="text" id="contactYoutube" class="form-input" style="margin-bottom: 12px;">
+
+              <label for="contactInstagram" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Instagram Handle URL</label>
+              <input type="text" id="contactInstagram" class="form-input" style="margin-bottom: 12px;">
+
+              <label for="contactLinkedin" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">LinkedIn Profile URL</label>
+              <input type="text" id="contactLinkedin" class="form-input">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
     </div>
 
   </div>
@@ -696,4 +1073,5 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+<script src="/static/js/admin_cms.js"></script>
 {% endblock %}

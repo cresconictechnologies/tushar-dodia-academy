@@ -49,7 +49,13 @@ from engine.database import (
     get_all_cms_content,
     reorder_homepage_sections,
     reset_cms_section,
-    DEFAULT_CMS_DATA
+    DEFAULT_CMS_DATA,
+    get_all_videos,
+    get_video_by_id,
+    save_new_video,
+    update_video,
+    delete_video,
+    extract_youtube_id
 )
 from engine.security import (
     SecurityHeadersMiddleware,
@@ -130,6 +136,9 @@ def load_photos():
     return photos
 
 def load_videos():
+    vids = get_all_videos()
+    if vids:
+        return vids
     if VIDEOS_JSON.exists():
         with open(VIDEOS_JSON, mode="r", encoding="utf-8") as f:
             return json.load(f)
@@ -413,12 +422,15 @@ async def api_photos(category: Optional[str] = None):
     return CACHED_PHOTOS
 
 @app.get("/api/videos")
-async def api_videos(q: Optional[str] = None):
-    """Returns all 160 YouTube videos from @TusharDodia."""
+async def api_videos(q: Optional[str] = None, category: Optional[str] = None):
+    """Returns all YouTube videos from @TusharDodia with optional search and category filters."""
+    vids = CACHED_VIDEOS or get_all_videos()
+    if category and category != "all":
+        vids = [v for v in vids if v.get("category") == category]
     if q:
         query = q.lower().strip()
-        return [v for v in CACHED_VIDEOS if query in v.get("title", "").lower()]
-    return CACHED_VIDEOS
+        vids = [v for v in vids if query in v.get("title", "").lower()]
+    return vids
 
 class ContactInquiry(BaseModel):
     name: str
@@ -865,6 +877,103 @@ async def api_admin_download_pdf(report_id: str, request: Request):
         media_type="application/pdf",
         filename=f"{clean_name}_Official_Psychometric_Report_{report_id}.pdf"
     )
+
+# ==============================================================================
+# Admin Video Vault Management Endpoints (Add, Edit, Delete YouTube Videos)
+# ==============================================================================
+
+class VideoCreatePayload(BaseModel):
+    url: str
+    title: str
+    category: Optional[str] = "2mins"
+    duration: Optional[Any] = 120
+    thumbnail_url: Optional[str] = ""
+    order_index: Optional[int] = 0
+
+class VideoUpdatePayload(BaseModel):
+    title: Optional[str] = None
+    url: Optional[str] = None
+    category: Optional[str] = None
+    duration: Optional[Any] = None
+    thumbnail_url: Optional[str] = None
+    is_active: Optional[bool] = None
+    order_index: Optional[int] = None
+
+@app.get("/api/admin/videos")
+async def api_admin_get_videos(request: Request, q: Optional[str] = None, category: Optional[str] = None):
+    """Admin endpoint to list all videos with full metadata for management."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    vids = get_all_videos(active_only=False)
+    if category and category != "all":
+        vids = [v for v in vids if v.get("category") == category]
+    if q:
+        query = q.lower().strip()
+        vids = [v for v in vids if query in v.get("title", "").lower() or query in v.get("id", "").lower()]
+    return JSONResponse(content={"success": True, "count": len(vids), "videos": vids})
+
+@app.post("/api/admin/videos")
+async def api_admin_create_video(payload: VideoCreatePayload, request: Request):
+    """Admin endpoint to add a new YouTube video link/episode to the vault."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    global CACHED_VIDEOS
+    raw_url = payload.url.strip()
+    vid_id = extract_youtube_id(raw_url)
+    if not vid_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid YouTube link or Video ID. Provide a valid YouTube watch URL (e.g., https://youtube.com/watch?v=...), short link (youtu.be/...), or 11-char ID."
+        )
+    
+    saved = save_new_video({
+        "id": vid_id,
+        "url": f"https://www.youtube.com/watch?v={vid_id}",
+        "title": payload.title.strip() or "Untitled Episode",
+        "category": payload.category or "2mins",
+        "duration": payload.duration,
+        "thumbnail_url": payload.thumbnail_url,
+        "order_index": payload.order_index or 0,
+        "is_active": True
+    })
+    
+    CACHED_VIDEOS = get_all_videos()
+    logger.info("Admin successfully added video: ID=%s, Title=%s", vid_id, saved.get("title"))
+    return JSONResponse(content={"success": True, "video": saved, "message": "Video successfully added to vault!"})
+
+@app.put("/api/admin/videos/{video_id}")
+async def api_admin_update_video(video_id: str, payload: VideoUpdatePayload, request: Request):
+    """Admin endpoint to edit an existing video's title, link, category, or duration."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    global CACHED_VIDEOS
+    existing = get_video_by_id(video_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail=f"Video '{video_id}' not found in vault")
+    
+    update_data = {k: v for k, v in payload.dict().items() if v is not None}
+    updated = update_video(video_id, update_data)
+    CACHED_VIDEOS = get_all_videos()
+    logger.info("Admin successfully updated video: ID=%s", video_id)
+    return JSONResponse(content={"success": True, "video": updated, "message": "Video updated successfully!"})
+
+@app.delete("/api/admin/videos/{video_id}")
+async def api_admin_delete_video(video_id: str, request: Request):
+    """Admin endpoint to permanently delete a video from the vault."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    
+    global CACHED_VIDEOS
+    success = delete_video(video_id)
+    if not success:
+        raise HTTPException(status_code=404, detail=f"Video '{video_id}' could not be deleted or does not exist")
+    
+    CACHED_VIDEOS = get_all_videos()
+    logger.info("Admin successfully deleted video: ID=%s", video_id)
+    return JSONResponse(content={"success": True, "deleted_id": video_id, "message": f"Video '{video_id}' removed from vault."})
 
 # 404 Fallback Handler
 @app.exception_handler(404)

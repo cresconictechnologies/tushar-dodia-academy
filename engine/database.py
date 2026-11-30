@@ -5,6 +5,7 @@ and Local SQLite with WAL mode, with automatic JSON mirror synchronization.
 """
 
 import os
+import re
 import sqlite3
 import json
 import copy
@@ -23,6 +24,7 @@ SQLITE_DB_PATH = DOSSIER_DIR / "academy.db"
 SUBMISSIONS_JSON = DOSSIER_DIR / "submissions.json"
 INQUIRIES_JSON = DOSSIER_DIR / "inquiries.json"
 CMS_CONTENT_JSON = DOSSIER_DIR / "cms_content.json"
+VIDEOS_JSON = DOSSIER_DIR / "youtube_videos.json"
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
@@ -86,12 +88,14 @@ def init_db():
         try:
             _init_pg_schema()
             seed_cms_defaults_if_empty()
+            seed_videos_if_empty()
             return
         except Exception as e:
             logger.error("Failed to initialize PostgreSQL schema, falling back to SQLite: %s", e)
 
     _init_sqlite_schema()
     seed_cms_defaults_if_empty()
+    seed_videos_if_empty()
 
 def _init_pg_schema():
     """Initializes tables on PostgreSQL."""
@@ -156,9 +160,23 @@ def _init_pg_schema():
         content_json TEXT NOT NULL,
         updated_at VARCHAR(64) NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS videos (
+        id VARCHAR(64) PRIMARY KEY,
+        title TEXT NOT NULL,
+        url TEXT NOT NULL,
+        category VARCHAR(64) DEFAULT '2mins',
+        duration INT DEFAULT 120,
+        view_count INT DEFAULT 0,
+        thumbnails_json TEXT,
+        order_index INT DEFAULT 0,
+        is_active INT DEFAULT 1,
+        created_at VARCHAR(64),
+        updated_at VARCHAR(64)
+    );
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_inquiries_created ON inquiries(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_pg_videos_order ON videos(order_index ASC, created_at DESC);
     """)
     conn.commit()
     conn.close()
@@ -227,9 +245,23 @@ def _init_sqlite_schema():
         content_json TEXT NOT NULL,
         updated_at VARCHAR(64) NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS videos (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        url TEXT NOT NULL,
+        category TEXT DEFAULT '2mins',
+        duration INTEGER DEFAULT 120,
+        view_count INTEGER DEFAULT 0,
+        thumbnails_json TEXT,
+        order_index INTEGER DEFAULT 0,
+        is_active INTEGER DEFAULT 1,
+        created_at TEXT,
+        updated_at TEXT
+    );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_inquiries_created ON inquiries(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_videos_order ON videos(order_index ASC, created_at DESC);
     """)
     conn.commit()
     conn.close()
@@ -1378,6 +1410,366 @@ def seed_cms_defaults_if_empty():
 
     except Exception as e:
         logger.error("Error in seed_cms_defaults_if_empty: %s", e)
+
+# ------------------------------------------------------------------------------
+# Video Vault & YouTube Management Operations
+# ------------------------------------------------------------------------------
+
+def extract_youtube_id(url_or_id: str) -> Optional[str]:
+    """Extracts the 11-character YouTube video ID from various URL formats or raw ID."""
+    if not url_or_id:
+        return None
+    url_or_id = str(url_or_id).strip()
+    if re.match(r'^[a-zA-Z0-9_-]{11}$', url_or_id):
+        return url_or_id
+    patterns = [
+        r'youtu\.be/([a-zA-Z0-9_-]{11})',
+        r'[?&]v=([a-zA-Z0-9_-]{11})',
+        r'embed/([a-zA-Z0-9_-]{11})',
+        r'shorts/([a-zA-Z0-9_-]{11})'
+    ]
+    for pat in patterns:
+        m = re.search(pat, url_or_id)
+        if m:
+            return m.group(1)
+    return None
+
+def _row_to_video(row: Any) -> Dict[str, Any]:
+    """Converts a database row into a standardized Video dictionary."""
+    def safe_json(val, default):
+        if not val:
+            return default
+        try:
+            return json.loads(val)
+        except Exception:
+            return default
+
+    vid_id = row["id"]
+    thumbs = safe_json(row["thumbnails_json"], [])
+    if not thumbs:
+        thumbs = [
+            {"url": f"https://i.ytimg.com/vi/{vid_id}/hq720.jpg", "width": 720, "height": 404},
+            {"url": f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg", "width": 480, "height": 360}
+        ]
+
+    return {
+        "id": vid_id,
+        "title": row["title"] or "Untitled Video",
+        "url": row["url"] or f"https://www.youtube.com/watch?v={vid_id}",
+        "category": row["category"] or "2mins",
+        "duration": int(row["duration"] or 120),
+        "view_count": int(row["view_count"] or 0),
+        "thumbnails": thumbs,
+        "order_index": int(row["order_index"] or 0),
+        "is_active": bool(row["is_active"] if row["is_active"] is not None else 1),
+        "created_at": row["created_at"] or "",
+        "updated_at": row["updated_at"] or "",
+        "tab": "videos"
+    }
+
+def _normalize_video_dict(v: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalizes raw dictionary from JSON into full video schema."""
+    vid_id = v.get("id") or extract_youtube_id(v.get("url", "")) or "video"
+    thumbs = v.get("thumbnails")
+    if not thumbs:
+        thumbs = [
+            {"url": f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg", "width": 480, "height": 360}
+        ]
+    return {
+        "id": vid_id,
+        "title": v.get("title") or "Untitled Video",
+        "url": v.get("url") or f"https://www.youtube.com/watch?v={vid_id}",
+        "category": v.get("category") or ("2mins" if "2 min" in (v.get("title", "").lower()) else "leadership"),
+        "duration": int(v.get("duration") or 120),
+        "view_count": int(v.get("view_count") or 0),
+        "thumbnails": thumbs,
+        "order_index": int(v.get("order_index") or 0),
+        "is_active": bool(v.get("is_active", True)),
+        "created_at": v.get("created_at") or "",
+        "updated_at": v.get("updated_at") or "",
+        "tab": "videos"
+    }
+
+def get_all_videos(active_only: bool = True) -> List[Dict[str, Any]]:
+    """Fetches all video records from PostgreSQL or SQLite. Falls back to dossier/youtube_videos.json."""
+    where_clause = "WHERE is_active = 1" if active_only else ""
+    query = f"SELECT * FROM videos {where_clause} ORDER BY order_index ASC, created_at DESC;"
+
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute(query)
+            rows = cur.fetchall()
+            cur.close()
+            conn.close()
+            if rows:
+                return [_row_to_video(r) for r in rows]
+        except Exception as e:
+            logger.error("Postgres get_all_videos failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(query)
+        rows = cur.fetchall()
+        if rows:
+            return [_row_to_video(r) for r in rows]
+    except Exception as e:
+        logger.error("SQLite get_all_videos failed: %s", e)
+    finally:
+        conn.close()
+
+    # Fallback to JSON file if database is empty or uninitialized
+    if VIDEOS_JSON.exists():
+        try:
+            with open(VIDEOS_JSON, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+                return [_normalize_video_dict(v) for v in raw]
+        except Exception as e:
+            logger.error("Failed reading fallback youtube_videos.json: %s", e)
+
+    return []
+
+def get_video_by_id(video_id: str) -> Optional[Dict[str, Any]]:
+    """Retrieves a single video by its ID."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute("SELECT * FROM videos WHERE id = %s;", (video_id,))
+            row = cur.fetchone()
+            cur.close()
+            conn.close()
+            return _row_to_video(row) if row else None
+        except Exception as e:
+            logger.error("Postgres get_video_by_id failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM videos WHERE id = ?;", (video_id,))
+        row = cur.fetchone()
+        return _row_to_video(row) if row else None
+    finally:
+        conn.close()
+
+def save_new_video(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Inserts or updates a video in PostgreSQL / SQLite and syncs JSON mirror."""
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    raw_url = (data.get("url") or "").strip()
+    vid_id = data.get("id") or extract_youtube_id(raw_url) or f"custom_{int(datetime.now().timestamp())}"
+    canonical_url = f"https://www.youtube.com/watch?v={vid_id}" if ("http" not in raw_url or "youtube" in raw_url or "youtu.be" in raw_url) else raw_url
+
+    # Duration parsing (support MM:SS or integer seconds)
+    raw_dur = data.get("duration", 120)
+    duration_secs = 120
+    if isinstance(raw_dur, (int, float)):
+        duration_secs = int(raw_dur)
+    elif isinstance(raw_dur, str) and ":" in raw_dur:
+        parts = raw_dur.strip().split(":")
+        try:
+            if len(parts) == 2:
+                duration_secs = int(parts[0]) * 60 + int(parts[1])
+            elif len(parts) == 3:
+                duration_secs = int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2])
+        except ValueError:
+            duration_secs = 120
+    elif str(raw_dur).isdigit():
+        duration_secs = int(raw_dur)
+
+    # Category determination
+    category = data.get("category")
+    if not category or category == "all":
+        t_low = (data.get("title") or "").lower()
+        if "2 min" in t_low or "episode" in t_low:
+            category = "2mins"
+        elif any(k in t_low for k in ["student", "career", "exam", "study"]):
+            category = "student"
+        elif any(k in t_low for k in ["bank", "finance", "money", "cfa", "npa"]):
+            category = "finance"
+        elif any(k in t_low for k in ["parent", "संस्कार", "परिवार"]):
+            category = "parenting"
+        else:
+            category = "leadership"
+
+    # Thumbnails
+    thumbs = data.get("thumbnails")
+    if not thumbs:
+        custom_thumb = (data.get("thumbnail_url") or "").strip()
+        if custom_thumb:
+            thumbs = [{"url": custom_thumb, "width": 480, "height": 360}]
+        else:
+            thumbs = [
+                {"url": f"https://i.ytimg.com/vi/{vid_id}/hq720.jpg", "width": 720, "height": 404},
+                {"url": f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg", "width": 480, "height": 360}
+            ]
+
+    record = {
+        "id": vid_id,
+        "title": (data.get("title") or "Untitled Episode").strip(),
+        "url": canonical_url,
+        "category": category,
+        "duration": duration_secs,
+        "view_count": int(data.get("view_count") or 0),
+        "thumbnails": thumbs,
+        "order_index": int(data.get("order_index") or 0),
+        "is_active": 1 if data.get("is_active", True) else 0,
+        "created_at": data.get("created_at") or now_str,
+        "updated_at": now_str,
+        "tab": "videos"
+    }
+
+    vals = (
+        record["id"],
+        record["title"],
+        record["url"],
+        record["category"],
+        record["duration"],
+        record["view_count"],
+        json.dumps(record["thumbnails"]),
+        record["order_index"],
+        record["is_active"],
+        record["created_at"],
+        record["updated_at"]
+    )
+
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM videos WHERE id = %s;", (record["id"],))
+            cur.execute("""
+            INSERT INTO videos (
+                id, title, url, category, duration, view_count,
+                thumbnails_json, order_index, is_active, created_at, updated_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+            """, vals)
+            conn.commit()
+            conn.close()
+            sync_videos_json()
+            return record
+        except Exception as e:
+            logger.error("Postgres save_new_video failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM videos WHERE id = ?;", (record["id"],))
+        cur.execute("""
+        INSERT INTO videos (
+            id, title, url, category, duration, view_count,
+            thumbnails_json, order_index, is_active, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """, vals)
+        conn.commit()
+        sync_videos_json()
+        return record
+    finally:
+        conn.close()
+
+def update_video(video_id: str, data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Updates an existing video's attributes."""
+    existing = get_video_by_id(video_id)
+    if not existing:
+        return None
+    merged = {**existing, **data, "id": video_id}
+    return save_new_video(merged)
+
+def delete_video(video_id: str) -> bool:
+    """Permanently deletes a video record from PostgreSQL / SQLite and syncs JSON mirror."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM videos WHERE id = %s;", (video_id,))
+            conn.commit()
+            conn.close()
+            sync_videos_json()
+            return True
+        except Exception as e:
+            logger.error("Postgres delete_video failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM videos WHERE id = ?;", (video_id,))
+        conn.commit()
+        sync_videos_json()
+        return True
+    except Exception as e:
+        logger.error("SQLite delete_video failed: %s", e)
+        return False
+    finally:
+        conn.close()
+
+def sync_videos_json():
+    """Writes all video records from database to dossier/youtube_videos.json mirror."""
+    try:
+        query = "SELECT * FROM videos ORDER BY order_index ASC, created_at DESC;"
+        rows = []
+        if is_postgres_configured():
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor(cursor_factory=RealDictCursor)
+                cur.execute(query)
+                rows = cur.fetchall()
+                cur.close()
+                conn.close()
+            except Exception:
+                pass
+
+        if not rows:
+            conn = get_sqlite_connection()
+            try:
+                cur = conn.cursor()
+                cur.execute(query)
+                rows = cur.fetchall()
+            finally:
+                conn.close()
+
+        if rows:
+            vids = [_row_to_video(r) for r in rows]
+            with open(VIDEOS_JSON, "w", encoding="utf-8") as f:
+                json.dump(vids, f, indent=2, ensure_ascii=False)
+    except Exception as e:
+        logger.warning("sync_videos_json warning: %s", e)
+
+def seed_videos_if_empty():
+    """Populates videos table from dossier/youtube_videos.json if currently empty."""
+    try:
+        count = 0
+        if is_postgres_configured():
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*) FROM videos;")
+                count = cur.fetchone()[0]
+                cur.close()
+                conn.close()
+            except Exception:
+                pass
+
+        if count == 0:
+            conn = get_sqlite_connection()
+            try:
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*) FROM videos;")
+                count = cur.fetchone()[0]
+            finally:
+                conn.close()
+
+        if count == 0 and VIDEOS_JSON.exists():
+            with open(VIDEOS_JSON, "r", encoding="utf-8") as f:
+                raw_vids = json.load(f)
+            logger.info("Seeding %d videos from youtube_videos.json into database...", len(raw_vids))
+            for idx, v in enumerate(raw_vids):
+                v_copy = dict(v)
+                v_copy["order_index"] = idx + 1
+                save_new_video(v_copy)
+            logger.info("Seeded %d videos successfully into database.", len(raw_vids))
+    except Exception as e:
+        logger.warning("seed_videos_if_empty warning: %s", e)
 
 # Auto-initialize database schema on startup
 init_db()

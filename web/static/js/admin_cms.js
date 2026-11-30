@@ -66,6 +66,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetId = btn.getAttribute('data-target');
       const targetPanel = document.getElementById(targetId);
       if (targetPanel) targetPanel.style.display = 'block';
+
+      if (targetId === 'panelMedia') {
+        loadAdminVideos();
+      }
     });
   });
 
@@ -131,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateMedia(currentCms.videos_page || {}, currentCms.gallery_page || {});
       hydrateContact(currentCms.contact || {});
       hydrateFooter(currentCms.footer || {});
+      loadAdminVideos();
     } catch (err) {
       console.error(err);
       showCmsToast('Could not load website CMS settings', 'error');
@@ -929,6 +934,298 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     });
+  });
+
+  // ==============================================================================
+  // 11. Video Vault & YouTube Links Catalog Manager (Add, Edit, Delete)
+  // ==============================================================================
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  let adminVideosState = [];
+  let filteredAdminVideos = [];
+
+  async function loadAdminVideos() {
+    const container = document.getElementById('adminVideosListContainer');
+    const badge = document.getElementById('adminVideoCounterBadge');
+    if (!container) return;
+
+    try {
+      const res = await fetch('/api/admin/videos');
+      if (!res.ok) throw new Error('Failed to fetch videos');
+      const data = await res.json();
+      adminVideosState = data.videos || [];
+      applyAdminVideoFilters();
+    } catch (err) {
+      console.error('loadAdminVideos error:', err);
+      if (container) {
+        container.innerHTML = '<div style="text-align: center; padding: 30px; color: #dc2626; font-weight: 700;">Could not load video catalog. Please refresh.</div>';
+      }
+      if (badge) badge.textContent = 'Error Loading';
+    }
+  }
+
+  function applyAdminVideoFilters() {
+    const searchInput = document.getElementById('adminVideoFilterSearch');
+    const catSelect = document.getElementById('adminVideoFilterCategory');
+    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const cat = catSelect ? catSelect.value : 'all';
+
+    filteredAdminVideos = adminVideosState.filter(v => {
+      const matchQuery = !query || (v.title && v.title.toLowerCase().includes(query)) || (v.id && v.id.toLowerCase().includes(query));
+      const matchCat = cat === 'all' || v.category === cat;
+      return matchQuery && matchCat;
+    });
+
+    renderAdminVideos();
+  }
+
+  function renderAdminVideos() {
+    const container = document.getElementById('adminVideosListContainer');
+    const badge = document.getElementById('adminVideoCounterBadge');
+    if (!container) return;
+
+    if (badge) {
+      badge.innerHTML = `<i class="fa-solid fa-film"></i> ${filteredAdminVideos.length} of ${adminVideosState.length} Videos`;
+    }
+
+    if (filteredAdminVideos.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: #64748b;">
+          <i class="fa-solid fa-video-slash" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+          No video episodes found matching your query.
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="display: flex; flex-direction: column;">
+        ${filteredAdminVideos.map((v, idx) => {
+          const thumb = (v.thumbnails && v.thumbnails.length > 0)
+            ? v.thumbnails[v.thumbnails.length - 1].url
+            : `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+          
+          const durMin = v.duration ? Math.floor(v.duration / 60) : 2;
+          const durSec = v.duration ? (v.duration % 60).toString().padStart(2, '0') : '00';
+          const durStr = `${durMin}:${durSec}`;
+
+          const catLabels = {
+            '2mins': '2 Mins Thought',
+            'student': 'Student Focus',
+            'finance': 'Banking & Finance',
+            'parenting': 'Parenting',
+            'leadership': 'Leadership'
+          };
+          const catLabel = catLabels[v.category] || v.category || 'General';
+
+          return `
+            <div class="admin-video-row" data-id="${v.id}" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-light); gap: 14px; background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'}; transition: background 0.15s ease;">
+              <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;">
+                <div style="position: relative; width: 84px; height: 50px; border-radius: 6px; overflow: hidden; flex-shrink: 0; background: #0f172a; border: 1px solid var(--border-light);">
+                  <img src="${thumb}" alt="${escapeHtml(v.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
+                  <span style="position: absolute; bottom: 2px; right: 2px; background: rgba(0,0,0,0.8); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 1px 4px; border-radius: 3px;">
+                    ${durStr}
+                  </span>
+                </div>
+                <div style="min-width: 0; flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+                    <span style="font-size: 0.68rem; font-weight: 800; background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 12px; text-transform: uppercase;">
+                      ${catLabel}
+                    </span>
+                    <span style="font-size: 0.72rem; color: #94a3b8; font-family: monospace;">
+                      ID: ${v.id}
+                    </span>
+                  </div>
+                  <div style="font-weight: 700; color: var(--royal-navy); font-size: 0.88rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(v.title)}">
+                    ${escapeHtml(v.title)}
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                <a href="${v.url || `https://www.youtube.com/watch?v=${v.id}`}" target="_blank" title="Watch on YouTube" style="background: #f1f5f9; color: #475569; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; text-decoration: none; border: 1px solid var(--border-light);">
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78rem;"></i>
+                </a>
+                <button type="button" class="btn-edit-video" data-id="${v.id}" title="Edit Video" style="background: #eff6ff; color: var(--royal-blue); border: 1px solid #bfdbfe; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa-solid fa-pen-to-square" style="font-size: 0.78rem;"></i>
+                </button>
+                <button type="button" class="btn-delete-video" data-id="${v.id}" data-title="${escapeHtml(v.title)}" title="Delete Video" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa-solid fa-trash-can" style="font-size: 0.78rem;"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    // Attach row events
+    container.querySelectorAll('.btn-delete-video').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title') || id;
+        if (!confirm(`Are you sure you want to permanently delete this video episode from the vault?\n\n"${title}"`)) {
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/admin/videos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('Delete failed');
+          showCmsToast('Video successfully deleted from vault!', 'success');
+          loadAdminVideos();
+        } catch (err) {
+          showCmsToast('Failed to delete video', 'error');
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-edit-video').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const vid = adminVideosState.find(v => v.id === id);
+        if (!vid) return;
+
+        const modal = document.getElementById('editVideoModal');
+        const idInput = document.getElementById('editVideoId');
+        const titleInput = document.getElementById('editVideoTitle');
+        const catSelect = document.getElementById('editVideoCategory');
+        const durInput = document.getElementById('editVideoDuration');
+        const urlInput = document.getElementById('editVideoUrl');
+
+        if (idInput) idInput.value = vid.id;
+        if (titleInput) titleInput.value = vid.title || '';
+        if (catSelect) catSelect.value = vid.category || '2mins';
+        
+        const durMin = vid.duration ? Math.floor(vid.duration / 60) : 2;
+        const durSec = vid.duration ? (vid.duration % 60).toString().padStart(2, '0') : '00';
+        if (durInput) durInput.value = `${durMin}:${durSec}`;
+        if (urlInput) urlInput.value = vid.url || `https://www.youtube.com/watch?v=${vid.id}`;
+
+        if (modal) modal.style.display = 'flex';
+      });
+    });
+  }
+
+  // Filter Listeners
+  document.getElementById('adminVideoFilterSearch')?.addEventListener('input', applyAdminVideoFilters);
+  document.getElementById('adminVideoFilterCategory')?.addEventListener('change', applyAdminVideoFilters);
+
+  // Toggle Add Video Form
+  const toggleAddBtn = document.getElementById('toggleAddVideoFormBtn');
+  const addFormBox = document.getElementById('addVideoFormBox');
+  const cancelAddBtn = document.getElementById('cancelAddVideoBtn');
+
+  toggleAddBtn?.addEventListener('click', () => {
+    if (addFormBox) {
+      const isHidden = addFormBox.style.display === 'none';
+      addFormBox.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) document.getElementById('newVideoUrlInput')?.focus();
+    }
+  });
+
+  cancelAddBtn?.addEventListener('click', () => {
+    if (addFormBox) addFormBox.style.display = 'none';
+    if (document.getElementById('newVideoUrlInput')) document.getElementById('newVideoUrlInput').value = '';
+    if (document.getElementById('newVideoTitleInput')) document.getElementById('newVideoTitleInput').value = '';
+    if (document.getElementById('newVideoDurationInput')) document.getElementById('newVideoDurationInput').value = '';
+  });
+
+  // Submit Add Video
+  document.getElementById('saveNewVideoBtn')?.addEventListener('click', async () => {
+    const urlInput = document.getElementById('newVideoUrlInput');
+    const titleInput = document.getElementById('newVideoTitleInput');
+    const catSelect = document.getElementById('newVideoCategorySelect');
+    const durInput = document.getElementById('newVideoDurationInput');
+
+    const url = (urlInput?.value || '').trim();
+    const title = (titleInput?.value || '').trim();
+    const category = catSelect?.value || '2mins';
+    const duration = (durInput?.value || '').trim() || '2:30';
+
+    if (!url) {
+      alert('Please enter a YouTube video URL or Video ID.');
+      urlInput?.focus();
+      return;
+    }
+    if (!title) {
+      alert('Please enter a Title for this video episode.');
+      titleInput?.focus();
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/videos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, title, category, duration })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+      showCmsToast('New video added & published live!', 'success');
+      if (addFormBox) addFormBox.style.display = 'none';
+      if (urlInput) urlInput.value = '';
+      if (titleInput) titleInput.value = '';
+      if (durInput) durInput.value = '';
+
+      loadAdminVideos();
+    } catch (err) {
+      showCmsToast(err.message || 'Failed to add video', 'error');
+    }
+  });
+
+  // Edit Video Modal Handlers
+  const editModal = document.getElementById('editVideoModal');
+  const closeEditBtn = document.getElementById('closeEditVideoModalBtn');
+  const cancelEditBtn = document.getElementById('cancelEditVideoModalBtn');
+  const saveEditBtn = document.getElementById('saveEditVideoModalBtn');
+
+  function closeEditModal() {
+    if (editModal) editModal.style.display = 'none';
+  }
+
+  closeEditBtn?.addEventListener('click', closeEditModal);
+  cancelEditBtn?.addEventListener('click', closeEditModal);
+  editModal?.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+  });
+
+  saveEditBtn?.addEventListener('click', async () => {
+    const id = document.getElementById('editVideoId')?.value;
+    const title = document.getElementById('editVideoTitle')?.value;
+    const category = document.getElementById('editVideoCategory')?.value;
+    const duration = document.getElementById('editVideoDuration')?.value;
+    const url = document.getElementById('editVideoUrl')?.value;
+
+    if (!id) return;
+    if (!title) {
+      alert('Please enter a title');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/videos/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, category, duration, url })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Update failed');
+
+      showCmsToast('Video details updated successfully!', 'success');
+      closeEditModal();
+      loadAdminVideos();
+    } catch (err) {
+      showCmsToast(err.message || 'Failed to update video', 'error');
+    }
   });
 
 });

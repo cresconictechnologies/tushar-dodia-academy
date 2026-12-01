@@ -15,10 +15,10 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List
 
 import httpx
-from fastapi import FastAPI, Request, HTTPException, Form
+from fastapi import FastAPI, Request, HTTPException, Form, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
+from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -55,7 +55,15 @@ from engine.database import (
     save_new_video,
     update_video,
     delete_video,
-    extract_youtube_id
+    extract_youtube_id,
+    get_all_photos,
+    get_photo_by_id,
+    save_new_photo,
+    update_photo,
+    delete_photo,
+    save_uploaded_asset,
+    get_uploaded_asset,
+    PHOTO_CATEGORY_MAP
 )
 from engine.security import (
     SecurityHeadersMiddleware,
@@ -127,11 +135,16 @@ def is_admin_authenticated(request: Request) -> bool:
     return is_request_authenticated(request)
 
 def load_photos():
+    photos = get_all_photos()
+    if photos:
+        return photos
     photos = []
     if PHOTOS_CSV.exists():
         with open(PHOTOS_CSV, mode="r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
+                rel = row.get("relative_path", "")
+                row["image_url"] = f"/dossier/{rel}" if rel else ""
                 photos.append(row)
     return photos
 
@@ -416,10 +429,24 @@ async def api_cms_public():
 
 @app.get("/api/photos")
 async def api_photos(category: Optional[str] = None):
-    """Returns all 100 categorized photos with captions, optionally filtered by category_id."""
+    """Returns all categorized photos with captions, optionally filtered by category_id."""
+    photos = CACHED_PHOTOS or get_all_photos()
     if category and category != "all":
-        return [p for p in CACHED_PHOTOS if p.get("category_id") == category]
-    return CACHED_PHOTOS
+        return [p for p in photos if p.get("category_id") == category]
+    return photos
+
+@app.get("/uploads/{asset_id}")
+async def serve_uploaded_asset(asset_id: str):
+    """Serves admin-uploaded photos, leader logos, course covers, and event posters."""
+    clean_id = asset_id.split(".")[0].strip()
+    asset = get_uploaded_asset(clean_id)
+    if not asset:
+        raise HTTPException(status_code=404, detail="Uploaded media asset not found")
+    return Response(
+        content=asset["bytes"],
+        media_type=asset["mime_type"],
+        headers={"Cache-Control": "public, max-age=31536000, immutable"}
+    )
 
 @app.get("/api/videos")
 async def api_videos(q: Optional[str] = None, category: Optional[str] = None):
@@ -702,6 +729,9 @@ async def api_admin_update_cms_section(section_key: str, request: Request):
 
     data = payload.get("data") if (isinstance(payload, dict) and "data" in payload and len(payload) == 1) else payload
 
+    if section_key == "event_popup" and isinstance(data, dict):
+        data["version"] = str(int(datetime.now().timestamp()))
+
     success = save_cms_section(section_key, data)
     if not success:
         raise HTTPException(status_code=500, detail=f"Failed to persist CMS section '{section_key}'.")
@@ -974,6 +1004,143 @@ async def api_admin_delete_video(video_id: str, request: Request):
     CACHED_VIDEOS = get_all_videos()
     logger.info("Admin successfully deleted video: ID=%s", video_id)
     return JSONResponse(content={"success": True, "deleted_id": video_id, "message": f"Video '{video_id}' removed from vault."})
+
+# ==============================================================================
+# Admin Image Upload & Photo Archive Management Endpoints (Add, Edit, Delete)
+# ==============================================================================
+
+ALLOWED_IMAGE_MIMES = {
+    "image/jpeg": ".jpg",
+    "image/jpg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/svg+xml": ".svg"
+}
+
+@app.post("/api/admin/upload-image")
+async def api_admin_upload_image(request: Request, file: UploadFile = File(...)):
+    """
+    Uploads an image (photo, company/institution logo, course cover, or event poster),
+    stores it persistently in PostgreSQL/SQLite, and returns its public /uploads/ URL.
+    """
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    content_type = (file.content_type or "").lower().split(";")[0].strip()
+    filename = file.filename or "upload.jpg"
+    ext = Path(filename).suffix.lower()
+    if content_type not in ALLOWED_IMAGE_MIMES and ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}:
+        raise HTTPException(status_code=400, detail="Unsupported image format. Upload JPG, PNG, WebP, GIF, or SVG.")
+
+    mime_type = content_type if content_type in ALLOWED_IMAGE_MIMES else {
+        ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+        ".webp": "image/webp", ".gif": "image/gif", ".svg": "image/svg+xml"
+    }.get(ext, "image/jpeg")
+
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    if len(raw_bytes) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image exceeds 8 MB maximum size limit.")
+
+    asset = save_uploaded_asset(filename, mime_type, raw_bytes)
+    logger.info("Admin uploaded image asset: id=%s, filename=%s, size=%d", asset["id"], filename, len(raw_bytes))
+    return JSONResponse(content={"success": True, "asset": asset, "url": asset["url"]})
+
+class PhotoCreatePayload(BaseModel):
+    title: str
+    category_id: Optional[str] = "06_School_And_Student_Workshops"
+    image_url: str
+    full_caption: Optional[str] = ""
+    order_index: Optional[int] = 0
+
+class PhotoUpdatePayload(BaseModel):
+    title: Optional[str] = None
+    category_id: Optional[str] = None
+    image_url: Optional[str] = None
+    full_caption: Optional[str] = None
+    is_active: Optional[bool] = None
+    order_index: Optional[int] = None
+
+@app.get("/api/admin/photos")
+async def api_admin_get_photos(request: Request, q: Optional[str] = None, category: Optional[str] = None):
+    """Admin endpoint returning all photos with metadata and categories."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    photos = get_all_photos(active_only=False)
+    if category and category != "all":
+        photos = [p for p in photos if p.get("category_id") == category]
+    if q:
+        query = q.lower().strip()
+        photos = [
+            p for p in photos
+            if query in (p.get("title") or "").lower()
+            or query in (p.get("full_caption") or "").lower()
+            or query in (p.get("category_name") or "").lower()
+        ]
+    return JSONResponse(content={
+        "success": True,
+        "count": len(photos),
+        "categories": PHOTO_CATEGORY_MAP,
+        "photos": photos
+    })
+
+@app.post("/api/admin/photos")
+async def api_admin_create_photo(payload: PhotoCreatePayload, request: Request):
+    """Admin endpoint to add a new documentary photo to the archive."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    global CACHED_PHOTOS
+    img_url = payload.image_url.strip()
+    if not img_url:
+        raise HTTPException(status_code=400, detail="Please upload a photo or provide a valid image URL.")
+
+    saved = save_new_photo({
+        "title": payload.title.strip() or "Field Documentary Photo",
+        "category_id": payload.category_id or "06_School_And_Student_Workshops",
+        "image_url": img_url,
+        "full_caption": (payload.full_caption or "").strip(),
+        "order_index": payload.order_index if payload.order_index is not None else 0,
+        "is_active": True
+    })
+    CACHED_PHOTOS = get_all_photos()
+    logger.info("Admin added photo: id=%s, title=%s", saved.get("id"), saved.get("title"))
+    return JSONResponse(content={"success": True, "photo": saved, "message": "Photo added to gallery archive!"})
+
+@app.put("/api/admin/photos/{photo_id}")
+async def api_admin_update_photo(photo_id: str, payload: PhotoUpdatePayload, request: Request):
+    """Admin endpoint to replace photo image, change title, category, or caption."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    global CACHED_PHOTOS
+    existing = get_photo_by_id(photo_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail=f"Photo '{photo_id}' not found")
+
+    update_data = {k: v for k, v in payload.dict().items() if v is not None}
+    updated = update_photo(photo_id, update_data)
+    CACHED_PHOTOS = get_all_photos()
+    logger.info("Admin updated photo: id=%s", photo_id)
+    return JSONResponse(content={"success": True, "photo": updated, "message": "Photo updated successfully!"})
+
+@app.delete("/api/admin/photos/{photo_id}")
+async def api_admin_delete_photo(photo_id: str, request: Request):
+    """Admin endpoint to permanently delete a photo from the gallery archive."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    global CACHED_PHOTOS
+    success = delete_photo(photo_id)
+    if not success:
+        raise HTTPException(status_code=404, detail=f"Photo '{photo_id}' not found")
+
+    CACHED_PHOTOS = get_all_photos()
+    logger.info("Admin deleted photo: id=%s", photo_id)
+    return JSONResponse(content={"success": True, "deleted_id": photo_id, "message": "Photo removed from archive."})
 
 # 404 Fallback Handler
 @app.exception_handler(404)

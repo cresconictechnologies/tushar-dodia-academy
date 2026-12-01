@@ -102,4 +102,41 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   }
+
+  // Upcoming Event Pop-up Poster Modal
+  const popupModal = document.getElementById('publicEventPopupModal');
+  if (popupModal) {
+    const version = popupModal.getAttribute('data-version') || '1';
+    const frequency = popupModal.getAttribute('data-frequency') || 'once_per_session';
+    const dismissKey = `dodia_event_popup_dismissed_${version}`;
+    const shouldSkip = frequency === 'once_per_session' && sessionStorage.getItem(dismissKey) === '1';
+
+    function closePublicEventPopup() {
+      popupModal.style.display = 'none';
+      document.body.style.overflow = '';
+      if (frequency === 'once_per_session') {
+        try {
+          sessionStorage.setItem(dismissKey, '1');
+        } catch (e) {}
+      }
+    }
+
+    if (!shouldSkip) {
+      setTimeout(() => {
+        popupModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      }, 450);
+    }
+
+    document.getElementById('closePublicEventPopupBtn')?.addEventListener('click', closePublicEventPopup);
+    document.getElementById('dismissPublicEventPopupLink')?.addEventListener('click', closePublicEventPopup);
+    popupModal.addEventListener('click', (e) => {
+      if (e.target === popupModal) closePublicEventPopup();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && popupModal.style.display === 'flex') {
+        closePublicEventPopup();
+      }
+    });
+  }
 });

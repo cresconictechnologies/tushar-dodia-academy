@@ -48,23 +48,25 @@ function applyVideoFilterAndSearch() {
   const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
 
   filteredVideos = allVideos.filter(v => {
-    const titleMatch = v.title.toLowerCase().includes(query);
+    const titleMatch = (v.title || '').toLowerCase().includes(query);
     if (!titleMatch) return false;
 
     if (activeVideoCategory === 'all') return true;
+    if (v.category && v.category === activeVideoCategory) return true;
+    const tLow = (v.title || '').toLowerCase();
     if (activeVideoCategory === '2mins') {
-      return v.title.toLowerCase().includes('2 min') || v.title.toLowerCase().includes('episode');
+      return tLow.includes('2 min') || tLow.includes('episode');
     }
     if (activeVideoCategory === 'student') {
-      return v.title.toLowerCase().includes('student') || v.title.toLowerCase().includes('career') || v.title.toLowerCase().includes('study') || v.title.toLowerCase().includes('exam');
+      return tLow.includes('student') || tLow.includes('career') || tLow.includes('study') || tLow.includes('exam');
     }
     if (activeVideoCategory === 'finance') {
-      return v.title.toLowerCase().includes('finance') || v.title.toLowerCase().includes('bank') || v.title.toLowerCase().includes('money') || v.title.toLowerCase().includes('cfa');
+      return tLow.includes('finance') || tLow.includes('bank') || tLow.includes('money') || tLow.includes('cfa');
     }
     if (activeVideoCategory === 'parenting') {
-      return v.title.toLowerCase().includes('parent') || v.title.toLowerCase().includes('संस्कार') || v.title.toLowerCase().includes('परिवार');
+      return tLow.includes('parent') || tLow.includes('संस्कार') || tLow.includes('परिवार');
     }
-    return true;
+    return false;
   });
 
   renderVideos();

@@ -113,8 +113,11 @@
       "title": "Cooperative Bank & Branch Manager Leadership",
       "category": "FLAGSHIP CORPORATE MODULE",
       "fee": "₹35,000",
+      "show_price": true,
       "duration": "2-Day Executive Intensive",
       "audience": "Branch Managers, Credit Officers & Senior Banking Staff",
+      "description": "Designed specifically for rural, urban, and multistate cooperative credit societies and banks. Bridges modern financial risk management with empathetic customer relations and ethical recovery governance.",
+      "image_url": "/static/img/tushar_dodia/bank_training_stage.jpg",
       "features": [
         "Non-Adversarial NPA Recovery & borrower trust preservation",
         "Branch Culture Transformation & inter-branch conflict resolution",
@@ -131,8 +134,11 @@
       "title": "Teacher Faculty & Pedagogy Excellence",
       "category": "FACULTY EMPOWERMENT",
       "fee": "₹35,000",
+      "show_price": true,
       "duration": "1-Day Full Immersion Workshop",
       "audience": "School & Junior College Educators, Principals & Trustees",
+      "description": "Teachers are the emotional spine of any school. This workshop equips educators with contemporary pedagogical techniques, digital teaching competencies, and empathetic student engagement.",
+      "image_url": "/static/img/tushar_dodia/nagpur_girls_seminar.jpg",
       "features": [
         "Dynamic Classroom Engagement & flipped-learning mastery",
         "Social-Emotional Learning (SEL) & distress recognition",
@@ -149,8 +155,11 @@
       "title": "Student Personality & Career Mastery",
       "category": "YOUTH TRANSFORMATION",
       "fee": "₹30,000",
+      "show_price": true,
       "duration": "2-Day High-Impact Bootcamp",
       "audience": "High School, 11th-12th & Undergraduate Students",
+      "description": "A full-immersion bootcamp designed for secondary schools, junior colleges, and degree institutes. Blends communication poise with practical career clarity and emotional resilience.",
+      "image_url": "/static/img/tushar_dodia/student_workshop.jpg",
       "features": [
         "Public Speaking, Spoken English poise and stage drill mastery",
         "Group Discussion, Personal Interview and resume structure",
@@ -167,8 +176,11 @@
       "title": "1-on-1 Career & Parent Diagnostic Counselling",
       "category": "INDIVIDUAL MENTORSHIP",
       "fee": "₹150 / Hour",
+      "show_price": true,
       "duration": "60 Minutes Personalized Consultation",
       "audience": "Students & Parents seeking clarity and alignment",
+      "description": "Personalized in-depth debriefing session based on the student's 8-page psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations and design a daily execution calendar.",
+      "image_url": "/static/img/tushar_dodia/hero_square.jpg",
       "features": [
         "Deep dive into candidate's 8-page psychometric diagnostic report",
         "Actionable resolution of Idea Spark vs. Execution Completion Gap",
@@ -181,6 +193,55 @@
       "order_index": 4
     }
   ],
+  "trusted_leaders": {
+    "section_heading": "Trusted by Leading Financial Institutions, Universities & Schools",
+    "leaders": [
+      {
+        "id": "rajarshi",
+        "name": "Rajarshi Shahu Bank",
+        "subtitle": "69 Managers Trained",
+        "logo_url": "",
+        "icon": "fa-building-columns",
+        "is_active": true
+      },
+      {
+        "id": "lpu",
+        "name": "LPU Punjab",
+        "subtitle": "MBA M&A Faculty",
+        "logo_url": "",
+        "icon": "fa-graduation-cap",
+        "is_active": true
+      },
+      {
+        "id": "buldhana_urban",
+        "name": "Buldhana Urban Co-op Society",
+        "subtitle": "Institutional Leadership",
+        "logo_url": "",
+        "icon": "fa-scale-balanced",
+        "is_active": true
+      },
+      {
+        "id": "src_bams",
+        "name": "SRC BAMS Medical College",
+        "subtitle": "Training Through Trekking",
+        "logo_url": "",
+        "icon": "fa-user-doctor",
+        "is_active": true
+      }
+    ]
+  },
+  "event_popup": {
+    "enabled": false,
+    "badge": "UPCOMING LIVE EVENT",
+    "title": "Upcoming Workshop & Executive Seminar",
+    "subtitle": "Limited seats available for students, parents, and institutional leaders.",
+    "event_date": "",
+    "poster_url": "/static/img/tushar_dodia/parenting_seminar.jpg",
+    "cta_label": "Register / Book Seat on WhatsApp",
+    "cta_url": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20register%20for%20the%20upcoming%20event",
+    "show_frequency": "once_per_session",
+    "version": "1"
+  },
   "homepage_sections": [
     {
       "id": "announcement",

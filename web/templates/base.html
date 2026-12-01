@@ -149,8 +149,8 @@
         <h4 class="footer-col-title">Institutional Programs</h4>
         <ul class="footer-links">
           {% if cms and cms.programs %}
-            {% for prog in cms.programs if prog.is_active %}
-            <li><a href="/services#{{ prog.id }}">{{ prog.title }} ({{ prog.fee }})</a></li>
+            {% for prog in cms.programs if prog.is_active is not sameas false %}
+            <li><a href="/services#{{ prog.id }}">{{ prog.title }}{% if prog.show_price is not sameas false and prog.fee %} ({{ prog.fee }}){% endif %}</a></li>
             {% endfor %}
           {% else %}
             <li><a href="/services#banking">Cooperative Bank Leadership (₹35k)</a></li>
@@ -202,6 +202,54 @@
       </div>
     </div>
   </footer>
+
+  <!-- Upcoming Event Pop-up Poster Modal (Admin Controlled) -->
+  {% if cms and cms.event_popup and cms.event_popup.enabled and active_page not in ['admin', 'admin_login'] %}
+  <div id="publicEventPopupModal" data-version="{{ cms.event_popup.version | default('1') }}" data-frequency="{{ cms.event_popup.show_frequency | default('once_per_session') }}" style="display: none; position: fixed; inset: 0; z-index: 99990; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 18px;">
+    <div style="position: relative; background: #ffffff; border-radius: 16px; max-width: 520px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 2px solid #fde68a; animation: fadeInScale 0.28s ease;">
+      <button type="button" id="closePublicEventPopupBtn" aria-label="Close Event Announcement" style="position: absolute; top: 10px; right: 10px; z-index: 10; width: 34px; height: 34px; border-radius: 50%; background: rgba(15, 23, 42, 0.85); color: #ffffff; border: 2px solid #ffffff; font-size: 1.25rem; font-weight: 800; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">&times;</button>
+
+      {% if cms.event_popup.poster_url %}
+      <div style="background: #0f172a; text-align: center;">
+        <img src="{{ cms.event_popup.poster_url }}" alt="{{ cms.event_popup.title | default('Upcoming Event Poster') }}" style="width: 100%; max-height: 52vh; object-fit: contain; display: block; margin: 0 auto;">
+      </div>
+      {% endif %}
+
+      <div style="padding: 22px 24px; text-align: center;">
+        {% if cms.event_popup.badge or cms.event_popup.event_date %}
+        <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+          {% if cms.event_popup.badge %}
+          <span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 800; padding: 3px 12px; border-radius: 999px; text-transform: uppercase;">{{ cms.event_popup.badge }}</span>
+          {% endif %}
+          {% if cms.event_popup.event_date %}
+          <span style="background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; font-size: 0.74rem; font-weight: 700; padding: 3px 12px; border-radius: 999px;">
+            <i class="fa-regular fa-calendar" style="margin-right: 4px;"></i>{{ cms.event_popup.event_date }}
+          </span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if cms.event_popup.title %}
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 8px; line-height: 1.3;">{{ cms.event_popup.title }}</h3>
+        {% endif %}
+
+        {% if cms.event_popup.subtitle %}
+        <p style="font-size: 0.92rem; color: var(--text-secondary); margin: 0 0 18px; line-height: 1.55;">{{ cms.event_popup.subtitle }}</p>
+        {% endif %}
+
+        {% if cms.event_popup.cta_label %}
+        <a href="{{ cms.event_popup.cta_url | default('#') }}" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px 20px; font-size: 0.95rem; text-decoration: none; margin-bottom: 10px;">
+          {{ cms.event_popup.cta_label }} <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i>
+        </a>
+        {% endif %}
+
+        <button type="button" id="dismissPublicEventPopupLink" style="background: none; border: none; color: #64748b; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: underline; margin-top: 2px;">
+          Close Announcement
+        </button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
   <!-- GSAP & ScrollTrigger CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

@@ -441,7 +441,7 @@
             <i class="fa-solid fa-user-tie" style="margin-right: 4px;"></i> 5. About Page
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelPrograms" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
-            <i class="fa-solid fa-tags" style="margin-right: 4px;"></i> 6. Programs &amp; Pricing (₹)
+            <i class="fa-solid fa-tags" style="margin-right: 4px;"></i> 6. Courses, Programs &amp; Pricing (₹)
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelServices" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
             <i class="fa-solid fa-chalkboard-user" style="margin-right: 4px;"></i> 7. Services &amp; Curriculums
@@ -450,13 +450,19 @@
             <i class="fa-solid fa-clipboard-check" style="margin-right: 4px;"></i> 8. Psychometric Spotlight
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelMedia" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
-            <i class="fa-solid fa-photo-film" style="margin-right: 4px;"></i> 9. Videos &amp; Photos
+            <i class="fa-solid fa-photo-film" style="margin-right: 4px;"></i> 9. Photos &amp; Videos Manager
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelContact" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
             <i class="fa-solid fa-phone" style="margin-right: 4px;"></i> 10. Contact &amp; Desk
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelFooter" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
             <i class="fa-solid fa-globe" style="margin-right: 4px;"></i> 11. Global Footer
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelTrustedLeaders" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e3a8a;">
+            <i class="fa-solid fa-award" style="margin-right: 4px;"></i> 12. Trusted Leaders &amp; Logos
+          </button>
+          <button type="button" class="cms-nav-btn" data-target="panelEventPopup" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid #fde68a; background: #fffbeb; color: #92400e;">
+            <i class="fa-solid fa-bullhorn" style="margin-right: 4px;"></i> 13. Event Pop-up Poster
           </button>
         </div>
       </div>
@@ -641,28 +647,28 @@
         </div>
       </div>
 
-      <!-- PANEL 4: Programs & Pricing Editor -->
+      <!-- PANEL 4: Courses, Programs & Optional Pricing Editor -->
       <div id="panelPrograms" class="cms-panel" style="display: none;">
         <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
               <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
                 <i class="fa-solid fa-tags" style="color: #0284c7; margin-right: 8px;"></i>
-                Programs, Workshops &amp; Institutional Fees
+                Customizable Course List, Programs &amp; Optional Pricing
               </h3>
               <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
-                Update consulting fees, workshop durations, curriculum features, or add new institutional programs with 1 click.
+                Add, reorder, edit, or delete courses &amp; workshops. Toggle pricing ON/OFF per course, upload custom course images, and publish to Home &amp; Services pages.
               </p>
             </div>
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button type="button" id="addNewProgramBtn" style="background: #eff6ff; color: var(--royal-blue); border: 1px solid #bfdbfe; padding: 8px 16px; font-size: 0.82rem; font-weight: 800; border-radius: 6px; cursor: pointer;">
-                <i class="fa-solid fa-plus"></i> Add New Program
+                <i class="fa-solid fa-plus"></i> Add New Course / Program
               </button>
               <button type="button" class="btn-reset-section" data-section="programs" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
                 <i class="fa-solid fa-rotate-left"></i> Reset Defaults
               </button>
               <button type="button" id="saveProgramsBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
-                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Programs
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Courses
               </button>
             </div>
           </div>
@@ -1192,6 +1198,120 @@
               </div>
             </div>
           </div>
+
+          <!-- PHOTO ARCHIVE CATALOG MANAGER (ADD, CHANGE IMAGE/CAPTION, DELETE PHOTOS) -->
+          <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
+              <div>
+                <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--royal-navy); margin: 0; display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-images" style="color: var(--royal-blue); font-size: 1.2rem;"></i>
+                  Photo Gallery Archive Management
+                </h4>
+                <p style="font-size: 0.82rem; color: #64748b; margin: 4px 0 0;">
+                  Upload new photos, change existing photos/captions, or delete photos from the public /gallery page.
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" id="toggleAddPhotoFormBtn" style="background: var(--royal-blue); color: #ffffff; border: none; padding: 8px 16px; font-size: 0.84rem; font-weight: 800; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
+                  <i class="fa-solid fa-plus"></i> Add New Photo
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Add Photo Form -->
+            <div id="addPhotoFormBox" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px; margin-bottom: 20px;">
+              <h5 style="font-size: 0.92rem; font-weight: 800; color: #1e3a8a; margin: 0 0 12px; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-camera"></i> Add Photo to Documentary Gallery
+              </h5>
+              <div style="display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: start; margin-bottom: 12px;">
+                <div style="background: #ffffff; border: 2px dashed #93c5fd; border-radius: 8px; padding: 8px; text-align: center;">
+                  <img id="newPhotoPreviewImg" src="/static/img/tushar_dodia/profile_slide1.jpg" alt="Preview" style="width: 100%; height: 100px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 8px;">
+                  <label for="newPhotoFileInput" style="display: inline-block; background: #1e3a8a; color: #ffffff; padding: 5px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+                    <i class="fa-solid fa-upload"></i> Upload Image
+                  </label>
+                  <input type="file" id="newPhotoFileInput" accept="image/*" style="display: none;">
+                </div>
+                <div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px;">
+                    <div>
+                      <label for="newPhotoTitleInput" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">
+                        Photo Title <span style="color:#dc2626;">*</span>
+                      </label>
+                      <input type="text" id="newPhotoTitleInput" class="form-input" placeholder="e.g. Executive Keynote @ Pune" style="background:#ffffff; font-weight: 700;">
+                    </div>
+                    <div>
+                      <label for="newPhotoCategorySelect" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">
+                        Gallery Category
+                      </label>
+                      <select id="newPhotoCategorySelect" class="form-input" style="background:#ffffff; font-weight: 600;">
+                        <option value="04_Corporate_And_Bank_Trainings">Bank &amp; Corporate Trainings</option>
+                        <option value="05_University_And_College_Lectures">University &amp; College Lectures</option>
+                        <option value="06_School_And_Student_Workshops">School &amp; Youth Workshops</option>
+                        <option value="07_Parenting_And_Community_Seminars">Parenting &amp; Community Seminars</option>
+                        <option value="03_Awards_And_Felicitations">Awards &amp; Felicitations</option>
+                        <option value="01_Profile_And_Credentials">Profile &amp; Credentials</option>
+                        <option value="02_Curriculum_And_Training_Topics">Curriculum &amp; Training Syllabus</option>
+                        <option value="08_Newspaper_Clippings_And_Media">Press &amp; Media Coverage</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-bottom: 10px;">
+                    <label for="newPhotoUrlInput" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">
+                      Image URL (Auto-filled on Upload, or paste direct image link) <span style="color:#dc2626;">*</span>
+                    </label>
+                    <input type="text" id="newPhotoUrlInput" class="form-input" placeholder="Upload a file on the left OR paste image URL..." style="background:#ffffff;">
+                  </div>
+                  <div>
+                    <label for="newPhotoCaptionInput" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">
+                      Detailed Story / Caption
+                    </label>
+                    <textarea id="newPhotoCaptionInput" rows="2" class="form-textarea" placeholder="Describe the event, audience, and message..." style="background:#ffffff;"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" id="cancelAddPhotoBtn" style="background: #ffffff; border: 1px solid var(--border-light); color: #64748b; padding: 7px 14px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                  Cancel
+                </button>
+                <button type="button" id="saveNewPhotoBtn" style="background: var(--royal-blue); color: #ffffff; border: none; padding: 7px 18px; border-radius: 6px; font-weight: 800; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-check"></i> Add &amp; Publish Photo
+                </button>
+              </div>
+            </div>
+
+            <!-- Search, Filter & Count Header for Photos -->
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+              <div style="display: flex; gap: 8px; flex: 1; min-width: 260px;">
+                <div style="position: relative; flex: 1;">
+                  <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.82rem;"></i>
+                  <input type="text" id="adminPhotoFilterSearch" class="form-input" placeholder="Search photos by title or caption..." style="padding-left: 32px; height: 36px; font-size: 0.85rem;">
+                </div>
+                <select id="adminPhotoFilterCategory" class="form-input" style="width: 220px; height: 36px; font-size: 0.85rem; font-weight: 600;">
+                  <option value="all">All Photo Categories</option>
+                  <option value="01_Profile_And_Credentials">Profile &amp; Credentials</option>
+                  <option value="02_Curriculum_And_Training_Topics">Curriculum &amp; Syllabus</option>
+                  <option value="03_Awards_And_Felicitations">Awards &amp; Felicitations</option>
+                  <option value="04_Corporate_And_Bank_Trainings">Bank &amp; Corporate</option>
+                  <option value="05_University_And_College_Lectures">University Lectures</option>
+                  <option value="06_School_And_Student_Workshops">School &amp; Youth</option>
+                  <option value="07_Parenting_And_Community_Seminars">Parenting &amp; Community</option>
+                  <option value="08_Newspaper_Clippings_And_Media">Press &amp; Media</option>
+                </select>
+              </div>
+              <div>
+                <span id="adminPhotoCounterBadge" style="font-size: 0.82rem; font-weight: 800; color: var(--royal-blue); background: #eff6ff; padding: 6px 12px; border-radius: 16px; border: 1px solid #bfdbfe;">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Loading Photos...
+                </span>
+              </div>
+            </div>
+
+            <!-- Photos Management List Container -->
+            <div id="adminPhotosListContainer" style="max-height: 520px; overflow-y: auto; border: 1px solid var(--border-light); border-radius: 8px; background: #ffffff;">
+              <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; color: var(--royal-blue);"></i> Loading photographic archive...
+              </div>
+            </div>
+          </div>
           <div style="background: #f8fafc; padding: 18px; border-radius: 8px; border: 1px solid var(--border-light);">
             <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.88rem; margin-bottom: 10px;">
               <i class="fa-solid fa-images" style="color: var(--royal-blue);"></i> 100-Photo Field Archive (/gallery) &amp; Homepage In Action Mosaic
@@ -1362,6 +1482,161 @@
             <input type="text" id="footerCopyright" class="form-input">
           </div>
 
+        </div>
+      </div>
+
+      <!-- PANEL 12: Trusted by Leaders & Logos -->
+      <div id="panelTrustedLeaders" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-award" style="color: var(--royal-blue); margin-right: 8px;"></i>
+                "Trusted by Leaders" — Institutions, Names &amp; Logos
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Customize the trusted partner institutions, leaders' names, subtitles, and upload their official logos displayed on the homepage.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" id="addTrustedLeaderBtn" style="background: #eff6ff; color: var(--royal-blue); border: 1px solid #bfdbfe; padding: 8px 16px; font-size: 0.82rem; font-weight: 800; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-plus"></i> Add Leader / Logo
+              </button>
+              <button type="button" class="btn-reset-section" data-section="trusted_leaders" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+              </button>
+              <button type="button" id="saveTrustedLeadersBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Leaders
+              </button>
+            </div>
+          </div>
+
+          <div style="background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid var(--border-light); margin-bottom: 20px;">
+            <label for="trustedSectionHeading" style="font-size: 0.78rem; font-weight: 800; color: #475569; text-transform: uppercase; display: block; margin-bottom: 6px;">
+              Section Heading Title
+            </label>
+            <input type="text" id="trustedSectionHeading" class="form-input" placeholder="e.g. Trusted by Leading Financial Institutions, Universities &amp; Schools" style="background: #ffffff; font-weight: 700;">
+          </div>
+
+          <div id="trustedLeadersListContainer">
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+              <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem;"></i> Loading trusted leaders...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 13: Event Pop-up Poster Modal Manager -->
+      <div id="panelEventPopup" class="cms-panel" style="display: none;">
+        <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+                <i class="fa-solid fa-bullhorn" style="color: #d97706; margin-right: 8px;"></i>
+                Upcoming Events &amp; Announcements — Pop-up Poster
+              </h3>
+              <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
+                Display a prominent pop-up poster modal when visitors arrive for upcoming seminars, treks, or workshops — enable or disable anytime.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" id="previewEventPopupBtn" style="background: #fffbeb; color: #92400e; border: 1px solid #fde68a; padding: 8px 16px; font-size: 0.82rem; font-weight: 800; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-eye"></i> Preview Pop-up
+              </button>
+              <button type="button" class="btn-reset-section" data-section="event_popup" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+              </button>
+              <button type="button" id="saveEventPopupBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Pop-up
+              </button>
+            </div>
+          </div>
+
+          <!-- Master Enable/Disable Banner -->
+          <div id="popupStatusBanner" style="background: #f8fafc; border: 2px solid var(--border-light); border-radius: 10px; padding: 16px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 0;">
+              <input type="checkbox" id="popupEnabled" style="width: 22px; height: 22px; accent-color: #15803d; cursor: pointer;">
+              <div>
+                <div style="font-size: 1rem; font-weight: 800; color: var(--royal-navy);">Show Event Pop-up Poster to Website Visitors</div>
+                <div style="font-size: 0.8rem; color: #64748b;">Uncheck anytime and click Save to immediately disable the pop-up across the site.</div>
+              </div>
+            </label>
+            <span id="popupStatusPill" style="font-size: 0.78rem; font-weight: 800; padding: 5px 14px; border-radius: 999px; background: #fee2e2; color: #991b1b;">
+              DISABLED
+            </span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start;">
+            <!-- Left Form -->
+            <div>
+              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                <label style="font-size: 0.8rem; font-weight: 800; color: var(--royal-navy); display: block; margin-bottom: 8px;">
+                  Poster Artwork Image
+                </label>
+                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;">
+                  <label for="popupPosterFileInput" style="background: var(--royal-blue); color: #ffffff; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-upload"></i> Upload Event Poster
+                  </label>
+                  <input type="file" id="popupPosterFileInput" accept="image/*" style="display: none;">
+                  <button type="button" id="clearPopupPosterBtn" style="background: #ffffff; color: #64748b; border: 1px solid var(--border-light); padding: 7px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                    Clear Image
+                  </button>
+                </div>
+                <input type="text" id="popupPosterUrl" class="form-input" placeholder="Paste poster image URL or upload above..." style="background: #ffffff; font-size: 0.84rem;">
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                <div>
+                  <label for="popupBadge" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Top Badge</label>
+                  <input type="text" id="popupBadge" class="form-input" placeholder="e.g. UPCOMING EVENT">
+                </div>
+                <div>
+                  <label for="popupDate" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Event Date / Venue (Optional)</label>
+                  <input type="text" id="popupDate" class="form-input" placeholder="e.g. 20 Dec 2026 · Pune">
+                </div>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label for="popupTitle" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Event Headline Title</label>
+                <input type="text" id="popupTitle" class="form-input" placeholder="e.g. Mega Youth &amp; Parent Mentorship Seminar" style="font-weight: 700;">
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <label for="popupSubtitle" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Short Event Details / Message (Optional)</label>
+                <textarea id="popupSubtitle" rows="2" class="form-textarea" placeholder="Add brief highlights or registration note..."></textarea>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                <div>
+                  <label for="popupCtaLabel" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Action Button Text (Optional)</label>
+                  <input type="text" id="popupCtaLabel" class="form-input" placeholder="e.g. Register Now">
+                </div>
+                <div>
+                  <label for="popupCtaUrl" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Button Destination URL</label>
+                  <input type="text" id="popupCtaUrl" class="form-input" placeholder="https://wa.me/917741823212">
+                </div>
+              </div>
+
+              <div>
+                <label for="popupFrequency" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Display Frequency</label>
+                <select id="popupFrequency" class="form-select">
+                  <option value="once_per_session">Show once per visitor session (Recommended)</option>
+                  <option value="every_visit">Show on every page visit</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Right Live Preview -->
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 800; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 8px;">
+                Live Visitor Pop-up Preview
+              </label>
+              <div style="background: rgba(15, 23, 42, 0.08); padding: 20px; border-radius: 12px; border: 1px dashed #cbd5e1;">
+                <div id="popupLivePreviewBox" style="background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 16px 32px rgba(15,23,42,0.16); max-width: 420px; margin: 0 auto; border: 2px solid #fde68a;">
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1716,6 +1991,71 @@ document.addEventListener('DOMContentLoaded', () => {
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- EDIT PHOTO MODAL -->
+<div id="editPhotoModal" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(15,23,42,0.65); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: #ffffff; border-radius: 12px; max-width: 620px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.3); overflow: hidden; animation: fadeInScale 0.25s ease;">
+    <div style="background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
+      <h4 style="font-size: 1rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-image"></i> Edit / Change Photo
+      </h4>
+      <button type="button" id="closeEditPhotoModalBtn" style="background: none; border: none; color: #ffffff; font-size: 1.4rem; cursor: pointer; line-height: 1;">&times;</button>
+    </div>
+    <div style="padding: 20px; max-height: 82vh; overflow-y: auto;">
+      <input type="hidden" id="editPhotoId">
+      <div style="display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: start; margin-bottom: 14px;">
+        <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 8px; text-align: center;">
+          <img id="editPhotoPreviewImg" src="" alt="Preview" style="width: 100%; height: 100px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; display: block;">
+          <label for="editPhotoFileInput" style="display: inline-block; background: var(--royal-blue); color: #ffffff; padding: 5px 10px; border-radius: 5px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+            <i class="fa-solid fa-upload"></i> Replace Image
+          </label>
+          <input type="file" id="editPhotoFileInput" accept="image/*" style="display: none;">
+        </div>
+        <div>
+          <div style="margin-bottom: 10px;">
+            <label for="editPhotoTitle" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Photo Title</label>
+            <input type="text" id="editPhotoTitle" class="form-input" style="font-weight: 700;">
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label for="editPhotoCategory" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Category</label>
+            <select id="editPhotoCategory" class="form-input" style="font-weight: 600;">
+              <option value="01_Profile_And_Credentials">Profile &amp; Credentials</option>
+              <option value="02_Curriculum_And_Training_Topics">Curriculum &amp; Syllabus</option>
+              <option value="03_Awards_And_Felicitations">Awards &amp; Felicitations</option>
+              <option value="04_Corporate_And_Bank_Trainings">Bank &amp; Corporate Trainings</option>
+              <option value="05_University_And_College_Lectures">University &amp; College Lectures</option>
+              <option value="06_School_And_Student_Workshops">School &amp; Youth Workshops</option>
+              <option value="07_Parenting_And_Community_Seminars">Parenting &amp; Community Seminars</option>
+              <option value="08_Newspaper_Clippings_And_Media">Press &amp; Media Coverage</option>
+            </select>
+          </div>
+          <div>
+            <label for="editPhotoUrl" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Image Path or URL</label>
+            <input type="text" id="editPhotoUrl" class="form-input" style="font-size: 0.82rem;">
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom: 18px;">
+        <label for="editPhotoCaption" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Full Caption</label>
+        <textarea id="editPhotoCaption" rows="3" class="form-textarea"></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" id="cancelEditPhotoModalBtn" style="background: #f1f5f9; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+          Cancel
+        </button>
+        <button type="button" id="saveEditPhotoModalBtn" style="background: var(--royal-blue); color: #ffffff; border: none; padding: 8px 20px; border-radius: 6px; font-weight: 800; font-size: 0.85rem; cursor: pointer;">
+          <i class="fa-solid fa-check"></i> Save Photo Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP PREVIEW MODAL (ADMIN LIVE PREVIEW) -->
+<div id="adminPopupPreviewOverlay" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 20px;">
+  <div id="adminPopupPreviewCard" style="position: relative; background: #ffffff; border-radius: 16px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,0.35); border: 2px solid #fde68a;">
   </div>
 </div>
 

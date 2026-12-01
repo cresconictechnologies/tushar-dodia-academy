@@ -13,6 +13,7 @@ async function initGallery() {
     const res = await fetch('/api/photos');
     allPhotos = await res.json();
     filteredPhotos = [...allPhotos];
+    updateFilterPillCounts();
     renderGallery();
     setupFilters();
     setupLightbox();
@@ -20,6 +21,25 @@ async function initGallery() {
     console.error('Failed to load photos:', err);
     galleryGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #64748b;">Unable to load photographic archive. Please refresh.</div>';
   }
+}
+
+function getPhotoSrc(photo) {
+  if (!photo) return '/static/img/tushar_dodia/profile_slide1.jpg';
+  if (photo.image_url) return photo.image_url;
+  if (photo.relative_path) return `/dossier/${photo.relative_path}`;
+  return '/static/img/tushar_dodia/profile_slide1.jpg';
+}
+
+function updateFilterPillCounts() {
+  const totalLabel = document.getElementById('galleryTotalLabel');
+  if (totalLabel) totalLabel.textContent = allPhotos.length;
+
+  const pills = document.querySelectorAll('.filter-pill');
+  pills.forEach(pill => {
+    const cat = pill.getAttribute('data-category');
+    const count = cat === 'all' ? allPhotos.length : allPhotos.filter(p => p.category_id === cat).length;
+    pill.textContent = pill.textContent.replace(/\(\d+\)/, `(${count})`);
+  });
 }
 
 function setupFilters() {
@@ -51,10 +71,10 @@ function renderGallery() {
 
   galleryGrid.innerHTML = filteredPhotos.map((photo, index) => `
     <div class="gallery-item" data-index="${index}">
-      <img src="/dossier/${photo.relative_path}" alt="${escapeHtml(photo.title)}" loading="lazy">
+      <img src="${escapeHtml(getPhotoSrc(photo))}" alt="${escapeHtml(photo.title)}" loading="lazy">
       <div class="gallery-overlay">
         <div class="gallery-overlay-cat">${escapeHtml(photo.category_name)}</div>
-        <div class="gallery-overlay-title">Page ${photo.page}: ${escapeHtml(photo.title)}</div>
+        <div class="gallery-overlay-title">${escapeHtml(photo.title)}</div>
       </div>
     </div>
   `).join('');
@@ -127,10 +147,10 @@ function updateLightboxContent() {
   const desc = document.getElementById('lightboxDesc');
   const pageTag = document.getElementById('lightboxPage');
 
-  if (img) img.src = `/dossier/${photo.relative_path}`;
+  if (img) img.src = getPhotoSrc(photo);
   if (title) title.textContent = photo.title || `Slide / Page ${photo.page}`;
   if (desc) desc.textContent = photo.full_caption || '';
-  if (pageTag) pageTag.textContent = `Slide ${photo.page} of 100 · ${photo.category_name}`;
+  if (pageTag) pageTag.textContent = `Slide ${photo.page} of ${allPhotos.length} · ${photo.category_name}`;
 }
 
 function escapeHtml(text) {

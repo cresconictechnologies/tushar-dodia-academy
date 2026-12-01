@@ -69,9 +69,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (targetId === 'panelMedia') {
         loadAdminVideos();
+        loadAdminPhotos();
       }
     });
   });
+
+  // Upload Image Helper (for Photos, Leader Logos, Course Covers & Event Posters)
+  async function uploadImageAsset(file) {
+    if (!file) return null;
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch('/api/admin/upload-image', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Image upload failed');
+    return data.url;
+  }
 
   // State Store
   let currentCms = null;
@@ -135,7 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateMedia(currentCms.videos_page || {}, currentCms.gallery_page || {});
       hydrateContact(currentCms.contact || {});
       hydrateFooter(currentCms.footer || {});
+      hydrateTrustedLeaders(currentCms.trusted_leaders || {});
+      hydrateEventPopup(currentCms.event_popup || {});
       loadAdminVideos();
+      loadAdminPhotos();
     } catch (err) {
       console.error(err);
       showCmsToast('Could not load website CMS settings', 'error');
@@ -460,12 +478,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 6. Programs & Pricing Editor
+  // 6. Courses, Programs & Optional Pricing Editor
   let programsState = [];
 
   function hydratePrograms(programs) {
     programsState = JSON.parse(JSON.stringify(programs || []));
     renderProgramsList();
+  }
+
+  function syncProgramsFromDOM() {
+    const container = document.getElementById('programsListContainer');
+    if (!container) return;
+    const cards = container.querySelectorAll('.program-edit-card');
+    if (!cards.length) return;
+    const updated = [];
+    cards.forEach((c, idx) => {
+      const orig = programsState[idx] || {};
+      const featuresRaw = c.querySelector('.prog-features')?.value || '';
+      const features = featuresRaw.split('\n').map(s => s.trim()).filter(Boolean);
+      updated.push({
+        id: orig.id || ('prog_' + idx),
+        title: c.querySelector('.prog-title')?.value || 'Untitled Course',
+        category: c.querySelector('.prog-category')?.value || '',
+        fee: c.querySelector('.prog-fee')?.value || '',
+        show_price: c.querySelector('.prog-show-price')?.checked ?? true,
+        duration: c.querySelector('.prog-duration')?.value || '',
+        audience: c.querySelector('.prog-audience')?.value || '',
+        description: c.querySelector('.prog-desc')?.value || '',
+        image_url: c.querySelector('.prog-image')?.value || '',
+        features: features,
+        cta_label: c.querySelector('.prog-cta-label')?.value || 'Inquire with Tushar Sir',
+        cta_link: c.querySelector('.prog-cta-link')?.value || 'https://wa.me/917741823212',
+        is_active: c.querySelector('.prog-active')?.checked ?? true,
+        order_index: idx + 1
+      });
+    });
+    programsState = updated;
   }
 
   function renderProgramsList() {
@@ -474,6 +522,8 @@ document.addEventListener('DOMContentLoaded', () => {
     container.innerHTML = '';
 
     programsState.forEach((p, idx) => {
+      const showPrice = p.show_price !== false;
+      const defaultImg = p.image_url || '/static/img/tushar_dodia/profile_slide1.jpg';
       const card = document.createElement('div');
       card.className = 'program-edit-card';
       card.style.cssText = `
@@ -488,13 +538,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span style="background:var(--royal-navy); color:#ffffff; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:4px;">#${idx + 1}</span>
-            <input type="text" class="prog-title form-input" value="${p.title || ''}" placeholder="Program Title" style="font-weight:800; font-size:1rem; width:320px;">
+            <button type="button" class="btn-prog-up" title="Move Up" style="background:#f1f5f9; border:1px solid var(--border-light); border-radius:4px; padding:4px 8px; cursor:pointer;" ${idx === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-arrow-up" style="font-size:0.72rem; color:#475569;"></i>
+            </button>
+            <button type="button" class="btn-prog-down" title="Move Down" style="background:#f1f5f9; border:1px solid var(--border-light); border-radius:4px; padding:4px 8px; cursor:pointer;" ${idx === programsState.length - 1 ? 'disabled' : ''}>
+              <i class="fa-solid fa-arrow-down" style="font-size:0.72rem; color:#475569;"></i>
+            </button>
+            <input type="text" class="prog-title form-input" value="${escapeHtml(p.title || '')}" placeholder="Course / Program Title" style="font-weight:800; font-size:1rem; width:310px; max-width:100%;">
           </div>
-          <div style="display:flex; gap:10px; align-items:center;">
-            <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700;">
-              <input type="checkbox" class="prog-active" ${p.is_active ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--royal-blue);">
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer; color:#1e3a8a; background:#eff6ff; padding:4px 10px; border-radius:6px; border:1px solid #bfdbfe;">
+              <input type="checkbox" class="prog-show-price" ${showPrice ? 'checked' : ''} style="width:15px; height:15px; accent-color:var(--royal-blue); cursor:pointer;">
+              <span>Show Price</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" class="prog-active" ${p.is_active !== false ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--royal-blue); cursor:pointer;">
               <span>Active</span>
             </label>
             <button type="button" class="btn-del-prog" data-idx="${idx}" style="background:#fee2e2; color:#b91c1c; border:none; border-radius:6px; padding:6px 12px; font-size:0.8rem; font-weight:700; cursor:pointer;">
@@ -503,34 +563,110 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:12px;">
           <div>
             <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Category Badge</label>
-            <input type="text" class="prog-category form-input" value="${p.category || ''}" placeholder="e.g. Corporate & BFSI">
+            <input type="text" class="prog-category form-input" value="${escapeHtml(p.category || '')}" placeholder="e.g. FLAGSHIP MODULE">
           </div>
           <div>
-            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Fee / Pricing (₹)</label>
-            <input type="text" class="prog-fee form-input" value="${p.fee || ''}" placeholder="e.g. ₹35,000">
+            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Price / Fee (Optional ₹)</label>
+            <input type="text" class="prog-fee form-input" value="${escapeHtml(p.fee || '')}" placeholder="e.g. ₹35,000 or leave empty" style="opacity:${showPrice ? '1' : '0.55'};">
           </div>
           <div>
             <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Duration</label>
-            <input type="text" class="prog-duration form-input" value="${p.duration || ''}" placeholder="e.g. Full Day (6 Hours)">
+            <input type="text" class="prog-duration form-input" value="${escapeHtml(p.duration || '')}" placeholder="e.g. Full Day (6 Hours)">
           </div>
           <div>
             <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Target Audience</label>
-            <input type="text" class="prog-audience form-input" value="${p.audience || ''}" placeholder="e.g. Bank Directors & CEOs">
+            <input type="text" class="prog-audience form-input" value="${escapeHtml(p.audience || '')}" placeholder="e.g. Students, Parents, Leaders">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 220px; gap:14px; margin-bottom:12px; align-items:start;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Course Description</label>
+            <textarea class="prog-desc form-textarea" rows="2" placeholder="Brief overview shown on Home &amp; Services pages...">${escapeHtml(p.description || '')}</textarea>
+          </div>
+          <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:8px; padding:10px;">
+            <label style="font-size:0.72rem; font-weight:700; color:#64748b; display:block; margin-bottom:6px;">Course Cover Photo</label>
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+              <img class="prog-img-preview" src="${escapeHtml(defaultImg)}" alt="Cover" style="width:46px; height:36px; object-fit:cover; border-radius:4px; border:1px solid var(--border-light);">
+              <label style="background:var(--royal-blue); color:#ffffff; padding:4px 10px; border-radius:4px; font-size:0.72rem; font-weight:700; cursor:pointer;">
+                <i class="fa-solid fa-upload"></i> Upload
+                <input type="file" class="prog-img-file" accept="image/*" style="display:none;">
+              </label>
+            </div>
+            <input type="text" class="prog-image form-input" value="${escapeHtml(p.image_url || '')}" placeholder="Image URL (Optional)" style="font-size:0.75rem; padding:5px 8px;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Button Label</label>
+            <input type="text" class="prog-cta-label form-input" value="${escapeHtml(p.cta_label || 'Inquire with Tushar Sir')}" placeholder="e.g. Enroll / Inquire">
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Button Link / WhatsApp URL</label>
+            <input type="text" class="prog-cta-link form-input" value="${escapeHtml(p.cta_link || 'https://wa.me/917741823212')}" placeholder="https://wa.me/917741823212 or /contact">
           </div>
         </div>
 
         <div>
           <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Features / Curriculum Highlights (1 per line)</label>
-          <textarea class="prog-features form-textarea" rows="3" placeholder="Enter feature highlights, each on a new line">${(p.features || []).join('\n')}</textarea>
+          <textarea class="prog-features form-textarea" rows="3" placeholder="Enter feature highlights, each on a new line">${escapeHtml((p.features || []).join('\n'))}</textarea>
         </div>
       `;
 
-      // Event listeners for this card
+      // Toggle price visual opacity
+      const showPriceChk = card.querySelector('.prog-show-price');
+      const feeInp = card.querySelector('.prog-fee');
+      showPriceChk?.addEventListener('change', () => {
+        if (feeInp) feeInp.style.opacity = showPriceChk.checked ? '1' : '0.55';
+      });
+
+      // Upload image for course
+      const fileInp = card.querySelector('.prog-img-file');
+      const imgUrlInp = card.querySelector('.prog-image');
+      const imgPrev = card.querySelector('.prog-img-preview');
+      fileInp?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          showCmsToast('Uploading course cover image...', 'success');
+          const url = await uploadImageAsset(f);
+          if (imgUrlInp) imgUrlInp.value = url;
+          if (imgPrev) imgPrev.src = url;
+          showCmsToast('Course image uploaded! Remember to click Save & Publish Courses.', 'success');
+        } catch (err) {
+          showCmsToast(err.message || 'Upload failed', 'error');
+        }
+      });
+      imgUrlInp?.addEventListener('input', () => {
+        if (imgPrev && imgUrlInp.value.trim()) imgPrev.src = imgUrlInp.value.trim();
+      });
+
+      // Move Up / Down / Delete
+      card.querySelector('.btn-prog-up')?.addEventListener('click', () => {
+        if (idx === 0) return;
+        syncProgramsFromDOM();
+        const tmp = programsState[idx - 1];
+        programsState[idx - 1] = programsState[idx];
+        programsState[idx] = tmp;
+        renderProgramsList();
+      });
+
+      card.querySelector('.btn-prog-down')?.addEventListener('click', () => {
+        if (idx >= programsState.length - 1) return;
+        syncProgramsFromDOM();
+        const tmp = programsState[idx + 1];
+        programsState[idx + 1] = programsState[idx];
+        programsState[idx] = tmp;
+        renderProgramsList();
+      });
+
       card.querySelector('.btn-del-prog').addEventListener('click', () => {
-        if (confirm(`Delete program "${p.title}"?`)) {
+        syncProgramsFromDOM();
+        if (confirm(`Delete course/program "${programsState[idx]?.title || p.title}"?`)) {
           programsState.splice(idx, 1);
           renderProgramsList();
         }
@@ -542,16 +678,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Add New Program Button
   document.getElementById('addNewProgramBtn')?.addEventListener('click', () => {
+    syncProgramsFromDOM();
     programsState.push({
-      id: 'custom_' + Date.now(),
-      title: 'New Executive Program',
-      category: 'Executive Mentorship',
-      fee: '₹25,000',
-      duration: 'Half Day',
-      audience: 'Leaders & Professionals',
-      features: ['Personalized Framework', 'Strategic Blueprint', 'Executive Debrief'],
-      cta_label: 'Consult with Tushar Sir',
-      cta_link: 'https://wa.me/917741823212',
+      id: 'course_' + Date.now(),
+      title: 'New Custom Course / Workshop',
+      category: 'FEATURED COURSE',
+      fee: '',
+      show_price: false,
+      duration: 'Flexible / Custom Schedule',
+      audience: 'Students, Professionals & Institutions',
+      description: 'Customized leadership, communication, and strategy training delivered personally by Mr. Tushar Dodia.',
+      image_url: '/static/img/tushar_dodia/profile_slide1.jpg',
+      features: ['Interactive Practical Drills', 'Personalized Guidance', 'Execution Framework'],
+      cta_label: 'Inquire with Tushar Sir',
+      cta_link: 'https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20inquire%20about%20this%20course',
       is_active: true,
       order_index: programsState.length + 1
     });
@@ -560,42 +700,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Save All Programs Button
   document.getElementById('saveProgramsBtn')?.addEventListener('click', async () => {
-    const container = document.getElementById('programsListContainer');
-    if (!container) return;
-    const cards = container.querySelectorAll('.program-edit-card');
-
-    const updated = [];
-    cards.forEach((c, idx) => {
-      const orig = programsState[idx] || {};
-      const featuresRaw = c.querySelector('.prog-features').value || '';
-      const features = featuresRaw.split('\n').map(s => s.trim()).filter(Boolean);
-
-      updated.push({
-        id: orig.id || ('prog_' + idx),
-        title: c.querySelector('.prog-title').value || 'Untitled',
-        category: c.querySelector('.prog-category').value || '',
-        fee: c.querySelector('.prog-fee').value || '',
-        duration: c.querySelector('.prog-duration').value || '',
-        audience: c.querySelector('.prog-audience').value || '',
-        features: features,
-        cta_label: orig.cta_label || 'Book Workshop',
-        cta_link: orig.cta_link || 'https://wa.me/917741823212',
-        is_active: c.querySelector('.prog-active').checked,
-        order_index: idx + 1
-      });
-    });
+    syncProgramsFromDOM();
 
     try {
       const res = await fetch('/api/admin/cms/section/programs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated)
+        body: JSON.stringify(programsState)
       });
       if (!res.ok) throw new Error('Save failed');
-      programsState = updated;
-      showCmsToast('Programs & Pricing updated & live!', 'success');
+      currentCms.programs = programsState;
+      showCmsToast('Courses & Pricing updated & live across site!', 'success');
     } catch (err) {
-      showCmsToast('Failed to save programs', 'error');
+      showCmsToast('Failed to save courses', 'error');
     }
   });
 
@@ -1225,6 +1342,625 @@ document.addEventListener('DOMContentLoaded', () => {
       loadAdminVideos();
     } catch (err) {
       showCmsToast(err.message || 'Failed to update video', 'error');
+    }
+  });
+
+  // ==============================================================================
+  // 12. Photo Archive Manager (Add, Change Image/Caption, Delete Photos)
+  // ==============================================================================
+  let adminPhotosState = [];
+  let filteredAdminPhotos = [];
+
+  async function loadAdminPhotos() {
+    const container = document.getElementById('adminPhotosListContainer');
+    const badge = document.getElementById('adminPhotoCounterBadge');
+    if (!container) return;
+
+    try {
+      const res = await fetch('/api/admin/photos');
+      if (!res.ok) throw new Error('Failed to fetch photos');
+      const data = await res.json();
+      adminPhotosState = data.photos || [];
+      applyAdminPhotoFilters();
+    } catch (err) {
+      console.error('loadAdminPhotos error:', err);
+      if (container) {
+        container.innerHTML = '<div style="text-align: center; padding: 30px; color: #dc2626; font-weight: 700;">Could not load photo archive. Please refresh.</div>';
+      }
+      if (badge) badge.textContent = 'Error Loading';
+    }
+  }
+
+  function applyAdminPhotoFilters() {
+    const searchInput = document.getElementById('adminPhotoFilterSearch');
+    const catSelect = document.getElementById('adminPhotoFilterCategory');
+    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const cat = catSelect ? catSelect.value : 'all';
+
+    filteredAdminPhotos = adminPhotosState.filter(p => {
+      const matchQuery = !query || (p.title && p.title.toLowerCase().includes(query)) || (p.full_caption && p.full_caption.toLowerCase().includes(query));
+      const matchCat = cat === 'all' || p.category_id === cat;
+      return matchQuery && matchCat;
+    });
+
+    renderAdminPhotos();
+  }
+
+  function renderAdminPhotos() {
+    const container = document.getElementById('adminPhotosListContainer');
+    const badge = document.getElementById('adminPhotoCounterBadge');
+    if (!container) return;
+
+    if (badge) {
+      badge.innerHTML = `<i class="fa-solid fa-images"></i> ${filteredAdminPhotos.length} of ${adminPhotosState.length} Photos`;
+    }
+
+    if (filteredAdminPhotos.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: #64748b;">
+          <i class="fa-solid fa-image" style="font-size: 2rem; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+          No photographs found matching your query.
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="display: flex; flex-direction: column;">
+        ${filteredAdminPhotos.map((p, idx) => {
+          const imgSrc = p.image_url || (p.relative_path ? `/dossier/${p.relative_path}` : '/static/img/tushar_dodia/profile_slide1.jpg');
+          return `
+            <div class="admin-photo-row" data-id="${escapeHtml(p.id)}" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-light); gap: 14px; background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+              <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;">
+                <div style="position: relative; width: 78px; height: 54px; border-radius: 6px; overflow: hidden; flex-shrink: 0; background: #e2e8f0; border: 1px solid var(--border-light);">
+                  <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
+                </div>
+                <div style="min-width: 0; flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+                    <span style="font-size: 0.68rem; font-weight: 800; background: #dbeafe; color: #1e3a8a; padding: 2px 8px; border-radius: 12px;">
+                      ${escapeHtml(p.category_name || p.category_id)}
+                    </span>
+                    <span style="font-size: 0.7rem; color: #94a3b8;">Slide #${p.page || (idx + 1)}</span>
+                  </div>
+                  <div style="font-weight: 700; color: var(--royal-navy); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(p.title)}">
+                    ${escapeHtml(p.title)}
+                  </div>
+                  ${p.full_caption ? `<div style="font-size: 0.76rem; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(p.full_caption)}</div>` : ''}
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="btn-edit-photo" data-id="${escapeHtml(p.id)}" title="Edit or Replace Photo" style="background: #eff6ff; color: var(--royal-blue); border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                  <i class="fa-solid fa-pen-to-square"></i> Change / Edit
+                </button>
+                <button type="button" class="btn-delete-photo" data-id="${escapeHtml(p.id)}" data-title="${escapeHtml(p.title)}" title="Delete Photo" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa-solid fa-trash-can" style="font-size: 0.78rem;"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    container.querySelectorAll('.btn-delete-photo').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title') || id;
+        if (!confirm(`Delete this photo permanently from Gallery Archive?\n\n"${title}"`)) return;
+        try {
+          const res = await fetch(`/api/admin/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('Delete failed');
+          showCmsToast('Photo deleted from gallery!', 'success');
+          loadAdminPhotos();
+        } catch (err) {
+          showCmsToast('Failed to delete photo', 'error');
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-edit-photo').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const photo = adminPhotosState.find(item => item.id === id);
+        if (!photo) return;
+        const imgSrc = photo.image_url || (photo.relative_path ? `/dossier/${photo.relative_path}` : '');
+        document.getElementById('editPhotoId').value = photo.id;
+        document.getElementById('editPhotoTitle').value = photo.title || '';
+        document.getElementById('editPhotoCategory').value = photo.category_id || '06_School_And_Student_Workshops';
+        document.getElementById('editPhotoUrl').value = imgSrc;
+        document.getElementById('editPhotoCaption').value = photo.full_caption || '';
+        document.getElementById('editPhotoPreviewImg').src = imgSrc || '/static/img/tushar_dodia/profile_slide1.jpg';
+        const modal = document.getElementById('editPhotoModal');
+        if (modal) modal.style.display = 'flex';
+      });
+    });
+  }
+
+  document.getElementById('adminPhotoFilterSearch')?.addEventListener('input', applyAdminPhotoFilters);
+  document.getElementById('adminPhotoFilterCategory')?.addEventListener('change', applyAdminPhotoFilters);
+
+  const addPhotoFormBox = document.getElementById('addPhotoFormBox');
+  document.getElementById('toggleAddPhotoFormBtn')?.addEventListener('click', () => {
+    if (!addPhotoFormBox) return;
+    const isHidden = addPhotoFormBox.style.display === 'none';
+    addPhotoFormBox.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) document.getElementById('newPhotoTitleInput')?.focus();
+  });
+
+  document.getElementById('cancelAddPhotoBtn')?.addEventListener('click', () => {
+    if (addPhotoFormBox) addPhotoFormBox.style.display = 'none';
+    ['newPhotoTitleInput', 'newPhotoUrlInput', 'newPhotoCaptionInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const prev = document.getElementById('newPhotoPreviewImg');
+    if (prev) prev.src = '/static/img/tushar_dodia/profile_slide1.jpg';
+  });
+
+  document.getElementById('newPhotoFileInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      showCmsToast('Uploading photo...', 'success');
+      const url = await uploadImageAsset(file);
+      document.getElementById('newPhotoUrlInput').value = url;
+      document.getElementById('newPhotoPreviewImg').src = url;
+      if (!document.getElementById('newPhotoTitleInput').value.trim()) {
+        document.getElementById('newPhotoTitleInput').value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+      }
+      showCmsToast('Photo uploaded cleanly!', 'success');
+    } catch (err) {
+      showCmsToast(err.message || 'Upload failed', 'error');
+    }
+  });
+
+  document.getElementById('newPhotoUrlInput')?.addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if (val) document.getElementById('newPhotoPreviewImg').src = val;
+  });
+
+  document.getElementById('saveNewPhotoBtn')?.addEventListener('click', async () => {
+    const title = (document.getElementById('newPhotoTitleInput')?.value || '').trim();
+    const category_id = document.getElementById('newPhotoCategorySelect')?.value || '06_School_And_Student_Workshops';
+    const image_url = (document.getElementById('newPhotoUrlInput')?.value || '').trim();
+    const full_caption = (document.getElementById('newPhotoCaptionInput')?.value || '').trim();
+
+    if (!image_url) {
+      alert('Please upload a photo or paste a valid image URL.');
+      return;
+    }
+    if (!title) {
+      alert('Please enter a Photo Title.');
+      document.getElementById('newPhotoTitleInput')?.focus();
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/photos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, category_id, image_url, full_caption })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+      showCmsToast('New photo added & published to /gallery!', 'success');
+      document.getElementById('cancelAddPhotoBtn')?.click();
+      loadAdminPhotos();
+    } catch (err) {
+      showCmsToast(err.message || 'Failed to save photo', 'error');
+    }
+  });
+
+  // Edit Photo Modal Listeners
+  const editPhotoModal = document.getElementById('editPhotoModal');
+  function closeEditPhotoModal() {
+    if (editPhotoModal) editPhotoModal.style.display = 'none';
+  }
+  document.getElementById('closeEditPhotoModalBtn')?.addEventListener('click', closeEditPhotoModal);
+  document.getElementById('cancelEditPhotoModalBtn')?.addEventListener('click', closeEditPhotoModal);
+  editPhotoModal?.addEventListener('click', (e) => { if (e.target === editPhotoModal) closeEditPhotoModal(); });
+
+  document.getElementById('editPhotoFileInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      showCmsToast('Uploading replacement image...', 'success');
+      const url = await uploadImageAsset(file);
+      document.getElementById('editPhotoUrl').value = url;
+      document.getElementById('editPhotoPreviewImg').src = url;
+      showCmsToast('Replacement image ready! Click Save Photo Changes.', 'success');
+    } catch (err) {
+      showCmsToast(err.message || 'Upload failed', 'error');
+    }
+  });
+
+  document.getElementById('editPhotoUrl')?.addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if (val) document.getElementById('editPhotoPreviewImg').src = val;
+  });
+
+  document.getElementById('saveEditPhotoModalBtn')?.addEventListener('click', async () => {
+    const id = document.getElementById('editPhotoId')?.value;
+    const title = (document.getElementById('editPhotoTitle')?.value || '').trim();
+    const category_id = document.getElementById('editPhotoCategory')?.value;
+    const image_url = (document.getElementById('editPhotoUrl')?.value || '').trim();
+    const full_caption = (document.getElementById('editPhotoCaption')?.value || '').trim();
+
+    if (!id) return;
+    if (!title || !image_url) {
+      alert('Photo title and image URL are required.');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/photos/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, category_id, image_url, full_caption })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Update failed');
+      showCmsToast('Photo updated & live!', 'success');
+      closeEditPhotoModal();
+      loadAdminPhotos();
+    } catch (err) {
+      showCmsToast(err.message || 'Failed to update photo', 'error');
+    }
+  });
+
+  // ==============================================================================
+  // 13. Trusted by Leaders & Institutions (Names + Custom Logos)
+  // ==============================================================================
+  let trustedLeadersState = { section_heading: '', leaders: [] };
+
+  function hydrateTrustedLeaders(data) {
+    trustedLeadersState = {
+      section_heading: data.section_heading || 'Trusted by Leading Financial Institutions, Universities & Schools',
+      leaders: JSON.parse(JSON.stringify(data.leaders || []))
+    };
+    const headingInput = document.getElementById('trustedSectionHeading');
+    if (headingInput) headingInput.value = trustedLeadersState.section_heading;
+    renderTrustedLeadersList();
+  }
+
+  function syncTrustedLeadersFromDOM() {
+    const headingInput = document.getElementById('trustedSectionHeading');
+    if (headingInput) trustedLeadersState.section_heading = headingInput.value || '';
+    const container = document.getElementById('trustedLeadersListContainer');
+    if (!container) return;
+    const cards = container.querySelectorAll('.trusted-leader-card');
+    if (!cards.length && trustedLeadersState.leaders.length === 0) return;
+    const updated = [];
+    cards.forEach((c, idx) => {
+      const orig = trustedLeadersState.leaders[idx] || {};
+      updated.push({
+        id: orig.id || ('leader_' + Date.now() + '_' + idx),
+        name: c.querySelector('.leader-name')?.value || 'Partner Institution',
+        subtitle: c.querySelector('.leader-subtitle')?.value || '',
+        logo_url: c.querySelector('.leader-logo-url')?.value || '',
+        icon: c.querySelector('.leader-icon')?.value || 'fa-building-columns',
+        is_active: c.querySelector('.leader-active')?.checked ?? true
+      });
+    });
+    trustedLeadersState.leaders = updated;
+  }
+
+  function renderTrustedLeadersList() {
+    const container = document.getElementById('trustedLeadersListContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (!trustedLeadersState.leaders.length) {
+      container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b;">No trusted leaders added yet. Click "+ Add Leader / Logo" above.</div>';
+      return;
+    }
+
+    const icons = [
+      ['fa-building-columns', 'Bank / Institution'],
+      ['fa-graduation-cap', 'University / Education'],
+      ['fa-scale-balanced', 'Society / Governance'],
+      ['fa-user-doctor', 'Medical / Healthcare'],
+      ['fa-award', 'Award / Honor'],
+      ['fa-briefcase', 'Corporate / Finance'],
+      ['fa-users', 'Community / Youth'],
+      ['fa-globe', 'Global Organization']
+    ];
+
+    trustedLeadersState.leaders.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'trusted-leader-card';
+      card.style.cssText = 'background:#ffffff; border:1px solid var(--border-light); border-radius:10px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow-sm);';
+
+      const iconOptions = icons.map(([val, lbl]) =>
+        `<option value="${val}" ${item.icon === val ? 'selected' : ''}>${lbl}</option>`
+      ).join('');
+
+      const logoVisual = item.logo_url
+        ? `<img src="${escapeHtml(item.logo_url)}" alt="${escapeHtml(item.name)}" style="max-width:100%; max-height:100%; object-fit:contain;">`
+        : `<i class="fa-solid ${escapeHtml(item.icon || 'fa-building-columns')}" style="font-size:1.4rem; color:var(--royal-blue);"></i>`;
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="background:var(--royal-navy); color:#ffffff; font-weight:800; font-size:0.74rem; padding:3px 9px; border-radius:4px;">#${idx + 1}</span>
+            <button type="button" class="btn-leader-up" style="background:#f1f5f9; border:1px solid var(--border-light); border-radius:4px; padding:4px 8px; cursor:pointer;" ${idx === 0 ? 'disabled' : ''}>
+              <i class="fa-solid fa-arrow-up" style="font-size:0.72rem; color:#475569;"></i>
+            </button>
+            <button type="button" class="btn-leader-down" style="background:#f1f5f9; border:1px solid var(--border-light); border-radius:4px; padding:4px 8px; cursor:pointer;" ${idx === trustedLeadersState.leaders.length - 1 ? 'disabled' : ''}>
+              <i class="fa-solid fa-arrow-down" style="font-size:0.72rem; color:#475569;"></i>
+            </button>
+            <strong style="color:var(--royal-navy); font-size:0.92rem;">${escapeHtml(item.name || 'New Leader')}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" class="leader-active" ${item.is_active !== false ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--royal-blue); cursor:pointer;">
+              <span>Visible</span>
+            </label>
+            <button type="button" class="btn-del-leader" style="background:#fee2e2; color:#b91c1c; border:none; border-radius:6px; padding:5px 10px; font-size:0.78rem; font-weight:700; cursor:pointer;">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 90px repeat(auto-fit, minmax(180px, 1fr)); gap:12px; align-items:center;">
+          <div class="leader-logo-preview" style="width:84px; height:64px; border:1px dashed #cbd5e1; border-radius:8px; background:#f8fafc; display:flex; align-items:center; justify-content:center; padding:6px; overflow:hidden;">
+            ${logoVisual}
+          </div>
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Leader / Institution Name *</label>
+            <input type="text" class="leader-name form-input" value="${escapeHtml(item.name || '')}" placeholder="e.g. Rajarshi Shahu Bank" style="font-weight:700;">
+          </div>
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Subtitle / Impact Tag (Optional)</label>
+            <input type="text" class="leader-subtitle form-input" value="${escapeHtml(item.subtitle || '')}" placeholder="e.g. 69 Managers Trained">
+          </div>
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Fallback Icon (if no logo image)</label>
+            <select class="leader-icon form-select">${iconOptions}</select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;">
+          <label style="background:var(--royal-blue); color:#ffffff; padding:6px 12px; border-radius:6px; font-size:0.76rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fa-solid fa-upload"></i> Upload Logo
+            <input type="file" class="leader-logo-file" accept="image/*" style="display:none;">
+          </label>
+          <input type="text" class="leader-logo-url form-input" value="${escapeHtml(item.logo_url || '')}" placeholder="Or paste logo URL..." style="flex:1; min-width:200px; font-size:0.8rem; padding:6px 10px;">
+          <button type="button" class="btn-clear-logo" style="background:#f8fafc; color:#64748b; border:1px solid var(--border-light); padding:6px 10px; border-radius:6px; font-size:0.76rem; font-weight:700; cursor:pointer;">
+            Clear Logo
+          </button>
+        </div>
+      `;
+
+      const previewBox = card.querySelector('.leader-logo-preview');
+      const urlInput = card.querySelector('.leader-logo-url');
+      const iconSelect = card.querySelector('.leader-icon');
+      const fileInput = card.querySelector('.leader-logo-file');
+
+      function refreshLeaderPreview() {
+        const u = (urlInput?.value || '').trim();
+        if (u) {
+          previewBox.innerHTML = `<img src="${escapeHtml(u)}" alt="Logo" style="max-width:100%; max-height:100%; object-fit:contain;">`;
+        } else {
+          const ic = iconSelect?.value || 'fa-building-columns';
+          previewBox.innerHTML = `<i class="fa-solid ${escapeHtml(ic)}" style="font-size:1.4rem; color:var(--royal-blue);"></i>`;
+        }
+      }
+
+      fileInput?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          showCmsToast('Uploading institution logo...', 'success');
+          const url = await uploadImageAsset(f);
+          if (urlInput) urlInput.value = url;
+          refreshLeaderPreview();
+          showCmsToast('Logo uploaded! Click Save & Publish Leaders to apply.', 'success');
+        } catch (err) {
+          showCmsToast(err.message || 'Logo upload failed', 'error');
+        }
+      });
+
+      urlInput?.addEventListener('input', refreshLeaderPreview);
+      iconSelect?.addEventListener('change', refreshLeaderPreview);
+      card.querySelector('.btn-clear-logo')?.addEventListener('click', () => {
+        if (urlInput) urlInput.value = '';
+        refreshLeaderPreview();
+      });
+
+      card.querySelector('.btn-leader-up')?.addEventListener('click', () => {
+        if (idx === 0) return;
+        syncTrustedLeadersFromDOM();
+        const tmp = trustedLeadersState.leaders[idx - 1];
+        trustedLeadersState.leaders[idx - 1] = trustedLeadersState.leaders[idx];
+        trustedLeadersState.leaders[idx] = tmp;
+        renderTrustedLeadersList();
+      });
+
+      card.querySelector('.btn-leader-down')?.addEventListener('click', () => {
+        if (idx >= trustedLeadersState.leaders.length - 1) return;
+        syncTrustedLeadersFromDOM();
+        const tmp = trustedLeadersState.leaders[idx + 1];
+        trustedLeadersState.leaders[idx + 1] = trustedLeadersState.leaders[idx];
+        trustedLeadersState.leaders[idx] = tmp;
+        renderTrustedLeadersList();
+      });
+
+      card.querySelector('.btn-del-leader')?.addEventListener('click', () => {
+        syncTrustedLeadersFromDOM();
+        if (confirm(`Remove "${trustedLeadersState.leaders[idx]?.name || 'this leader'}"?`)) {
+          trustedLeadersState.leaders.splice(idx, 1);
+          renderTrustedLeadersList();
+        }
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('addTrustedLeaderBtn')?.addEventListener('click', () => {
+    syncTrustedLeadersFromDOM();
+    trustedLeadersState.leaders.push({
+      id: 'leader_' + Date.now(),
+      name: 'New Partner Institution',
+      subtitle: 'Institutional Partner',
+      logo_url: '',
+      icon: 'fa-building-columns',
+      is_active: true
+    });
+    renderTrustedLeadersList();
+  });
+
+  document.getElementById('saveTrustedLeadersBtn')?.addEventListener('click', async () => {
+    syncTrustedLeadersFromDOM();
+    try {
+      const res = await fetch('/api/admin/cms/section/trusted_leaders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(trustedLeadersState)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      currentCms.trusted_leaders = trustedLeadersState;
+      showCmsToast('Trusted Leaders & Logos published live!', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save trusted leaders', 'error');
+    }
+  });
+
+  // ==============================================================================
+  // 14. Event Pop-up Poster Modal Manager (Enable/Disable Anytime)
+  // ==============================================================================
+  function collectEventPopupPayload() {
+    return {
+      enabled: document.getElementById('popupEnabled')?.checked || false,
+      badge: document.getElementById('popupBadge')?.value || '',
+      title: document.getElementById('popupTitle')?.value || '',
+      subtitle: document.getElementById('popupSubtitle')?.value || '',
+      event_date: document.getElementById('popupDate')?.value || '',
+      poster_url: document.getElementById('popupPosterUrl')?.value || '',
+      cta_label: document.getElementById('popupCtaLabel')?.value || '',
+      cta_url: document.getElementById('popupCtaUrl')?.value || '',
+      show_frequency: document.getElementById('popupFrequency')?.value || 'once_per_session'
+    };
+  }
+
+  function renderEventPopupCardHtml(data, closeBtnId = '') {
+    return `
+      <div style="position: relative; background: #ffffff;">
+        ${closeBtnId ? `<button type="button" id="${closeBtnId}" style="position:absolute; top:10px; right:10px; z-index:5; width:32px; height:32px; border-radius:50%; background:rgba(15,23,42,0.85); color:#ffffff; border:2px solid #ffffff; font-size:1.1rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center;">&times;</button>` : ''}
+        ${data.poster_url ? `
+          <div style="background:#0f172a; text-align:center;">
+            <img src="${escapeHtml(data.poster_url)}" alt="${escapeHtml(data.title || 'Event Poster')}" style="width:100%; max-height:290px; object-fit:contain; display:block; margin:0 auto;">
+          </div>
+        ` : ''}
+        <div style="padding: 18px 20px; text-align: center;">
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            ${data.badge ? `<span style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:999px; text-transform:uppercase;">${escapeHtml(data.badge)}</span>` : ''}
+            ${data.event_date ? `<span style="background:#eff6ff; color:#1e3a8a; font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:999px;"><i class="fa-regular fa-calendar"></i> ${escapeHtml(data.event_date)}</span>` : ''}
+          </div>
+          ${data.title ? `<h4 style="font-size:1.15rem; font-weight:800; color:var(--royal-navy); margin:0 0 6px; line-height:1.3;">${escapeHtml(data.title)}</h4>` : ''}
+          ${data.subtitle ? `<p style="font-size:0.84rem; color:#475569; margin:0 0 14px; line-height:1.5;">${escapeHtml(data.subtitle)}</p>` : ''}
+          ${data.cta_label ? `
+            <a href="${escapeHtml(data.cta_url || '#')}" target="_blank" class="btn btn-primary" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:10px 18px; font-size:0.88rem; text-decoration:none;">
+              ${escapeHtml(data.cta_label)} <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function updatePopupLivePreview() {
+    const data = collectEventPopupPayload();
+    const pill = document.getElementById('popupStatusPill');
+    const banner = document.getElementById('popupStatusBanner');
+    if (pill && banner) {
+      if (data.enabled) {
+        pill.textContent = 'LIVE ON WEBSITE';
+        pill.style.background = '#dcfce7';
+        pill.style.color = '#166534';
+        banner.style.borderColor = '#86efac';
+        banner.style.background = '#f0fdf4';
+      } else {
+        pill.textContent = 'DISABLED (HIDDEN)';
+        pill.style.background = '#fee2e2';
+        pill.style.color = '#991b1b';
+        banner.style.borderColor = '#fecaca';
+        banner.style.background = '#fef2f2';
+      }
+    }
+    const preview = document.getElementById('popupLivePreviewBox');
+    if (preview) preview.innerHTML = renderEventPopupCardHtml(data);
+  }
+
+  function hydrateEventPopup(data) {
+    if (document.getElementById('popupEnabled')) document.getElementById('popupEnabled').checked = !!data.enabled;
+    if (document.getElementById('popupBadge')) document.getElementById('popupBadge').value = data.badge || '';
+    if (document.getElementById('popupTitle')) document.getElementById('popupTitle').value = data.title || '';
+    if (document.getElementById('popupSubtitle')) document.getElementById('popupSubtitle').value = data.subtitle || '';
+    if (document.getElementById('popupDate')) document.getElementById('popupDate').value = data.event_date || '';
+    if (document.getElementById('popupPosterUrl')) document.getElementById('popupPosterUrl').value = data.poster_url || '';
+    if (document.getElementById('popupCtaLabel')) document.getElementById('popupCtaLabel').value = data.cta_label || '';
+    if (document.getElementById('popupCtaUrl')) document.getElementById('popupCtaUrl').value = data.cta_url || '';
+    if (document.getElementById('popupFrequency')) document.getElementById('popupFrequency').value = data.show_frequency || 'once_per_session';
+    updatePopupLivePreview();
+  }
+
+  ['popupEnabled', 'popupBadge', 'popupTitle', 'popupSubtitle', 'popupDate', 'popupPosterUrl', 'popupCtaLabel', 'popupCtaUrl', 'popupFrequency'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updatePopupLivePreview);
+    document.getElementById(id)?.addEventListener('change', updatePopupLivePreview);
+  });
+
+  document.getElementById('popupPosterFileInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      showCmsToast('Uploading event poster artwork...', 'success');
+      const url = await uploadImageAsset(file);
+      document.getElementById('popupPosterUrl').value = url;
+      updatePopupLivePreview();
+      showCmsToast('Poster uploaded! Click Save & Publish Pop-up.', 'success');
+    } catch (err) {
+      showCmsToast(err.message || 'Poster upload failed', 'error');
+    }
+  });
+
+  document.getElementById('clearPopupPosterBtn')?.addEventListener('click', () => {
+    document.getElementById('popupPosterUrl').value = '';
+    updatePopupLivePreview();
+  });
+
+  document.getElementById('previewEventPopupBtn')?.addEventListener('click', () => {
+    const overlay = document.getElementById('adminPopupPreviewOverlay');
+    const card = document.getElementById('adminPopupPreviewCard');
+    if (!overlay || !card) return;
+    card.innerHTML = renderEventPopupCardHtml(collectEventPopupPayload(), 'closeAdminPopupPreviewBtn');
+    overlay.style.display = 'flex';
+    document.getElementById('closeAdminPopupPreviewBtn')?.addEventListener('click', () => {
+      overlay.style.display = 'none';
+    });
+  });
+
+  document.getElementById('adminPopupPreviewOverlay')?.addEventListener('click', (e) => {
+    if (e.target.id === 'adminPopupPreviewOverlay') e.target.style.display = 'none';
+  });
+
+  document.getElementById('saveEventPopupBtn')?.addEventListener('click', async () => {
+    const payload = collectEventPopupPayload();
+    try {
+      const res = await fetch('/api/admin/cms/section/event_popup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      const data = await res.json();
+      currentCms.event_popup = data.data || payload;
+      showCmsToast(payload.enabled ? 'Event Pop-up Poster is now LIVE!' : 'Event Pop-up Poster disabled successfully.', 'success');
+    } catch (err) {
+      showCmsToast('Failed to save pop-up poster settings', 'error');
     }
   });
 

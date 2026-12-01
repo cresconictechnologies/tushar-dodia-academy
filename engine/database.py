@@ -6,25 +6,31 @@ and Local SQLite with WAL mode, with automatic JSON mirror synchronization.
 
 import os
 import re
+import csv
+import base64
+import uuid
 import sqlite3
 import json
 import copy
 import logging
 from pathlib import Path
 from datetime import datetime, timedelta
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 logger = logging.getLogger("dodia.database")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DOSSIER_DIR = BASE_DIR / "dossier"
 DOSSIER_DIR.mkdir(exist_ok=True)
+UPLOADS_DIR = DOSSIER_DIR / "uploads"
+UPLOADS_DIR.mkdir(exist_ok=True)
 
 SQLITE_DB_PATH = DOSSIER_DIR / "academy.db"
 SUBMISSIONS_JSON = DOSSIER_DIR / "submissions.json"
 INQUIRIES_JSON = DOSSIER_DIR / "inquiries.json"
 CMS_CONTENT_JSON = DOSSIER_DIR / "cms_content.json"
 VIDEOS_JSON = DOSSIER_DIR / "youtube_videos.json"
+PHOTOS_CSV = DOSSIER_DIR / "PHOTO_INDEX.csv"
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
@@ -89,6 +95,7 @@ def init_db():
             _init_pg_schema()
             seed_cms_defaults_if_empty()
             seed_videos_if_empty()
+            seed_photos_if_empty()
             return
         except Exception as e:
             logger.error("Failed to initialize PostgreSQL schema, falling back to SQLite: %s", e)
@@ -96,6 +103,7 @@ def init_db():
     _init_sqlite_schema()
     seed_cms_defaults_if_empty()
     seed_videos_if_empty()
+    seed_photos_if_empty()
 
 def _init_pg_schema():
     """Initializes tables on PostgreSQL."""
@@ -173,10 +181,33 @@ def _init_pg_schema():
         created_at VARCHAR(64),
         updated_at VARCHAR(64)
     );
+    CREATE TABLE IF NOT EXISTS photos (
+        id VARCHAR(64) PRIMARY KEY,
+        page INT DEFAULT 1,
+        category_id VARCHAR(128) NOT NULL,
+        category_name VARCHAR(255) NOT NULL,
+        title TEXT NOT NULL,
+        file_name VARCHAR(255),
+        relative_path TEXT,
+        image_url TEXT NOT NULL,
+        full_caption TEXT,
+        order_index INT DEFAULT 0,
+        is_active INT DEFAULT 1,
+        created_at VARCHAR(64),
+        updated_at VARCHAR(64)
+    );
+    CREATE TABLE IF NOT EXISTS uploaded_assets (
+        id VARCHAR(64) PRIMARY KEY,
+        filename VARCHAR(255) NOT NULL,
+        mime_type VARCHAR(128) NOT NULL,
+        data_base64 TEXT NOT NULL,
+        created_at VARCHAR(64) NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_inquiries_created ON inquiries(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_videos_order ON videos(order_index ASC, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_pg_photos_order ON photos(order_index ASC, page ASC);
     """)
     conn.commit()
     conn.close()
@@ -258,10 +289,33 @@ def _init_sqlite_schema():
         created_at TEXT,
         updated_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS photos (
+        id TEXT PRIMARY KEY,
+        page INTEGER DEFAULT 1,
+        category_id TEXT NOT NULL,
+        category_name TEXT NOT NULL,
+        title TEXT NOT NULL,
+        file_name TEXT,
+        relative_path TEXT,
+        image_url TEXT NOT NULL,
+        full_caption TEXT,
+        order_index INTEGER DEFAULT 0,
+        is_active INTEGER DEFAULT 1,
+        created_at TEXT,
+        updated_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS uploaded_assets (
+        id TEXT PRIMARY KEY,
+        filename TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        data_base64 TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_inquiries_created ON inquiries(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_videos_order ON videos(order_index ASC, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_index ASC, page ASC);
     """)
     conn.commit()
     conn.close()
@@ -996,8 +1050,11 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "title": "Cooperative Bank & Branch Manager Leadership",
             "category": "FLAGSHIP CORPORATE MODULE",
             "fee": "₹35,000",
+            "show_price": True,
             "duration": "2-Day Executive Intensive",
             "audience": "Branch Managers, Credit Officers & Senior Banking Staff",
+            "description": "Designed specifically for rural, urban, and multistate cooperative credit societies and banks. Bridges modern financial risk management with empathetic customer relations and ethical recovery governance.",
+            "image_url": "/static/img/tushar_dodia/bank_training_stage.jpg",
             "features": [
                 "Non-Adversarial NPA Recovery & borrower trust preservation",
                 "Branch Culture Transformation & inter-branch conflict resolution",
@@ -1014,8 +1071,11 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "title": "Teacher Faculty & Pedagogy Excellence",
             "category": "FACULTY EMPOWERMENT",
             "fee": "₹35,000",
+            "show_price": True,
             "duration": "1-Day Full Immersion Workshop",
             "audience": "School & Junior College Educators, Principals & Trustees",
+            "description": "Teachers are the emotional spine of any school. This workshop equips educators with contemporary pedagogical techniques, digital teaching competencies, and empathetic student engagement.",
+            "image_url": "/static/img/tushar_dodia/nagpur_girls_seminar.jpg",
             "features": [
                 "Dynamic Classroom Engagement & flipped-learning mastery",
                 "Social-Emotional Learning (SEL) & distress recognition",
@@ -1032,8 +1092,11 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "title": "Student Personality & Career Mastery",
             "category": "YOUTH TRANSFORMATION",
             "fee": "₹30,000",
+            "show_price": True,
             "duration": "2-Day High-Impact Bootcamp",
             "audience": "High School, 11th-12th & Undergraduate Students",
+            "description": "A full-immersion bootcamp designed for secondary schools, junior colleges, and degree institutes. Blends communication poise with practical career clarity and emotional resilience.",
+            "image_url": "/static/img/tushar_dodia/student_workshop.jpg",
             "features": [
                 "Public Speaking, Spoken English poise and stage drill mastery",
                 "Group Discussion, Personal Interview and resume structure",
@@ -1050,8 +1113,11 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "title": "1-on-1 Career & Parent Diagnostic Counselling",
             "category": "INDIVIDUAL MENTORSHIP",
             "fee": "₹150 / Hour",
+            "show_price": True,
             "duration": "60 Minutes Personalized Consultation",
             "audience": "Students & Parents seeking clarity and alignment",
+            "description": "Personalized in-depth debriefing session based on the student's 8-page psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations and design a daily execution calendar.",
+            "image_url": "/static/img/tushar_dodia/hero_square.jpg",
             "features": [
                 "Deep dive into candidate's 8-page psychometric diagnostic report",
                 "Actionable resolution of Idea Spark vs. Execution Completion Gap",
@@ -1064,6 +1130,55 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "order_index": 4
         }
     ],
+    "trusted_leaders": {
+        "section_heading": "Trusted by Leading Financial Institutions, Universities & Schools",
+        "leaders": [
+            {
+                "id": "rajarshi",
+                "name": "Rajarshi Shahu Bank",
+                "subtitle": "69 Managers Trained",
+                "logo_url": "",
+                "icon": "fa-building-columns",
+                "is_active": True
+            },
+            {
+                "id": "lpu",
+                "name": "LPU Punjab",
+                "subtitle": "MBA M&A Faculty",
+                "logo_url": "",
+                "icon": "fa-graduation-cap",
+                "is_active": True
+            },
+            {
+                "id": "buldhana_urban",
+                "name": "Buldhana Urban Co-op Society",
+                "subtitle": "Institutional Leadership",
+                "logo_url": "",
+                "icon": "fa-scale-balanced",
+                "is_active": True
+            },
+            {
+                "id": "src_bams",
+                "name": "SRC BAMS Medical College",
+                "subtitle": "Training Through Trekking",
+                "logo_url": "",
+                "icon": "fa-user-doctor",
+                "is_active": True
+            }
+        ]
+    },
+    "event_popup": {
+        "enabled": False,
+        "badge": "UPCOMING LIVE EVENT",
+        "title": "Upcoming Workshop & Executive Seminar",
+        "subtitle": "Limited seats available for students, parents, and institutional leaders.",
+        "event_date": "",
+        "poster_url": "/static/img/tushar_dodia/parenting_seminar.jpg",
+        "cta_label": "Register / Book Seat on WhatsApp",
+        "cta_url": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20register%20for%20the%20upcoming%20event",
+        "show_frequency": "once_per_session",
+        "version": "1"
+    },
     "homepage_sections": [
         {
             "id": "announcement",
@@ -1669,11 +1784,20 @@ def save_new_video(data: Dict[str, Any]) -> Dict[str, Any]:
         conn.close()
 
 def update_video(video_id: str, data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Updates an existing video's attributes."""
+    """Updates an existing video's attributes, handling YouTube ID changes when URL is updated."""
     existing = get_video_by_id(video_id)
     if not existing:
         return None
-    merged = {**existing, **data, "id": video_id}
+    new_url = (data.get("url") or "").strip()
+    new_yt_id = extract_youtube_id(new_url) if new_url else None
+    target_id = new_yt_id or video_id
+    merged = {**existing, **data, "id": target_id}
+    if target_id != video_id:
+        # Refresh thumbnails for the new YouTube video ID and remove old record
+        merged.pop("thumbnails", None)
+        delete_video(video_id)
+    elif new_url and not merged.get("thumbnails"):
+        merged.pop("thumbnails", None)
     return save_new_video(merged)
 
 def delete_video(video_id: str) -> bool:
@@ -1770,6 +1894,399 @@ def seed_videos_if_empty():
             logger.info("Seeded %d videos successfully into database.", len(raw_vids))
     except Exception as e:
         logger.warning("seed_videos_if_empty warning: %s", e)
+
+# ------------------------------------------------------------------------------
+# Uploaded Image Assets Storage (Postgres + SQLite + Local File Cache)
+# ------------------------------------------------------------------------------
+
+def save_uploaded_asset(filename: str, mime_type: str, raw_bytes: bytes) -> Dict[str, Any]:
+    """Persists an uploaded image binary into database and local disk cache."""
+    asset_id = f"img_{uuid.uuid4().hex[:12]}"
+    safe_name = re.sub(r'[^a-zA-Z0-9._-]', '_', filename or 'image.jpg')[:80]
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data_b64 = base64.b64encode(raw_bytes).decode("ascii")
+
+    # Save local cache file cleanly
+    try:
+        cache_path = UPLOADS_DIR / f"{asset_id}_{safe_name}"
+        with open(cache_path, "wb") as f:
+            f.write(raw_bytes)
+    except Exception as e:
+        logger.warning("Local upload cache write warning: %s", e)
+
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("""
+            INSERT INTO uploaded_assets (id, filename, mime_type, data_base64, created_at)
+            VALUES (%s, %s, %s, %s, %s);
+            """, (asset_id, safe_name, mime_type, data_b64, now_str))
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            logger.error("Postgres save_uploaded_asset failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("""
+        INSERT OR REPLACE INTO uploaded_assets (id, filename, mime_type, data_base64, created_at)
+        VALUES (?, ?, ?, ?, ?);
+        """, (asset_id, safe_name, mime_type, data_b64, now_str))
+        conn.commit()
+    except Exception as e:
+        logger.error("SQLite save_uploaded_asset failed: %s", e)
+    finally:
+        conn.close()
+
+    return {
+        "id": asset_id,
+        "filename": safe_name,
+        "mime_type": mime_type,
+        "url": f"/uploads/{asset_id}",
+        "created_at": now_str
+    }
+
+def get_uploaded_asset(asset_id: str) -> Optional[Dict[str, Any]]:
+    """Retrieves an uploaded image asset by ID from Postgres or SQLite."""
+    row = None
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute("SELECT * FROM uploaded_assets WHERE id = %s;", (asset_id,))
+            row = cur.fetchone()
+            cur.close()
+            conn.close()
+        except Exception as e:
+            logger.error("Postgres get_uploaded_asset failed: %s", e)
+
+    if not row:
+        conn = get_sqlite_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM uploaded_assets WHERE id = ?;", (asset_id,))
+            row = cur.fetchone()
+        except Exception as e:
+            logger.error("SQLite get_uploaded_asset failed: %s", e)
+        finally:
+            conn.close()
+
+    if not row:
+        return None
+
+    try:
+        raw_bytes = base64.b64decode(row["data_base64"])
+    except Exception:
+        return None
+
+    return {
+        "id": row["id"],
+        "filename": row["filename"],
+        "mime_type": row["mime_type"],
+        "bytes": raw_bytes
+    }
+
+# ------------------------------------------------------------------------------
+# Photo Archive Management Operations (Add, Edit, Delete Photos)
+# ------------------------------------------------------------------------------
+
+PHOTO_CATEGORY_MAP = {
+    "01_Profile_And_Credentials": "Profile & Corporate Credentials",
+    "02_Curriculum_And_Training_Topics": "Curriculum & Training Syllabus",
+    "03_Awards_And_Felicitations": "Awards & Felicitations",
+    "04_Corporate_And_Bank_Trainings": "Bank & Corporate Leadership Trainings",
+    "05_University_And_College_Lectures": "University & Higher Education Lectures",
+    "06_School_And_Student_Workshops": "School & Youth Personality Workshops",
+    "07_Parenting_And_Community_Seminars": "Parenting, Community & Cultural Seminars",
+    "08_Newspaper_Clippings_And_Media": "Press & Newspaper Coverage"
+}
+
+def _row_to_photo(row: Any) -> Dict[str, Any]:
+    """Converts a database row into a standardized Photo dictionary."""
+    rel_path = row["relative_path"] or ""
+    img_url = row["image_url"] or (f"/dossier/{rel_path}" if rel_path else "")
+    return {
+        "id": row["id"],
+        "page": int(row["page"] or 1),
+        "category_id": row["category_id"] or "06_School_And_Student_Workshops",
+        "category_name": row["category_name"] or PHOTO_CATEGORY_MAP.get(row["category_id"], "Field Archive"),
+        "title": row["title"] or "Documentary Photo",
+        "file_name": row["file_name"] or "",
+        "relative_path": rel_path,
+        "image_url": img_url,
+        "full_caption": row["full_caption"] or "",
+        "order_index": int(row["order_index"] or 0),
+        "is_active": bool(row["is_active"] if row["is_active"] is not None else 1),
+        "created_at": row["created_at"] or "",
+        "updated_at": row["updated_at"] or ""
+    }
+
+def _normalize_photo_csv_row(row: Dict[str, Any], idx: int = 0) -> Dict[str, Any]:
+    """Normalizes CSV row into full photo schema."""
+    page_num = int(row.get("page") or (idx + 1))
+    rel_path = row.get("relative_path") or ""
+    img_url = row.get("image_url") or (f"/dossier/{rel_path}" if rel_path else "")
+    return {
+        "id": row.get("id") or f"photo_{page_num:03d}",
+        "page": page_num,
+        "category_id": row.get("category_id") or "06_School_And_Student_Workshops",
+        "category_name": row.get("category_name") or PHOTO_CATEGORY_MAP.get(row.get("category_id", ""), "Field Archive"),
+        "title": row.get("title") or f"Slide {page_num}",
+        "file_name": row.get("file_name") or "",
+        "relative_path": rel_path,
+        "image_url": img_url,
+        "full_caption": row.get("full_caption") or "",
+        "order_index": int(row.get("order_index") or page_num),
+        "is_active": True,
+        "created_at": row.get("created_at") or "",
+        "updated_at": row.get("updated_at") or ""
+    }
+
+def get_all_photos(active_only: bool = True) -> List[Dict[str, Any]]:
+    """Fetches all photo records from PostgreSQL or SQLite, falling back to PHOTO_INDEX.csv."""
+    where_clause = "WHERE is_active = 1" if active_only else ""
+    query = f"SELECT * FROM photos {where_clause} ORDER BY order_index ASC, page ASC, created_at DESC;"
+
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute(query)
+            rows = cur.fetchall()
+            cur.close()
+            conn.close()
+            if rows:
+                return [_row_to_photo(r) for r in rows]
+        except Exception as e:
+            logger.error("Postgres get_all_photos failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(query)
+        rows = cur.fetchall()
+        if rows:
+            return [_row_to_photo(r) for r in rows]
+    except Exception as e:
+        logger.error("SQLite get_all_photos failed: %s", e)
+    finally:
+        conn.close()
+
+    if PHOTOS_CSV.exists():
+        try:
+            with open(PHOTOS_CSV, mode="r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                return [_normalize_photo_csv_row(r, idx) for idx, r in enumerate(reader)]
+        except Exception as e:
+            logger.error("Failed reading fallback PHOTO_INDEX.csv: %s", e)
+
+    return []
+
+def get_photo_by_id(photo_id: str) -> Optional[Dict[str, Any]]:
+    """Retrieves a single photo by its ID."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute("SELECT * FROM photos WHERE id = %s;", (photo_id,))
+            row = cur.fetchone()
+            cur.close()
+            conn.close()
+            return _row_to_photo(row) if row else None
+        except Exception as e:
+            logger.error("Postgres get_photo_by_id failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM photos WHERE id = ?;", (photo_id,))
+        row = cur.fetchone()
+        return _row_to_photo(row) if row else None
+    finally:
+        conn.close()
+
+def save_new_photo(data: Dict[str, Any], sync_csv: bool = True) -> Dict[str, Any]:
+    """Inserts or updates a photo record in PostgreSQL / SQLite."""
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    photo_id = data.get("id") or f"ph_{uuid.uuid4().hex[:10]}"
+    cat_id = data.get("category_id") or "06_School_And_Student_Workshops"
+    cat_name = data.get("category_name") or PHOTO_CATEGORY_MAP.get(cat_id, "Field Archive")
+    rel_path = (data.get("relative_path") or "").strip()
+    img_url = (data.get("image_url") or (f"/dossier/{rel_path}" if rel_path else "")).strip()
+
+    # Determine next page/order index if omitted
+    page_num = data.get("page")
+    order_idx = data.get("order_index")
+    if page_num is None or order_idx is None:
+        existing_all = get_all_photos(active_only=False)
+        max_page = max((p.get("page", 0) for p in existing_all), default=0)
+        if page_num is None:
+            page_num = max_page + 1
+        if order_idx is None:
+            # Put newly created admin photos at top (order_index = 0) unless specified
+            order_idx = 0
+
+    record = {
+        "id": photo_id,
+        "page": int(page_num),
+        "category_id": cat_id,
+        "category_name": cat_name,
+        "title": (data.get("title") or "Documentary Moment").strip(),
+        "file_name": data.get("file_name") or (img_url.split("/")[-1] if img_url else ""),
+        "relative_path": rel_path,
+        "image_url": img_url,
+        "full_caption": (data.get("full_caption") or "").strip(),
+        "order_index": int(order_idx),
+        "is_active": 1 if data.get("is_active", True) else 0,
+        "created_at": data.get("created_at") or now_str,
+        "updated_at": now_str
+    }
+
+    vals = (
+        record["id"], record["page"], record["category_id"], record["category_name"],
+        record["title"], record["file_name"], record["relative_path"], record["image_url"],
+        record["full_caption"], record["order_index"], record["is_active"],
+        record["created_at"], record["updated_at"]
+    )
+
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM photos WHERE id = %s;", (record["id"],))
+            cur.execute("""
+            INSERT INTO photos (
+                id, page, category_id, category_name, title, file_name,
+                relative_path, image_url, full_caption, order_index, is_active, created_at, updated_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+            """, vals)
+            conn.commit()
+            conn.close()
+            if sync_csv:
+                sync_photos_csv()
+            record["is_active"] = bool(record["is_active"])
+            return record
+        except Exception as e:
+            logger.error("Postgres save_new_photo failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM photos WHERE id = ?;", (record["id"],))
+        cur.execute("""
+        INSERT INTO photos (
+            id, page, category_id, category_name, title, file_name,
+            relative_path, image_url, full_caption, order_index, is_active, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """, vals)
+        conn.commit()
+        if sync_csv:
+            sync_photos_csv()
+        record["is_active"] = bool(record["is_active"])
+        return record
+    finally:
+        conn.close()
+
+def update_photo(photo_id: str, data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Updates an existing photo's image, title, category, or caption."""
+    existing = get_photo_by_id(photo_id)
+    if not existing:
+        return None
+    merged = {**existing, **data, "id": photo_id}
+    if "category_id" in data and "category_name" not in data:
+        merged["category_name"] = PHOTO_CATEGORY_MAP.get(data["category_id"], existing.get("category_name", "Field Archive"))
+    return save_new_photo(merged)
+
+def delete_photo(photo_id: str) -> bool:
+    """Permanently deletes a photo record from PostgreSQL / SQLite."""
+    deleted = False
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM photos WHERE id = %s;", (photo_id,))
+            deleted = cur.rowcount > 0
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            logger.error("Postgres delete_photo failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM photos WHERE id = ?;", (photo_id,))
+        if cur.rowcount > 0:
+            deleted = True
+        conn.commit()
+    except Exception as e:
+        logger.error("SQLite delete_photo failed: %s", e)
+        return False
+    finally:
+        conn.close()
+
+    if deleted:
+        sync_photos_csv()
+    return deleted
+
+def sync_photos_csv():
+    """Syncs active database photo rows back to dossier/PHOTO_INDEX.csv for legacy mirrors."""
+    try:
+        photos = get_all_photos(active_only=False)
+        if not photos:
+            return
+        with open(PHOTOS_CSV, mode="w", encoding="utf-8", newline="") as f:
+            fieldnames = ["page", "category_id", "category_name", "title", "file_name", "relative_path", "full_caption"]
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            for p in photos:
+                writer.writerow({
+                    "page": p.get("page", 1),
+                    "category_id": p.get("category_id", ""),
+                    "category_name": p.get("category_name", ""),
+                    "title": p.get("title", ""),
+                    "file_name": p.get("file_name", ""),
+                    "relative_path": p.get("relative_path", ""),
+                    "full_caption": p.get("full_caption", "")
+                })
+    except Exception as e:
+        logger.warning("sync_photos_csv warning: %s", e)
+
+def seed_photos_if_empty():
+    """Populates photos table from dossier/PHOTO_INDEX.csv if currently empty."""
+    try:
+        count = 0
+        if is_postgres_configured():
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*) FROM photos;")
+                count = cur.fetchone()[0]
+                cur.close()
+                conn.close()
+            except Exception:
+                pass
+
+        if count == 0:
+            conn = get_sqlite_connection()
+            try:
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*) FROM photos;")
+                count = cur.fetchone()[0]
+            finally:
+                conn.close()
+
+        if count == 0 and PHOTOS_CSV.exists():
+            with open(PHOTOS_CSV, mode="r", encoding="utf-8") as f:
+                raw_rows = list(csv.DictReader(f))
+            logger.info("Seeding %d photos from PHOTO_INDEX.csv into database...", len(raw_rows))
+            for idx, r in enumerate(raw_rows):
+                norm = _normalize_photo_csv_row(r, idx)
+                save_new_photo(norm, sync_csv=False)
+            logger.info("Seeded %d photos successfully into database.", len(raw_rows))
+    except Exception as e:
+        logger.warning("seed_photos_if_empty warning: %s", e)
 
 # Auto-initialize database schema on startup
 init_db()

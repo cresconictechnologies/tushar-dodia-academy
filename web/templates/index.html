@@ -74,24 +74,45 @@
   </div>
 </section>
 
-<!-- Institutional Client Grid (Clean Static Grid) -->
+<!-- Institutional Client Grid (Dynamic from CMS Trusted Leaders) -->
 <section style="background: #ffffff; padding: 48px 0;">
   <div class="container">
     <div style="text-align: center; font-size: 0.88rem; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 24px;">
-      Trusted by Leading Financial Institutions, Universities &amp; Schools
+      {{ cms.trusted_leaders.section_heading if cms and cms.trusted_leaders and cms.trusted_leaders.section_heading else 'Trusted by Leading Financial Institutions, Universities & Schools' }}
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-      <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
-        <i class="fa-solid fa-building-columns" style="color: var(--royal-blue);"></i> Rajarshi Shahu Bank (69 Managers)
-      </div>
-      <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-blue);"></i> LPU Punjab (MBA M&amp;A Faculty)
-      </div>
-      <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
-        <i class="fa-solid fa-scale-balanced" style="color: var(--royal-blue);"></i> Buldhana Urban Co-op Society
-      </div>
-      <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
-        <i class="fa-solid fa-user-doctor" style="color: var(--royal-blue);"></i> SRC BAMS Medical College
-      </div>
+      {% if cms and cms.trusted_leaders and cms.trusted_leaders.leaders %}
+        {% for leader in cms.trusted_leaders.leaders if leader.is_active is not sameas false %}
+        <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 12px;">
+          {% if leader.logo_url %}
+          <div style="width: 44px; height: 44px; border-radius: 6px; background: #ffffff; border: 1px solid var(--border-light); padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+            <img src="{{ leader.logo_url }}" alt="{{ leader.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+          </div>
+          {% else %}
+          <i class="fa-solid {{ leader.icon | default('fa-building-columns') }}" style="color: var(--royal-blue); font-size: 1.15rem; flex-shrink: 0;"></i>
+          {% endif %}
+          <div style="min-width: 0;">
+            <div style="font-weight: 800; color: var(--royal-navy); line-height: 1.25;">{{ leader.name }}</div>
+            {% if leader.subtitle %}
+            <div style="font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px;">{{ leader.subtitle }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-building-columns" style="color: var(--royal-blue);"></i> Rajarshi Shahu Bank (69 Managers)
+        </div>
+        <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-graduation-cap" style="color: var(--royal-blue);"></i> LPU Punjab (MBA M&amp;A Faculty)
+        </div>
+        <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-scale-balanced" style="color: var(--royal-blue);"></i> Buldhana Urban Co-op Society
+        </div>
+        <div style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; color: var(--royal-navy); display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-user-doctor" style="color: var(--royal-blue);"></i> SRC BAMS Medical College
+        </div>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -452,14 +473,19 @@
 
     <div class="services-grid">
       {% if cms and cms.programs %}
-        {% for prog in cms.programs if prog.is_active %}
+        {% for prog in cms.programs if prog.is_active is not sameas false %}
+        {% set fallback_img = '/static/img/tushar_dodia/' ~ ('bank_training_stage.jpg' if prog.id == 'banking' else ('nagpur_girls_seminar.jpg' if prog.id == 'teachers' else ('student_workshop.jpg' if prog.id == 'students' else ('hero_square.jpg' if prog.id == 'counselling' else 'profile_slide1.jpg')))) %}
         <div class="service-card">
-          <img src="/static/img/tushar_dodia/{{ 'bank_training_stage.jpg' if loop.index == 1 else ('parenting_seminar.jpg' if loop.index == 2 else ('student_workshop.jpg' if loop.index == 3 else 'profile_slide1.jpg')) }}" alt="{{ prog.title }}" class="service-card-img">
+          <img src="{{ prog.image_url if prog.image_url else fallback_img }}" alt="{{ prog.title }}" class="service-card-img">
           <div class="service-card-body">
-            <div class="service-card-price">{{ prog.fee }} <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ {{ prog.duration }}</span></div>
+            {% if prog.show_price is not sameas false and prog.fee %}
+            <div class="service-card-price">{{ prog.fee }}{% if prog.duration %} <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted);">/ {{ prog.duration }}</span>{% endif %}</div>
+            {% elif prog.duration %}
+            <div class="service-card-price" style="font-size: 0.92rem; color: var(--royal-blue);">{{ prog.duration }}</div>
+            {% endif %}
             <h3 class="service-card-title">{{ prog.title }}</h3>
             <p class="service-card-desc">
-              <strong>{{ prog.audience }}</strong>: {{ prog.features | join(' · ') if prog.features else '' }}
+              {% if prog.audience %}<strong>{{ prog.audience }}</strong>: {% endif %}{{ prog.description if prog.description else (prog.features | join(' · ') if prog.features else '') }}
             </p>
             <a href="{{ prog.cta_link or '/services#' + prog.id }}" class="btn btn-outline-navy" style="width: 100%;">{{ prog.cta_label or 'Program Details & Syllabus' }}</a>
           </div>

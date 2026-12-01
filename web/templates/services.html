@@ -17,111 +17,90 @@
   </div>
 </section>
 
-<!-- Services Grid with Pricing and Tushar Sir's Action Photos -->
+<!-- Services Grid with Dynamic Courses, Optional Pricing & Custom Images -->
 <section style="padding: 70px 0; background: #ffffff;">
   <div class="container" style="max-width: 1100px;">
-    
-    <!-- 1. Cooperative Banking -->
-    <div id="banking" style="background: var(--bg-page); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 50px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;">
-      <div>
-        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
-          <span class="badge-gold">FLAGSHIP CORPORATE MODULE</span>
-          <span style="font-weight: 800; font-size: 1.35rem; color: var(--gold-dark);">{{ (cms.programs | selectattr('id', 'equalto', 'banking') | map(attribute='fee') | first) if cms and cms.programs else '₹35,000' }}</span>
-        </div>
-        <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 14px;">
-          Cooperative Bank &amp; Branch Manager Leadership
-        </h2>
-        <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
-          Designed specifically for rural, urban, and multistate cooperative credit societies and banks. Bridges modern financial risk management with empathetic customer relations and ethical recovery governance.
-        </p>
-        <ul style="list-style: none; font-size: 0.88rem; color: #1e293b; margin-bottom: 24px;">
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Non-Adversarial NPA Recovery:</strong> Behavioral psychology in loan settlement and borrower trust preservation.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Branch Culture Transformation:</strong> Eradicating complacency, managing inter-branch conflict, and customer service warmth.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Stress &amp; Anger Regulation:</strong> Keeping composure under audit stress and financial targets.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Proven Track Record:</strong> 69 Branch Managers &amp; 400+ staff trained at Rajarshi Shahu Multistate Bank, Buldhana Urban, and Ambika Urban.</li>
-        </ul>
-        <a href="https://wa.me/917741823212?text=Inquiry%20for%20Cooperative%20Bank%20Leadership%20Training" target="_blank" class="btn btn-primary">
-          <i class="fa-brands fa-whatsapp"></i> Inquire with Tushar Sir
-        </a>
-      </div>
-      <div>
-        <img src="/static/img/tushar_dodia/bank_training_69mgrs.jpg" alt="Tushar Dodia with 69 Bank Managers" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid var(--border-gold);">
-        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; text-align: center; font-weight: 600;">
-          Tushar Sir with 69 Branch Managers @ Rajarshi Shahu Multistate Bank
-        </div>
-      </div>
-    </div>
 
-    <!-- 2. Teacher Faculty Development -->
-    <div id="teachers" style="background: var(--bg-page); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 50px; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 36px; align-items: center;">
-      <div>
-        <img src="/static/img/tushar_dodia/nagpur_girls_seminar.jpg" alt="Teacher Faculty Development by Tushar Dodia" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid var(--border-gold);">
-        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; text-align: center; font-weight: 600;">
-          Tushar Sir conducting value-based pedagogical workshop
+    {% if cms and cms.programs %}
+      {% for prog in cms.programs if prog.is_active is not sameas false %}
+      {% set fallback_img = '/static/img/tushar_dodia/' ~ ('bank_training_69mgrs.jpg' if prog.id == 'banking' else ('nagpur_girls_seminar.jpg' if prog.id == 'teachers' else ('student_workshop.jpg' if prog.id == 'students' else ('hero_square.jpg' if prog.id == 'counselling' else 'profile_slide1.jpg')))) %}
+      {% set img_src = prog.image_url if prog.image_url else fallback_img %}
+      {% set is_even = loop.index is even %}
+      <div id="{{ prog.id }}" style="background: var(--bg-page); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 44px; display: grid; grid-template-columns: {{ '0.9fr 1.1fr' if is_even else '1.1fr 0.9fr' }}; gap: 36px; align-items: center;">
+        {% if is_even %}
+        <div>
+          <img src="{{ img_src }}" alt="{{ prog.title }}" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid var(--border-gold); object-fit: cover; max-height: 360px;">
+          {% if prog.audience %}
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; text-align: center; font-weight: 600;">
+            Designed for {{ prog.audience }}
+          </div>
+          {% endif %}
         </div>
-      </div>
-      <div>
-        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
-          <span class="badge-blue">FACULTY EMPOWERMENT</span>
-          <span style="font-weight: 800; font-size: 1.35rem; color: var(--gold-dark);">{{ (cms.programs | selectattr('id', 'equalto', 'teachers') | map(attribute='fee') | first) if cms and cms.programs else '₹35,000' }}</span>
-        </div>
-        <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 14px;">
-          Teacher Faculty &amp; Pedagogy Excellence
-        </h2>
-        <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
-          Teachers are the emotional spine of any school. This workshop equips educators with contemporary pedagogical techniques, digital teaching competencies, and empathetic student engagement.
-        </p>
-        <ul style="list-style: none; font-size: 0.88rem; color: #1e293b; margin-bottom: 24px;">
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Dynamic Classroom Engagement:</strong> Transitioning from passive lecture delivery to participatory flipped classrooms.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Social-Emotional Learning (SEL):</strong> Recognizing silent student distress, bullying, and exam anxiety before grades collapse.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Digital Tooling:</strong> Practical adoption of presentation tools, video integration, and remote teaching apps.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Educator Self-Care:</strong> Preventing teacher burnout, maintaining vocal stamina, and cultivating professional dignity.</li>
-        </ul>
-        <a href="https://wa.me/917741823212?text=Inquiry%20for%20Teacher%20Faculty%20Development%20Program" target="_blank" class="btn btn-outline-navy">
-          <i class="fa-brands fa-whatsapp"></i> Inquire for School Workshop
-        </a>
-      </div>
-    </div>
+        {% endif %}
 
-    <!-- 3. Student Personality Workshop -->
-    <div id="students" style="background: var(--bg-page); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 50px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;">
-      <div>
-        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
-          <span class="badge-gold">YOUTH TRANSFORMATION</span>
-          <span style="font-weight: 800; font-size: 1.35rem; color: var(--gold-dark);">{{ (cms.programs | selectattr('id', 'equalto', 'students') | map(attribute='fee') | first) if cms and cms.programs else '₹30,000' }}</span>
+        <div>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
+            {% if prog.category %}
+            <span class="{{ 'badge-blue' if is_even else 'badge-gold' }}">{{ prog.category }}</span>
+            {% endif %}
+            {% if prog.show_price is not sameas false and prog.fee %}
+            <span style="font-weight: 800; font-size: 1.35rem; color: var(--gold-dark);">{{ prog.fee }}</span>
+            {% endif %}
+            {% if prog.duration %}
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: #ffffff; border: 1px solid var(--border-light); padding: 3px 10px; border-radius: 999px;">{{ prog.duration }}</span>
+            {% endif %}
+          </div>
+          <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 14px;">
+            {{ prog.title }}
+          </h2>
+          {% if prog.description %}
+          <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
+            {{ prog.description }}
+          </p>
+          {% elif prog.audience %}
+          <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
+            Designed for {{ prog.audience }}.
+          </p>
+          {% endif %}
+          {% if prog.features %}
+          <ul style="list-style: none; font-size: 0.88rem; color: #1e293b; margin-bottom: 24px; padding-left: 0;">
+            {% for feat in prog.features %}
+            <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> {{ feat }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          <a href="{{ prog.cta_link or 'https://wa.me/917741823212' }}" target="_blank" class="btn {{ 'btn-outline-navy' if is_even else 'btn-primary' }}">
+            <i class="fa-brands fa-whatsapp"></i> {{ prog.cta_label or 'Inquire with Tushar Sir' }}
+          </a>
         </div>
-        <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 14px;">
-          Student Personality &amp; Career Mastery
-        </h2>
-        <p style="font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px;">
-          A full-immersion bootcamp designed for secondary schools, junior colleges, and degree institutes. Blends communication poise with practical career clarity and emotional resilience.
-        </p>
-        <ul style="list-style: none; font-size: 0.88rem; color: #1e293b; margin-bottom: 24px;">
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Public Speaking &amp; Spoken English:</strong> Eliminating stage fright through stage drills and micro-debates.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Group Discussion &amp; Personal Interview:</strong> Body posture, gesture control, resume creation, and answering tactics.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Digital Dopamine Detox:</strong> Auditing phone addictions, setting time-blocking protocols, and mastering study flow state.</li>
-          <li style="padding: 5px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> <strong>Career Roadmaps:</strong> Clear guidance across Science, Engineering, Medicine, Commerce, Management, CFA, and Civil Services.</li>
-        </ul>
-        <a href="https://wa.me/917741823212?text=Inquiry%20for%20Student%20Personality%20Workshop" target="_blank" class="btn btn-primary">
-          <i class="fa-brands fa-whatsapp"></i> Inquire for Student Bootcamp
-        </a>
-      </div>
-      <div>
-        <img src="/static/img/tushar_dodia/student_workshop.jpg" alt="Student Personality Bootcamp" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid var(--border-gold);">
-        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; text-align: center; font-weight: 600;">
-          Tushar Sir guiding high-school students on career pathways @ JDM Dhad
-        </div>
-      </div>
-    </div>
 
-    <!-- 4. Personal 1-on-1 Counselling & Training Through Trekking -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 60px;">
+        {% if not is_even %}
+        <div>
+          <img src="{{ img_src }}" alt="{{ prog.title }}" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid var(--border-gold); object-fit: cover; max-height: 360px;">
+          {% if prog.audience %}
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; text-align: center; font-weight: 600;">
+            Designed for {{ prog.audience }}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Specialized Highlights: 1-on-1 Counselling & Training Through Trekking -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-bottom: 60px;">
       
       <!-- 1-on-1 Counselling Card -->
       <div style="background: #ffffff; border: 2px solid var(--border-gold); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-md);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <span class="badge-gold">INDIVIDUAL MENTORSHIP</span>
-          <span style="font-weight: 800; font-size: 1.35rem; color: var(--gold-dark);">{{ (cms.programs | selectattr('id', 'equalto', 'counselling') | map(attribute='fee') | first) if cms and cms.programs else '₹150' }} <span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/ Hour</span></span>
+          {% set counsel_prog = (cms.programs | selectattr('id', 'equalto', 'counselling') | first) if cms and cms.programs else none %}
+          {% if counsel_prog and counsel_prog.show_price is not sameas false and counsel_prog.fee %}
+          <span style="font-weight: 800; font-size: 1.2rem; color: var(--gold-dark);">{{ counsel_prog.fee }}</span>
+          {% elif not counsel_prog %}
+          <span style="font-weight: 800; font-size: 1.2rem; color: var(--gold-dark);">₹150 / Hour</span>
+          {% endif %}
         </div>
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
           <img src="/static/img/tushar_dodia/hero_square.jpg" alt="Tushar Dodia" style="width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--gold-accent); object-fit: cover;">

@@ -90,6 +90,7 @@ def get_database_status() -> Dict[str, Any]:
 
 def init_db():
     """Initializes schema on whichever database is active, and syncs initial data."""
+    _init_sqlite_schema()
     if is_postgres_configured():
         try:
             _init_pg_schema()
@@ -100,7 +101,6 @@ def init_db():
         except Exception as e:
             logger.error("Failed to initialize PostgreSQL schema, falling back to SQLite: %s", e)
 
-    _init_sqlite_schema()
     seed_cms_defaults_if_empty()
     seed_videos_if_empty()
     seed_photos_if_empty()
@@ -1867,14 +1867,14 @@ def seed_videos_if_empty():
             try:
                 conn = get_pg_connection()
                 cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM videos;")
-                count = cur.fetchone()[0]
+                cur.execute("SELECT COUNT(*) AS cnt FROM videos;")
+                row = cur.fetchone()
+                count = row["cnt"] if isinstance(row, dict) else row[0]
                 cur.close()
                 conn.close()
-            except Exception:
-                pass
-
-        if count == 0:
+            except Exception as e:
+                logger.warning("Postgres videos count check failed: %s", e)
+        else:
             conn = get_sqlite_connection()
             try:
                 cur = conn.cursor()
@@ -2201,7 +2201,6 @@ def update_photo(photo_id: str, data: Dict[str, Any]) -> Optional[Dict[str, Any]
 
 def delete_photo(photo_id: str) -> bool:
     """Permanently deletes a photo record from PostgreSQL / SQLite."""
-    deleted = False
     if is_postgres_configured():
         try:
             conn = get_pg_connection()
@@ -2210,6 +2209,9 @@ def delete_photo(photo_id: str) -> bool:
             deleted = cur.rowcount > 0
             conn.commit()
             conn.close()
+            if deleted:
+                sync_photos_csv()
+            return deleted
         except Exception as e:
             logger.error("Postgres delete_photo failed: %s", e)
 
@@ -2217,37 +2219,39 @@ def delete_photo(photo_id: str) -> bool:
     try:
         cur = conn.cursor()
         cur.execute("DELETE FROM photos WHERE id = ?;", (photo_id,))
-        if cur.rowcount > 0:
-            deleted = True
+        deleted = cur.rowcount > 0
         conn.commit()
+        if deleted:
+            sync_photos_csv()
+        return deleted
     except Exception as e:
         logger.error("SQLite delete_photo failed: %s", e)
         return False
     finally:
         conn.close()
 
-    if deleted:
-        sync_photos_csv()
-    return deleted
-
 def sync_photos_csv():
-    """Syncs active database photo rows back to dossier/PHOTO_INDEX.csv for legacy mirrors."""
+    """Syncs active database photo rows back to dossier/PHOTO_INDEX.csv for local SQLite mirrors."""
+    if is_postgres_configured():
+        return
     try:
         photos = get_all_photos(active_only=False)
         if not photos:
             return
         with open(PHOTOS_CSV, mode="w", encoding="utf-8", newline="") as f:
-            fieldnames = ["page", "category_id", "category_name", "title", "file_name", "relative_path", "full_caption"]
+            fieldnames = ["id", "page", "category_id", "category_name", "title", "file_name", "relative_path", "image_url", "full_caption"]
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             for p in photos:
                 writer.writerow({
+                    "id": p.get("id", ""),
                     "page": p.get("page", 1),
                     "category_id": p.get("category_id", ""),
                     "category_name": p.get("category_name", ""),
                     "title": p.get("title", ""),
                     "file_name": p.get("file_name", ""),
                     "relative_path": p.get("relative_path", ""),
+                    "image_url": p.get("image_url", ""),
                     "full_caption": p.get("full_caption", "")
                 })
     except Exception as e:
@@ -2261,14 +2265,14 @@ def seed_photos_if_empty():
             try:
                 conn = get_pg_connection()
                 cur = conn.cursor()
-                cur.execute("SELECT COUNT(*) FROM photos;")
-                count = cur.fetchone()[0]
+                cur.execute("SELECT COUNT(*) AS cnt FROM photos;")
+                row = cur.fetchone()
+                count = row["cnt"] if isinstance(row, dict) else row[0]
                 cur.close()
                 conn.close()
-            except Exception:
-                pass
-
-        if count == 0:
+            except Exception as e:
+                logger.warning("Postgres photos count check failed: %s", e)
+        else:
             conn = get_sqlite_connection()
             try:
                 cur = conn.cursor()
@@ -2281,10 +2285,36 @@ def seed_photos_if_empty():
             with open(PHOTOS_CSV, mode="r", encoding="utf-8") as f:
                 raw_rows = list(csv.DictReader(f))
             logger.info("Seeding %d photos from PHOTO_INDEX.csv into database...", len(raw_rows))
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            if is_postgres_configured():
+                try:
+                    conn = get_pg_connection()
+                    cur = conn.cursor()
+                    for idx, r in enumerate(raw_rows):
+                        norm = _normalize_photo_csv_row(r, idx)
+                        cur.execute("""
+                        INSERT INTO photos (
+                            id, page, category_id, category_name, title, file_name,
+                            relative_path, image_url, full_caption, order_index, is_active, created_at, updated_at
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        ON CONFLICT (id) DO NOTHING;
+                        """, (
+                            norm["id"], norm["page"], norm["category_id"], norm["category_name"],
+                            norm["title"], norm["file_name"], norm["relative_path"], norm["image_url"],
+                            norm["full_caption"], norm["order_index"], 1, now_str, now_str
+                        ))
+                    conn.commit()
+                    cur.close()
+                    conn.close()
+                    logger.info("Seeded %d photos into PostgreSQL in single batch.", len(raw_rows))
+                    return
+                except Exception as e:
+                    logger.error("Postgres bulk seed_photos_if_empty failed: %s", e)
+
             for idx, r in enumerate(raw_rows):
                 norm = _normalize_photo_csv_row(r, idx)
                 save_new_photo(norm, sync_csv=False)
-            logger.info("Seeded %d photos successfully into database.", len(raw_rows))
+            logger.info("Seeded %d photos successfully into SQLite.", len(raw_rows))
     except Exception as e:
         logger.warning("seed_photos_if_empty warning: %s", e)
 

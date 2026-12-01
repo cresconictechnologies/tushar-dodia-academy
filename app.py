@@ -1145,6 +1145,8 @@ async def api_admin_delete_photo(photo_id: str, request: Request):
 # 404 Fallback Handler
 @app.exception_handler(404)
 async def custom_404_handler(request: Request, exc: HTTPException):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(status_code=404, content={"detail": getattr(exc, "detail", "Resource not found")})
     return templates.TemplateResponse(
         request=request,
         name="404.html",

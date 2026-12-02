@@ -383,86 +383,6 @@
   </div>
 </section>
 
-<!-- Psychometric Assessment Spotlight & Live Simulator -->
-<section class="assessment-spotlight">
-  <div class="container">
-    <div class="assessment-grid">
-      <div class="assessment-content">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-          <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
-          <div style="font-weight: 700; color: var(--royal-blue); font-size: 0.92rem;">{{ cms.assessment_section.badge if cms and cms.assessment_section and cms.assessment_section.badge else 'Personally Evaluated by Mr. Tushar Dodia' }}</div>
-        </div>
-        <h2 class="section-title" style="margin-top: 10px;">{{ cms.assessment_section.heading if cms and cms.assessment_section and cms.assessment_section.heading else 'The 8-Page Comprehensive Psychometric Report' }}</h2>
-        <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">
-          {{ cms.assessment_section.quote if cms and cms.assessment_section and cms.assessment_section.quote else '"Unlike generic computer tests that hand you a 1-paragraph automated score, <strong>I personally analyze the 75 behavioral parameters</strong> of your child to reveal the invisible execution bottlenecks holding them back."' | safe }}
-        </p>
-
-        <ul class="assessment-feature-list">
-          <li class="assessment-feature-item">
-            <div class="af-icon"><i class="fa-solid fa-funnel-dollar"></i></div>
-            <div>
-              <div class="af-title">{{ cms.assessment_section.feature1_title if cms and cms.assessment_section and cms.assessment_section.feature1_title else 'Starter vs. Finisher Execution Funnel' }}</div>
-              <div class="af-desc">{{ cms.assessment_section.feature1_desc if cms and cms.assessment_section and cms.assessment_section.feature1_desc else 'Tracks Idea Spark (92%) &rarr; Initial Planning (74%) &rarr; Execution (48%) &rarr; Final Completion (28%).' | safe }}</div>
-            </div>
-          </li>
-          <li class="assessment-feature-item">
-            <div class="af-icon"><i class="fa-solid fa-shield-halved"></i></div>
-            <div>
-              <div class="af-title">{{ cms.assessment_section.feature2_title if cms and cms.assessment_section and cms.assessment_section.feature2_title else 'Consistency &amp; Distraction Risk Index' }}</div>
-              <div class="af-desc">{{ cms.assessment_section.feature2_desc if cms and cms.assessment_section and cms.assessment_section.feature2_desc else 'Measures high academic capacity against phone addiction, procrastination, and dopamine loops.' }}</div>
-            </div>
-          </li>
-          <li class="assessment-feature-item">
-            <div class="af-icon"><i class="fa-solid fa-feather-pointed"></i></div>
-            <div>
-              <div class="af-title">{{ cms.assessment_section.feature3_title if cms and cms.assessment_section and cms.assessment_section.feature3_title else 'Personal Mentorship Letter to Parents (Page 8)' }}</div>
-              <div class="af-desc">{{ cms.assessment_section.feature3_desc if cms and cms.assessment_section and cms.assessment_section.feature3_desc else 'Direct handwritten-style verdict giving parents concrete tactical steps to protect their child\'s future.' }}</div>
-            </div>
-          </li>
-        </ul>
-
-        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-          <button type="button" onclick="startAssessment('senior')" class="btn btn-primary" style="cursor: pointer;">
-            <i class="fa-solid fa-bolt"></i> Senior Assessment · 75 Qs (Age 12–16)
-          </button>
-          <button type="button" onclick="startAssessment('junior')" class="btn btn-secondary" style="cursor: pointer;">
-            <i class="fa-solid fa-bolt"></i> Junior Assessment · 79 Qs (Age 4–11)
-          </button>
-          <a href="/assessment" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
-            <i class="fa-solid fa-file-shield"></i> Full Screen Assessment Mode
-          </a>
-        </div>
-      </div>
-
-      <!-- Live Full Psychometric Assessment Widget -->
-      <div id="quizSimulator" class="quiz-simulator-card">
-        <div id="quizToolbar" class="quiz-toolbar-row"></div>
-        <div class="quiz-step-progress">
-          <span id="quizCategory">Senior Psychometric Assessment</span>
-          <span id="quizStepLabel">Question 1 of 75</span>
-        </div>
-        <div class="quiz-progress-bar-bg">
-          <div id="quizProgressFill" class="quiz-progress-bar-fill"></div>
-        </div>
-        <h3 id="quizTitle" class="quiz-question-title">Loading Complete Psychometric Battery...</h3>
-
-        <div id="quizOptions" class="quiz-options-group">
-          <!-- Populated by assessment.js -->
-        </div>
-
-        <div class="quiz-action-row">
-          <button id="quizPrevBtn" class="btn btn-secondary" style="background:#e2e8f0; color:#334155; border:none; padding:10px 20px;">
-            <i class="fa-solid fa-chevron-left"></i> Previous
-          </button>
-          <button id="quizNextBtn" class="btn btn-primary" style="padding:10px 24px;">
-            Next Question <i class="fa-solid fa-chevron-right"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- Institutional Programs & Consulting with Tushar Sir's Action Photos -->
 <section class="services-section">
   <div class="container">
@@ -624,8 +544,4 @@
     </div>
   </div>
 </section>
-{% endblock %}
-
-{% block extra_js %}
-<script src="/static/js/assessment.js"></script>
 {% endblock %}

@@ -1,0 +1,675 @@
+"""
+Unified Psychometric Evaluation Engine for Dodia Academy
+Scores all 79 Junior questions (6 domains) and 75 Senior questions (7 domains)
+to produce genuine multi-dimensional reports, career fits, VARK styles,
+execution funnels, and clinical diagnostics.
+"""
+import json
+import re
+from pathlib import Path
+from typing import Dict, Any, List, Tuple
+from collections import Counter
+
+from .common import (
+    EvaluationReport, StudentProfile, PerformanceSnapshot, BehaviourSnapshot,
+    ExecutionFunnel, StrengthItem, RiskItem, RedFlagItem, MindsetShift,
+    CareerFitItem, ActionPlanItem
+)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+QUESTIONS_JSON = BASE_DIR / "dossier" / "psychometric_questions.json"
+
+_QUESTIONS_CACHE: Dict[str, Any] = {}
+_OPT_PREFIX_RE = re.compile(r"^[A-Ea-e]\s*\.\s*")
+
+
+def load_question_bank() -> Dict[str, Any]:
+    global _QUESTIONS_CACHE
+    if not _QUESTIONS_CACHE and QUESTIONS_JSON.exists():
+        with open(QUESTIONS_JSON, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        for tier_key in ("junior", "senior"):
+            for q in raw.get(tier_key, {}).get("questions", []):
+                enriched_opts = []
+                for idx, opt in enumerate(q.get("options", [])):
+                    item = dict(opt)
+                    text_val = item.get("text", "")
+                    letter = chr(65 + idx)
+                    m = _OPT_PREFIX_RE.match(text_val)
+                    clean_label = text_val[m.end():].strip() if m else text_val.strip()
+                    item["index"] = idx
+                    item["letter"] = letter
+                    item["label"] = clean_label or text_val
+                    enriched_opts.append(item)
+                q["options"] = enriched_opts
+        _QUESTIONS_CACHE = raw
+    return _QUESTIONS_CACHE
+
+
+def _lookup_answer(q: Dict[str, Any], responses: Dict[str, Any]) -> Any:
+    """Finds user answer index (int) for a question by id, form_id, or number."""
+    if not responses:
+        return None
+    for key in (q["id"], q.get("form_id"), str(q["number"])):
+        if key is not None and key in responses:
+            val = responses[key]
+            if isinstance(val, bool):
+                continue
+            if isinstance(val, int):
+                return val
+            if isinstance(val, str):
+                s = val.strip()
+                if s.isdigit():
+                    return int(s)
+                if len(s) == 1 and "A" <= s.upper() <= "E":
+                    return ord(s.upper()) - 65
+                for idx, opt in enumerate(q["options"]):
+                    if s.lower() == opt.get("text", "").lower() or s.lower() == opt.get("label", "").lower():
+                        return idx
+    return None
+
+def _domain_avg(domain_scores: Dict[str, List[int]], domain: str, default: int = 60) -> int:
+    vals = domain_scores.get(domain, [])
+    return round(sum(vals) / len(vals)) if vals else default
+
+def _clamp(val: float, low: int = 15, high: int = 98) -> int:
+    return max(low, min(high, int(round(val))))
+
+def evaluate_full_psychometric(
+    tier: str,
+    student_info: Dict[str, Any],
+    responses: Dict[str, Any],
+    fallback_scores: Dict[str, int] = None
+) -> Tuple[EvaluationReport, Dict[str, Any]]:
+    """
+    Evaluates complete Junior (79 Qs) or Senior (75 Qs) psychometric responses.
+    Returns (EvaluationReport, summary_dict).
+    If fewer than 8 actual question responses are provided (e.g. legacy partial calls),
+    gracefully blends or falls back to calibrated baseline/provided scores.
+    """
+    tier = (tier or "senior").lower()
+    if tier not in ("junior", "senior"):
+        tier = "senior"
+
+    bank = load_question_bank()
+    tier_data = bank.get(tier, {})
+    questions = tier_data.get("questions", [])
+    sections_meta = tier_data.get("sections", [])
+
+    domain_scores: Dict[str, List[int]] = {}
+    section_scores_raw: Dict[str, List[int]] = {}
+    idea_vals: List[int] = []
+    comp_vals: List[int] = []
+    vark_counts: Counter = Counter()
+    talent_counts: Counter = Counter()
+    career_counts: Counter = Counter()
+    answered_count = 0
+
+    for q in questions:
+        opt_idx = _lookup_answer(q, responses)
+        if opt_idx is None or opt_idx < 0 or opt_idx >= len(q["options"]):
+            continue
+        answered_count += 1
+        opt = q["options"][opt_idx]
+        dom = q["domain"]
+        sec_id = q["section_id"]
+
+        if "style" in opt:
+            vark_counts[opt["style"]] += 1
+            domain_scores.setdefault(dom, []).append(84)
+            section_scores_raw.setdefault(sec_id, []).append(84)
+        elif "talent" in opt:
+            talent_counts[opt["talent"]] += 1
+            domain_scores.setdefault(dom, []).append(84)
+            section_scores_raw.setdefault(sec_id, []).append(84)
+        elif "career" in opt:
+            career_counts[opt["career"]] += 1
+            domain_scores.setdefault(dom, []).append(84)
+            section_scores_raw.setdefault(sec_id, []).append(84)
+        else:
+            sc = int(opt.get("score", 60))
+            domain_scores.setdefault(dom, []).append(sc)
+            section_scores_raw.setdefault(sec_id, []).append(sc)
+            if dom in ("execution_habits", "learning_persistence", "growth_mindset", "logical_intelligence", "risk_decision"):
+                if "idea" in opt:
+                    idea_vals.append(int(opt["idea"]))
+                if "comp" in opt:
+                    comp_vals.append(int(opt["comp"]))
+
+    has_full_answers = answered_count >= 8
+    fb = fallback_scores or {}
+
+    name = student_info.get("name", "Student")
+    first_name = name.split()[0] if name else "Student"
+    student_class = student_info.get("student_class", "Class IV" if tier == "junior" else "Class IX")
+    academic_pct_str = str(student_info.get("academic_score", "85%"))
+    academic_digits = "".join(c for c in academic_pct_str if c.isdigit())
+    academic_input_num = _clamp(int(academic_digits) if academic_digits else 82, 35, 99)
+
+    father_occ = student_info.get("father_occupation", "")
+    mother_occ = student_info.get("mother_occupation", "")
+
+    # Section percentage summary map
+    section_breakdown: List[Dict[str, Any]] = []
+    for s in sections_meta:
+        vals = section_scores_raw.get(s["id"], [])
+        pct = round(sum(vals) / len(vals)) if vals else None
+        section_breakdown.append({
+            "id": s["id"],
+            "title": s["title"],
+            "score": pct,
+            "answered": len(vals),
+            "total": s["count"]
+        })
+
+    if tier == "junior":
+        return _build_junior_report(
+            name, first_name, student_class, academic_pct_str, academic_input_num,
+            student_info, father_occ, mother_occ,
+            has_full_answers, answered_count, len(questions),
+            domain_scores, section_breakdown, idea_vals, comp_vals,
+            vark_counts, talent_counts, fb
+        )
+    else:
+        return _build_senior_report(
+            name, first_name, student_class, academic_pct_str, academic_input_num,
+            student_info, father_occ, mother_occ,
+            has_full_answers, answered_count, len(questions),
+            domain_scores, section_breakdown, idea_vals, comp_vals,
+            career_counts, fb
+        )
+
+
+def _build_junior_report(
+    name, first_name, student_class, academic_pct_str, academic_input_num,
+    student_info, father_occ, mother_occ,
+    has_full_answers, answered_count, total_questions,
+    domain_scores, section_breakdown, idea_vals, comp_vals,
+    vark_counts, talent_counts, fb
+) -> Tuple[EvaluationReport, Dict[str, Any]]:
+
+    # VARK dominant learning style
+    if sum(vark_counts.values()) > 0:
+        ranked_vark = vark_counts.most_common()
+        total_v = sum(vark_counts.values())
+        top1, c1 = ranked_vark[0]
+        p1 = round(c1 * 100 / total_v)
+        if len(ranked_vark) > 1:
+            top2, c2 = ranked_vark[1]
+            p2 = round(c2 * 100 / total_v)
+            learning_style = f"{top1} ({p1}%) + {top2} ({p2}%)"
+        else:
+            learning_style = f"{top1} ({p1}%)"
+    else:
+        learning_style = "Visual & Kinesthetic (Hands-On Explorer)"
+
+    # Natural Talent Distribution
+    top_talents = talent_counts.most_common() if sum(talent_counts.values()) > 0 else [("Analytical", 5), ("Creative", 5), ("Social", 4), ("Physical", 4)]
+    primary_talent = top_talents[0][0]
+    secondary_talent = top_talents[1][0] if len(top_talents) > 1 else top_talents[0][0]
+
+    if has_full_answers:
+        habits_avg = _domain_avg(domain_scores, "execution_habits", 65)
+        persist_avg = _domain_avg(domain_scores, "learning_persistence", 68)
+        mindset_avg = _domain_avg(domain_scores, "growth_mindset", 70)
+        emo_avg = _domain_avg(domain_scores, "emotional_intelligence", 68)
+        social_avg = _domain_avg(domain_scores, "social_behavior", 70)
+
+        analytical = _clamp(0.45 * persist_avg + 0.35 * academic_input_num + 0.20 * mindset_avg)
+        creativity = _clamp(78 + (12 if primary_talent == "Creative" else (8 if primary_talent == "Analytical" else 4)))
+        consistency = _clamp(0.70 * habits_avg + 0.30 * persist_avg)
+        discipline = _clamp(0.65 * habits_avg + 0.35 * social_avg)
+        leadership = _clamp(0.60 * social_avg + 0.40 * mindset_avg)
+        emotional_control = _clamp(0.55 * emo_avg + 0.45 * mindset_avg)
+
+        start_enthusiasm = _clamp(sum(idea_vals) / len(idea_vals)) if idea_vals else 85
+        task_completion = _clamp(sum(comp_vals) / len(comp_vals)) if comp_vals else consistency
+        planning_strength = _clamp(0.55 * persist_avg + 0.45 * habits_avg)
+        mid_task = _clamp((consistency + task_completion) / 2)
+        self_correction = _clamp(0.65 * mindset_avg + 0.35 * emo_avg)
+        conflict_handling = _clamp(0.60 * social_avg + 0.40 * emo_avg)
+
+        idea_gen = _clamp(max(start_enthusiasm, 65))
+        task_comp_rate = task_completion
+        plan_strat = planning_strength
+        init_exec = _clamp(0.5 * idea_gen + 0.5 * task_comp_rate)
+        mid_follow = mid_task
+    else:
+        analytical = _clamp(fb.get("academic", academic_input_num or 76))
+        consistency = _clamp(fb.get("consistency", 50))
+        idea_gen = _clamp(fb.get("idea", 86))
+        task_comp_rate = _clamp(fb.get("completion", 46))
+        creativity = _clamp(0.6 * idea_gen + 28)
+        discipline = _clamp(consistency * 0.92)
+        leadership = _clamp(0.5 * idea_gen + 20)
+        emotional_control = _clamp(0.5 * consistency + 35)
+        start_enthusiasm = idea_gen
+        task_completion = task_comp_rate
+        planning_strength = _clamp(analytical * 0.85)
+        mid_task = _clamp((consistency + task_comp_rate) / 2)
+        self_correction = _clamp(0.5 * mindset_or_cons(consistency, 65))
+        conflict_handling = _clamp(0.5 * emotional_control + 25)
+        plan_strat = planning_strength
+        init_exec = _clamp((idea_gen + task_comp_rate) / 2)
+        mid_follow = mid_task
+
+    gap = max(idea_gen - task_comp_rate, 0)
+    if consistency < 55:
+        consistency_risk = "HIGH RISK"
+        potential_rating = "High Natural Curiosity (Needs Routine Structure)"
+        tagline = f"High curiosity ({idea_gen}%) with attention & routine vulnerability ({consistency}%) — Early habit anchoring is essential."
+        personality_desc_hindi = "जिज्ञासा और सीखने की इच्छा बहुत अच्छी है — लेकिन ध्यान जल्दी भटकता है और नियमित आदत की ज़रूरत है।"
+    elif consistency < 75:
+        consistency_risk = "MODERATE"
+        potential_rating = "Promising All-Round Learner"
+        tagline = f"Balanced early-learner profile ({consistency}% routine consistency) ready for structured focus stretching."
+        personality_desc_hindi = "सीखने का संतुलन अच्छा है — रोज़ाना थोड़ा और नियमित अभ्यास इन्हें क्लास में बहुत आगे ले जाएगा।"
+    else:
+        consistency_risk = "STABLE EXECUTION"
+        potential_rating = "Exceptional Foundational Grit"
+        tagline = f"Rare early-age discipline ({consistency}%) paired with strong curiosity ({idea_gen}%)."
+        personality_desc_hindi = "बहुत ही सुंदर आदतें और ध्यान क्षमता — अब इन्हें रचनात्मक और तार्किक चुनौतियों से आगे बढ़ाना है।"
+
+    # Dynamic Strengths tailored to natural talents & responses
+    talent_strengths_map = {
+        "Analytical": StrengthItem(code="J–01", title="Analytical & Puzzle Curiosity", description="Puzzles, logic games और cause-effect reasoning में natural पकड़ दिखती है।", tag="DOMINANT TALENT"),
+        "Creative": StrengthItem(code="J–01", title="Imaginative & Visual Expression", description="Drawing, storytelling और नए ideas create करने में गहरी रुचि और मौलिकता है।", tag="DOMINANT TALENT"),
+        "Social": StrengthItem(code="J–01", title="Expressive Social & Empathy Quotient", description="दोस्तों से जुड़ना, खुलकर संवाद करना और दूसरों की मदद करना स्वाभाविक गुण है।", tag="DOMINANT TALENT"),
+        "Physical": StrengthItem(code="J–01", title="High Kinesthetic Energy & Action Drive", description="Active play, sports और hands-on प्रयोगों से ऊर्जा के साथ तेज़ी से सीखता है।", tag="DOMINANT TALENT"),
+    }
+    strengths = [
+        talent_strengths_map.get(primary_talent, talent_strengths_map["Analytical"]),
+        StrengthItem(code="J–02", title=f"Secondary {secondary_talent} Orientation", description=f"{primary_talent} के साथ {secondary_talent} गतिविधियों में भी अच्छा संतुलन दिखाई देता है।", tag="KEY STRENGTH"),
+        StrengthItem(code="J–03", title=f"Sensory Grasping ({learning_style.split('+')[0].strip()})", description="अपनी पसंदीदा learning style में concepts को सामान्य से दोगुनी गति से पकड़ता है।", tag="KEY STRENGTH"),
+    ]
+    if self_correction >= 70:
+        strengths.append(StrengthItem(code="J–04", title="Growth Mindset & Receptivity", description="गलतियों से घबराने के बजाय सुधार करके दोबारा प्रयास करने का सकारात्मक स्वभाव है।", tag="RARE TRAIT"))
+    else:
+        strengths.append(StrengthItem(code="J–04", title="Encouragement-Driven Learner", description="प्यार, प्रशंसा और छोटे-छोटे लक्ष्यों के साथ पढ़ाने पर प्रदर्शन तुरंत 2x बेहतर होता है।", tag="KEY STRENGTH"))
+    if conflict_handling >= 70:
+        strengths.append(StrengthItem(code="J–05", title="Cooperative Peer Leadership", description="समूह में नियम मानना, साझा करना और शांत संवाद बनाए रखना मजबूत पक्ष है।", tag="KEY STRENGTH"))
+
+    # Dynamic Risks
+    risks: List[RiskItem] = []
+    if consistency < 65:
+        risks.append(RiskItem(code="JR–01", title=f"Attention Span & Consistency Vulnerability ({consistency}%)", description="काम शुरू करने का उत्साह अधिक है लेकिन बीच में ध्यान भटकने या छोड़ देने की प्रवृत्ति दिखती है।", severity="HIGH RISK" if consistency < 50 else "MEDIUM-HIGH"))
+    if emotional_control < 65:
+        risks.append(RiskItem(code="JR–02", title="Frustration Sensitivity Under Difficulty", description="कठिन प्रश्न या हार मिलने पर चिड़चिड़ापन या पीछे हटने की भावना आ सकती है।", severity="MEDIUM-HIGH"))
+    if gap >= 30:
+        risks.append(RiskItem(code="JR–03", title=f"Starter-Finisher Gap ({gap}%)", description=f"Idea Spark ({idea_gen}%) की तुलना में Task Completion ({task_comp_rate}%) कम है — अधूरे काम पूरे कराने की आदत डालनी होगी।", severity="HIGH RISK" if gap >= 45 else "MEDIUM"))
+    if not risks:
+        risks.append(RiskItem(code="JR–01", title="Over-Reliance on Routine Comfort", description="आदतें मजबूत हैं; अब धीरे-धीरे नई अनजानी चुनौतियों (stretch puzzles/stage speaking) में भेजना उपयोगी रहेगा।", severity="MEDIUM"))
+
+    career_map_junior = {
+        "Analytical": CareerFitItem(title="STEM, Robotics & Analytical Thinking", subtext="Puzzles, math logic & coding curiosity", fit_level="HIGH FIT"),
+        "Creative": CareerFitItem(title="Visual Arts, Design & Storytelling", subtext="Creative imagination & expression", fit_level="HIGH FIT"),
+        "Social": CareerFitItem(title="Leadership, Debate & People Sciences", subtext="Communication & empathy quotient", fit_level="HIGH FIT"),
+        "Physical": CareerFitItem(title="Sports, Athletics & Experiential Outdoors", subtext="Kinesthetic stamina & team action", fit_level="HIGH FIT"),
+    }
+    best_fit = [career_map_junior.get(primary_talent), career_map_junior.get(secondary_talent)]
+    for k, item in career_map_junior.items():
+        if k not in (primary_talent, secondary_talent):
+            best_fit.append(CareerFitItem(title=item.title, subtext=item.subtext, fit_level="GOOD FIT"))
+    best_fit = [x for x in best_fit if x][:4]
+
+    red_flags = [
+        RedFlagItem(severity="HIGH" if gap >= 35 else "MEDIUM", title=f"Execution Gap: {gap}% ({idea_gen}% Start → {task_comp_rate}% Finish)", description="बचपन में अधूरे काम छोड़ने की आदत आगे 8th–10th में exam fatigue का मुख्य कारण बनती है।"),
+        RedFlagItem(severity="HIGH" if emotional_control < 60 else "MEDIUM", title="Mistake & Comparison Sensitivity", description="यदि गलती पर डाँट लगे तो बच्चा नए प्रयास करने से बचने लगता है — प्रशंसा और शांत मार्गदर्शन ज़रूरी है।")
+    ]
+
+    mindset_shifts = [
+        MindsetShift(avoid_quote="मुझसे नहीं हो रहा, मैं नहीं करूँगा", adopt_quote="थोड़ा आराम करके दोबारा कोशिश करता हूँ"),
+        MindsetShift(avoid_quote="गलती हो गई तो डाँट पड़ेगी", adopt_quote="गलती सीखने का पहला कदम है"),
+        MindsetShift(avoid_quote="सिर्फ खेलूँगा, पढ़ना बोरिंग है", adopt_quote="25 मिनट पढ़ाई finish, फिर मस्ती का पूरा मज़ा"),
+    ]
+
+    action_plan = [
+        ActionPlanItem(frequency="DAILY", focus_area="25-Min Zero-Screen Study Block", action_steps=f"बिना TV/mobile के रोज़ 25 min शांत table अभ्यास ({learning_style.split('(')[0].strip()} माध्यम से)।", purpose="Focus Endurance"),
+        ActionPlanItem(frequency="DAILY", focus_area="Finish What You Start Ritual", action_steps="छोटा task (10–15 min) शुरू से अंत तक पूरा करने के बाद ही दूसरा काम लें।", purpose="Close Execution Gap"),
+        ActionPlanItem(frequency="WEEKLY", focus_area=f"{primary_talent} Talent Nourishment", action_steps=f"सप्ताह में 2 घंटे {primary_talent} आधारित गतिविधि (puzzles/art/speaking/sport)।", purpose="Strength Mastery"),
+        ActionPlanItem(frequency="DAILY", focus_area="Bedtime 2-Minute Reflection", action_steps="सोने से पहले दिन की 1 अच्छी बात और 1 कठिन प्रयास की माता-पिता द्वारा सराहना।", purpose="Emotional Security"),
+    ]
+
+    letter_content = (
+        f"प्रिय {first_name} और आदरणीय अभिभावक: {total_questions} प्रश्नों के विस्तृत मूल्यांकन (79-Point Diagnostic) में "
+        f"{first_name} का प्रमुख सीखने का तरीका {learning_style} और प्राकृतिक प्रतिभा '{primary_talent}' उभरकर आई है। "
+        f"वर्तमान में Idea Spark {idea_gen}%, Consistency {consistency}%, और Completion {task_comp_rate}% है। "
+        f"इस उम्र में अंकों के दबाव के बजाय रोज़ाना 25–30 मिनट शांत बैठकर काम पूरा करने की आदत डालना सबसे बड़ा निवेश होगा।"
+    )
+
+    student_prof = StudentProfile(
+        name=name, student_class=student_class, academic_score=academic_pct_str,
+        assessment_type="junior",
+        assessment_date=student_info.get("assessment_date", "2026"),
+        father_name=student_info.get("father_name", ""), father_occupation=father_occ,
+        father_qualification=student_info.get("father_qualification", ""),
+        mother_name=student_info.get("mother_name", ""), mother_occupation=mother_occ,
+        mother_qualification=student_info.get("mother_qualification", "")
+    )
+
+    report = EvaluationReport(
+        student=student_prof,
+        potential_rating=potential_rating,
+        consistency_risk=consistency_risk,
+        header_tagline=tagline,
+        learning_style=learning_style,
+        behaviour_pattern=f"{primary_talent} Explorer · {consistency}% Routine Consistency",
+        personality_title=f"{primary_talent} Explorer — {learning_style.split('+')[0].strip()} Learner",
+        personality_desc_hindi=personality_desc_hindi,
+        personality_quote="बुनियाद मज़बूत हो तो भविष्य आसान हो जाता है।",
+        performance=PerformanceSnapshot(
+            analytical_thinking=analytical, creativity=creativity,
+            consistency=consistency, discipline=discipline,
+            leadership_potential=leadership, emotional_control=emotional_control
+        ),
+        behaviour=BehaviourSnapshot(
+            start_enthusiasm=start_enthusiasm, task_completion=task_completion,
+            planning_strength=planning_strength, mid_task_follow_through=mid_task,
+            self_correction=self_correction, conflict_handling=conflict_handling
+        ),
+        hidden_traits=[
+            f"प्राथमिक सीखने की शैली: {learning_style}",
+            f"प्राकृतिक झुकाव: {primary_talent} (द्वितीयक: {secondary_talent})",
+            "Encouragement और structured routine से output तुरंत 2x होता है"
+        ],
+        communication_style=[
+            "Stories और visual/activity उदाहरणों से जल्दी जुड़ता है",
+            f"Peer & social cooperation score: {conflict_handling}%",
+            f"Self-correction mindset readiness: {self_correction}%"
+        ],
+        internal_dialogue="अगर सब मुझे समझकर प्रोत्साहित करेंगे तो मैं हर कठिन काम भी कर सकता हूँ",
+        strengths=strengths,
+        risks=risks,
+        execution_funnel=ExecutionFunnel(
+            idea_generation=idea_gen, planning_strategy=plan_strat,
+            initial_execution=init_exec, mid_task_follow_through=mid_follow,
+            task_completion_rate=task_comp_rate
+        ),
+        execution_quote=f"Start Enthusiasm {idea_gen}% → Task Completion {task_comp_rate}% (Gap: {gap}%).",
+        red_flags=red_flags,
+        mindset_shifts=mindset_shifts,
+        career_inclination_summary=f"Natural Curiosity: {primary_talent} + {secondary_talent} — {learning_style} आधारित सीखने में सर्वश्रेष्ठ।",
+        best_fit_careers=best_fit,
+        not_suitable_careers=["Pure rote-memorization without visual/activity context", "Harsh comparative pressure"],
+        action_plan=action_plan,
+        final_verdict_quote="Nurture daily finishing habits today for effortless brilliance in senior classes.",
+        if_no_improvement=["Attention span और routine अनियमित रह सकता है", f"Execution gap ({gap}%) बड़ी कक्षाओं में बढ़ सकता है"],
+        if_corrected_now=[f"{primary_talent} प्रतिभा उत्कृष्ट परिणामों में बदलेगी", "Self-reliant और confident learner बनेगा"],
+        personal_letter_student_name=first_name,
+        personal_letter_content=letter_content,
+        personal_letter_signoff="खूब सीखो, खूब बढ़ो — Dodia Academy सदैव तुम्हारे साथ है।"
+    )
+
+    summary = {
+        "answered_count": answered_count,
+        "total_questions": total_questions,
+        "learning_style": learning_style,
+        "primary_talent": primary_talent,
+        "section_scores": section_breakdown,
+        "scores": {
+            "academic": analytical,
+            "consistency": consistency,
+            "idea": idea_gen,
+            "completion": task_comp_rate,
+            "gap": gap,
+            "risk": consistency_risk
+        }
+    }
+    return report, summary
+
+
+def mindset_or_cons(consistency: int, default: int) -> int:
+    return consistency if consistency else default
+
+
+def _build_senior_report(
+    name, first_name, student_class, academic_pct_str, academic_input_num,
+    student_info, father_occ, mother_occ,
+    has_full_answers, answered_count, total_questions,
+    domain_scores, section_breakdown, idea_vals, comp_vals,
+    career_counts, fb
+) -> Tuple[EvaluationReport, Dict[str, Any]]:
+
+    if has_full_answers:
+        logic_avg = _domain_avg(domain_scores, "logical_intelligence", 68)
+        habits_avg = _domain_avg(domain_scores, "execution_habits", 55)
+        family_avg = _domain_avg(domain_scores, "family_influence", 65)
+        risk_avg = _domain_avg(domain_scores, "risk_decision", 64)
+        emo_avg = _domain_avg(domain_scores, "emotional_intelligence", 62)
+        skill_avg = _domain_avg(domain_scores, "skill_gap", 64)
+
+        analytical = _clamp(0.55 * logic_avg + 0.25 * academic_input_num + 0.20 * risk_avg)
+        consistency = _clamp(0.75 * habits_avg + 0.25 * skill_avg)
+        discipline = _clamp(0.70 * habits_avg + 0.30 * emo_avg)
+        leadership = _clamp(0.50 * logic_avg + 0.50 * risk_avg)
+        emotional_control = _clamp(0.65 * emo_avg + 0.35 * family_avg)
+
+        # Career creative percentage
+        total_car = sum(career_counts.values()) or 1
+        creative_pct = round(career_counts.get("Design & Creative", 0) * 100 / total_car)
+        creativity = _clamp(max(logic_avg * 0.75, 52) + creative_pct * 0.45)
+
+        start_enthusiasm = _clamp(sum(idea_vals) / len(idea_vals)) if idea_vals else 85
+        task_completion = _clamp(sum(comp_vals) / len(comp_vals)) if comp_vals else consistency
+        planning_strength = _clamp(0.50 * logic_avg + 0.50 * habits_avg)
+        mid_task = _clamp(0.60 * task_completion + 0.40 * consistency)
+        self_correction = _clamp(0.60 * emo_avg + 0.40 * skill_avg)
+        conflict_handling = _clamp(0.55 * emo_avg + 0.45 * risk_avg)
+
+        idea_gen = _clamp(max(start_enthusiasm, 60))
+        task_comp_rate = task_completion
+        plan_strat = planning_strength
+        init_exec = _clamp(0.55 * idea_gen + 0.45 * task_comp_rate)
+        mid_follow = mid_task
+    else:
+        family_avg = 65
+        skill_avg = 60
+        risk_avg = 60
+        analytical = _clamp(fb.get("academic", academic_input_num or 78))
+        consistency = _clamp(fb.get("consistency", 42))
+        idea_gen = _clamp(fb.get("idea", 90))
+        task_comp_rate = _clamp(fb.get("completion", 32))
+        creativity = _clamp(0.65 * idea_gen + 15)
+        discipline = _clamp(consistency * 0.9)
+        leadership = _clamp((idea_gen + analytical) / 2 * 0.8)
+        emotional_control = _clamp(0.5 * consistency + 35)
+        start_enthusiasm = idea_gen
+        task_completion = task_comp_rate
+        planning_strength = _clamp(analytical * 0.85)
+        mid_task = task_comp_rate
+        self_correction = 62
+        conflict_handling = 48
+        plan_strat = planning_strength
+        init_exec = _clamp((idea_gen + task_comp_rate) / 2)
+        mid_follow = mid_task
+
+    gap = max(idea_gen - task_comp_rate, 0)
+    if consistency < 55:
+        consistency_risk = "HIGH RISK"
+        potential_rating = "High Cognitive Capability (Execution Gap Risk)"
+        tagline = f"Strong analytical thinking ({analytical}%), but a {gap}% Execution Gap & {consistency}% consistency puts board/competitive goals at risk."
+        personality_desc_hindi = f"सोच और समझ क्षमता ({analytical}%) अच्छी है — लेकिन consistency ({consistency}%) और long-term follow-through अभी मुख्य चुनौती है।"
+    elif consistency < 75:
+        consistency_risk = "MODERATE"
+        potential_rating = "High Potential · Developing Execution"
+        tagline = f"Balanced analytical base ({analytical}%) with moderate consistency ({consistency}%). Tightening daily systems will unlock top 10% outcomes."
+        personality_desc_hindi = f"क्षमता और संतुलन अच्छा है — रोज़ाना structured execution से Top 10% प्रदर्शन आसानी से संभव है।"
+    else:
+        consistency_risk = "STABLE EXECUTION"
+        potential_rating = "Elite Consistent Finisher"
+        tagline = f"High aptitude ({analytical}%) matched with rare execution consistency ({consistency}%) — strong readiness for competitive streams."
+        personality_desc_hindi = "अत्यंत मजबूत अनुशासन और तार्किक क्षमता — लक्ष्य के प्रति निरंतरता आपकी सबसे बड़ी ताकत है।"
+
+    # Dynamic Career Inclination from 10 Qs
+    total_car = sum(career_counts.values())
+    career_meta = {
+        "Analytical & Tech": ("Engineering, Finance (CFA) & Data Analytics", "Logical modeling & structured analysis"),
+        "Management & Leadership": ("Management, Entrepreneurship & Corporate Leadership", "Decision ownership & team strategy"),
+        "Design & Creative": ("Product Design, Architecture & Media Innovation", "Original thinking & visual/creative synthesis"),
+        "Helping & Teaching": ("Psychology, Civil Services, Law & Mentorship", "Human impact, empathy & advisory depth"),
+        "Sports & Athletics": ("Sports Management, Defence & Active Leadership", "Physical grit & competitive resilience"),
+    }
+    if total_car > 0:
+        ranked_careers = career_counts.most_common()
+        best_fit = []
+        seen_c = set()
+        for idx_c, (c_name, cnt) in enumerate(ranked_careers):
+            seen_c.add(c_name)
+            pct = round(cnt * 100 / total_car)
+            title_c, sub_c = career_meta.get(c_name, (c_name, "Strong aptitude fit"))
+            fit = "HIGH FIT" if (idx_c == 0 or pct >= 30) else ("GOOD FIT" if pct >= 20 else "MODERATE FIT")
+            best_fit.append(CareerFitItem(title=f"{title_c} ({pct}%)", subtext=sub_c, fit_level=fit))
+        for c_name, (title_c, sub_c) in career_meta.items():
+            if len(best_fit) >= 4:
+                break
+            if c_name not in seen_c:
+                best_fit.append(CareerFitItem(title=f"{title_c} (0%)", subtext=sub_c, fit_level="EXPLORE LATER"))
+        career_summary = f"Top Career Inclination: {ranked_careers[0][0]} ({round(ranked_careers[0][1]*100/total_car)}%) · Skill-Alignment Index: {skill_avg}%."
+        top_career_label = ranked_careers[0][0]
+    else:
+        best_fit = [
+            CareerFitItem(title="Engineering / Finance & Quantitative Analytics", subtext="Logical & structured reasoning", fit_level="HIGH FIT"),
+            CareerFitItem(title="Management & Entrepreneurship", subtext="Strategic leadership & decision making", fit_level="GOOD FIT"),
+            CareerFitItem(title="Design, Civil Services & Law", subtext="Analytical synthesis & communication", fit_level="MODERATE FIT"),
+        ]
+        career_summary = f"Analytical & Structured Reasoning ({analytical}%) — Performs best in problem-solving over rote tasks."
+        top_career_label = "Analytical & Strategic Tracks"
+
+    # Dynamic Strengths
+    strengths: List[StrengthItem] = []
+    if analytical >= 72:
+        strengths.append(StrengthItem(code="S–01", title=f"Strong Logical & Conceptual Grasp ({analytical}%)", description="Concepts को रटने के बजाय तार्किक रूप से गहराई में समझने की मजबूत क्षमता।", tag="KEY STRENGTH"))
+    else:
+        strengths.append(StrengthItem(code="S–01", title=f"Practical Pattern Recognition ({analytical}%)", description="Real-world उदाहरणों और अभ्यास से कठिन विषयों को समझने की क्षमता।", tag="KEY STRENGTH"))
+    strengths.append(StrengthItem(code="S–02", title=f"Primary Career Drive: {top_career_label}", description=f"75-प्रश्न मूल्यांकन में {top_career_label} के प्रति स्पष्ट स्वाभाविक रुचि दर्ज हुई है।", tag="CAREER COMPASS"))
+    if self_correction >= 65:
+        strengths.append(StrengthItem(code="S–03", title=f"Feedback Receptivity & Growth ({self_correction}%)", description="कमियों को पहचानकर खुद को सुधारने की मानसिक तैयारी अच्छी है।", tag="RARE TRAIT"))
+    if risk_avg >= 68:
+        strengths.append(StrengthItem(code="S–04", title=f"Decisive Risk Ownership ({risk_avg}%)", description="अनिश्चित या दबाव की स्थिति में सोच-समझकर निर्णय लेने का आत्मविश्वास है।", tag="RARE TRAIT"))
+    if family_avg >= 72:
+        strengths.append(StrengthItem(code="S–05", title=f"Healthy Family Support Alignment ({family_avg}%)", description="परिवार के साथ अपेक्षाओं और करियर दिशा में सकारात्मक तालमेल मौजूद है।", tag="KEY STRENGTH"))
+    if emotional_control >= 68:
+        strengths.append(StrengthItem(code="S–06", title=f"Emotional Stability Under Stress ({emotional_control}%)", description="दबाव और असहमति की स्थितियों में मानसिक संतुलन बनाए रखने की क्षमता।", tag="KEY STRENGTH"))
+
+    # Dynamic Risks
+    risks: List[RiskItem] = []
+    if consistency < 65 or gap >= 25:
+        risks.append(RiskItem(code="R–01", title=f"Starter-vs-Finisher Execution Gap ({gap}%)", description=f"शुरुआती ऊर्जा ({idea_gen}%) की तुलना में अंतिम समापन ({task_comp_rate}%) कम है — 10th–12th और प्रतियोगी परीक्षाओं में यही मुख्य अवरोध बनता है।", severity="HIGH RISK" if gap >= 35 or consistency < 55 else "MEDIUM-HIGH"))
+    if discipline < 65:
+        risks.append(RiskItem(code="R–02", title=f"Self-Discipline & Distraction Vulnerability ({discipline}%)", description="अकेले अध्ययन के दौरान एकाग्रता बनाए रखने और मोबाइल/अन्य विकर्षणों से बचने हेतु दैनिक नियम आवश्यक हैं।", severity="HIGH RISK" if discipline < 50 else "MEDIUM-HIGH"))
+    if family_avg < 60:
+        risks.append(RiskItem(code="R–03", title=f"Family Comparison / Expectation Pressure ({100 - family_avg}%)", description="तुलना या अपेक्षाओं के अनकहे दबाव से निर्णय लेते समय झिझक या मानसिक तनाव महसूस होता है।", severity="MEDIUM-HIGH"))
+    if skill_avg < 65:
+        risks.append(RiskItem(code="R–04", title=f"Interest vs. Skill Execution Gap ({skill_avg}%)", description="लक्ष्य आकर्षक लगता है लेकिन संबंधित कौशल में नियमित अभ्यास और दक्षता बढ़ाने की आवश्यकता है।", severity="MEDIUM-HIGH"))
+    if emotional_control < 60:
+        risks.append(RiskItem(code="R–05", title=f"Stress & Critique Sensitivity ({emotional_control}%)", description="आलोचना या कठिन परिस्थितियों में आत्मविश्वास डगमगाने से बचाने हेतु EQ प्रशिक्षण उपयोगी है।", severity="MEDIUM"))
+    if not risks:
+        risks.append(RiskItem(code="R–01", title="Perfectionism / Peak Performance Pacing", description="आधार मजबूत है; उच्च लक्ष्य प्राप्त करने हेतु समय प्रबंधन (timed mocks) पर ध्यान केंद्रित रखें।", severity="MEDIUM"))
+
+    hidden_traits = [
+        f"Family Alignment Score: {family_avg}% — " + ("परिवार की अपेक्षाओं के साथ तुलना का दबाव महसूस होता है" if family_avg < 62 else "सहायक पारिवारिक वातावरण आत्मविश्वास बढ़ाता है"),
+        f"Execution Gap: {gap}% ({idea_gen}% Start → {task_comp_rate}% Completion)",
+        f"Skill-Interest Readiness: {skill_avg}% | Decision Ownership: {risk_avg}%"
+    ]
+
+    red_flags = [
+        RedFlagItem(severity="HIGH" if gap >= 30 else "MEDIUM", title=f"Execution Funnel Attrition ({gap}% Drop)", description=f"Idea/Start {idea_gen}% से Final Completion {task_comp_rate}% तक गिरावट — बिना daily habit structure के उच्च क्षमता भी औसत परिणाम दे सकती है।"),
+        RedFlagItem(severity="HIGH" if skill_avg < 55 or family_avg < 55 else "MEDIUM", title="Skill-Reality & Family Pressure Check", description=f"Career Skill Readiness {skill_avg}% और Family Alignment {family_avg}% — सही मार्गदर्शन से तनाव समाप्त होकर दिशा स्पष्ट होगी।")
+    ]
+
+    mindset_shifts = [
+        MindsetShift(avoid_quote="Interest नहीं है इसलिए नहीं करूँगा", adopt_quote="काम खत्म करना है — discipline के बाद result और interest दोनों आएंगे"),
+        MindsetShift(avoid_quote="मैं stuck हूँ, छोड़ देता हूँ", adopt_quote="मैं 3 अलग तरीके और structured steps try करूँगा"),
+        MindsetShift(avoid_quote="बाद में या कल से शुरू करूँगा", adopt_quote="आज 45 मिनट बिना मोबाइल के अभी पूरा करता हूँ"),
+    ]
+
+    action_plan = [
+        ActionPlanItem(frequency="DAILY", focus_area="45-Min Deep Work Block", action_steps="फोन दूसरे कमरे में रखकर बिना किसी रुकावट के 1 कठिन विषय/समस्या पर 45 min ध्यान।", purpose="Build Consistency"),
+        ActionPlanItem(frequency="DAILY", focus_area="Nightly Completion Audit", action_steps='"आज जो काम शुरू किया, क्या उसे 100% पूरा किया?" — सोने से पहले 5 min समीक्षा।', purpose="Finisher Identity"),
+        ActionPlanItem(frequency="WEEKLY", focus_area=f"{top_career_label} Skill Sprint", action_steps=f"सप्ताह में 2 घंटे {top_career_label} से जुड़े वास्तविक प्रोजेक्ट या प्रश्नों का अभ्यास।", purpose="Close Skill Gap"),
+        ActionPlanItem(frequency="WEEKLY", focus_area="Open Parent-Student Dialogue", action_steps="अंकों की तुलना के बजाय प्रयास, मानसिक शांति और अगले 30 दिनों के लक्ष्य पर 15 min चर्चा।", purpose="Emotional Balance"),
+    ]
+
+    letter_content = (
+        f"प्रिय {first_name} और अभिभावक: संपूर्ण {total_questions}-प्रश्नीय मनोवैज्ञानिक मूल्यांकन के आधार पर "
+        f"तार्किक क्षमता {analytical}%, निरंतरता (Consistency) {consistency}%, भावनात्मक संतुलन {emotional_control}%, "
+        f"और करियर झुकाव '{top_career_label}' ({skill_avg}% Skill Readiness) प्राप्त हुआ है। "
+        + (f"ध्यान देने योग्य मुख्य बिंदु {gap}% का Execution Gap है — अर्थात शुरुआत शानदार है लेकिन अंत तक टिकना बढ़ाना होगा। " if gap >= 25 else "आपकी निरंतरता और समापन क्षमता संतोषजनक है; अब लक्ष्य को और ऊँचा सेट करना है। ")
+        + "नियमित दैनिक दिनचर्या से शीर्ष परिणाम निश्चित हैं।"
+    )
+
+    student_prof = StudentProfile(
+        name=name, student_class=student_class, academic_score=academic_pct_str,
+        assessment_type="senior",
+        assessment_date=student_info.get("assessment_date", "2026"),
+        father_name=student_info.get("father_name", ""), father_occupation=father_occ,
+        father_qualification=student_info.get("father_qualification", ""),
+        mother_name=student_info.get("mother_name", ""), mother_occupation=mother_occ,
+        mother_qualification=student_info.get("mother_qualification", "")
+    )
+
+    report = EvaluationReport(
+        student=student_prof,
+        potential_rating=potential_rating,
+        consistency_risk=consistency_risk,
+        header_tagline=tagline,
+        learning_style=f"75-Point Cognitive & Career Map ({top_career_label})",
+        behaviour_pattern=f"Start {idea_gen}% → Completion {task_comp_rate}% · {consistency_risk}",
+        personality_title=f"{top_career_label} Profile — {potential_rating}",
+        personality_desc_hindi=personality_desc_hindi,
+        personality_quote="दिमाग और क्षमता के साथ-साथ काम को अंत तक पूरा करने की आदत ही असली सफलता तय करती है।",
+        performance=PerformanceSnapshot(
+            analytical_thinking=analytical, creativity=creativity,
+            consistency=consistency, discipline=discipline,
+            leadership_potential=leadership, emotional_control=emotional_control
+        ),
+        behaviour=BehaviourSnapshot(
+            start_enthusiasm=start_enthusiasm, task_completion=task_completion,
+            planning_strength=planning_strength, mid_task_follow_through=mid_task,
+            self_correction=self_correction, conflict_handling=conflict_handling
+        ),
+        hidden_traits=hidden_traits,
+        communication_style=[
+            f"Decision Style Score: {risk_avg}% | Conflict Resolution: {conflict_handling}%",
+            f"Self-Correction Readiness: {self_correction}%",
+            f"Family Communication Alignment: {family_avg}%"
+        ],
+        internal_dialogue="जब मेरा प्लान और दैनिक अनुशासन स्पष्ट होता है तो मैं किसी भी लक्ष्य को पा सकता हूँ",
+        strengths=strengths,
+        risks=risks,
+        execution_funnel=ExecutionFunnel(
+            idea_generation=idea_gen, planning_strategy=plan_strat,
+            initial_execution=init_exec, mid_task_follow_through=mid_follow,
+            task_completion_rate=task_comp_rate
+        ),
+        execution_quote=f"Ideation {idea_gen}% → Completion {task_comp_rate}% (Execution Gap: {gap}%).",
+        red_flags=red_flags,
+        mindset_shifts=mindset_shifts,
+        career_inclination_summary=career_summary,
+        best_fit_careers=best_fit[:5],
+        not_suitable_careers=["Misaligned repetitive roles without analytical/creative ownership", "Career paths chosen purely under social comparison"],
+        action_plan=action_plan,
+        final_verdict_quote="Quantified clarity across all 75 behavioral dimensions eliminates guesswork in career & study strategy.",
+        if_no_improvement=[f"Execution gap ({gap}%) बोर्ड और प्रतियोगी परीक्षाओं में तनाव बढ़ा सकता है", "बिना दैनिक अनुशासन के क्षमता का पूरा उपयोग नहीं हो पाएगा"],
+        if_corrected_now=[f"{top_career_label} में Top 5–10% प्रदर्शन संभव", "स्पष्ट करियर दिशा व आत्मविश्वास"],
+        personal_letter_student_name=first_name,
+        personal_letter_content=letter_content,
+        personal_letter_signoff="शुरुआत strong करो — और इस बार Finish भी करो।"
+    )
+
+    summary = {
+        "answered_count": answered_count,
+        "total_questions": total_questions,
+        "top_career": top_career_label,
+        "career_fit": [c.dict() for c in best_fit[:5]],
+        "section_scores": section_breakdown,
+        "scores": {
+            "academic": analytical,
+            "consistency": consistency,
+            "idea": idea_gen,
+            "completion": task_comp_rate,
+            "gap": gap,
+            "risk": consistency_risk
+        }
+    }
+    return report, summary

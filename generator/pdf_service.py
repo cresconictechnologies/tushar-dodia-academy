@@ -84,7 +84,26 @@ def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationRep
         "report_id": report_id
     }
     
-    responses = record.get("user_answers", {})
+    responses = record.get("user_answers", {}) or {}
+    meta = responses.get("__meta", {}) if isinstance(responses, dict) else {}
+    if isinstance(meta, dict):
+        if meta.get("last_year_score"):
+            student_info["academic_score"] = meta["last_year_score"]
+        if meta.get("father_name"):
+            student_info["father_name"] = meta["father_name"]
+        if meta.get("father_occupation"):
+            student_info["father_occupation"] = meta["father_occupation"]
+        if meta.get("father_qualification"):
+            student_info["father_qualification"] = meta["father_qualification"]
+        if meta.get("mother_name"):
+            student_info["mother_name"] = meta["mother_name"]
+        if meta.get("mother_occupation"):
+            student_info["mother_occupation"] = meta["mother_occupation"]
+        if meta.get("mother_qualification"):
+            student_info["mother_qualification"] = meta["mother_qualification"]
+
+    full_answered = sum(1 for k in responses if str(k).startswith(("j", "s")) and str(k)[1:].isdigit()) >= 8
+
     if tier == "junior":
         engine = JuniorScoringEngine()
         report = engine.evaluate(student_info, responses)
@@ -95,9 +114,14 @@ def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationRep
     # Calibrate exact metrics from submission
     report.student.name = student_name
     report.student.student_class = student_class
-    report.student.academic_score = f"{academic_pct}%"
+    if not (isinstance(meta, dict) and meta.get("last_year_score")):
+        report.student.academic_score = f"{academic_pct}%"
     report.student.assessment_date = created_at
     
+    if full_answered:
+        # Full 75/79-question evaluation already computed calibrated metrics, strengths, risks, careers & Hindi quotes
+        return report
+
     if "consistency_risk" in record:
         report.consistency_risk = record["consistency_risk"]
     

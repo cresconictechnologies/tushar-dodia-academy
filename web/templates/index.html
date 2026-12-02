@@ -423,28 +423,30 @@
 
         <div style="display: flex; gap: 14px; flex-wrap: wrap;">
           <button type="button" onclick="startAssessment('senior')" class="btn btn-primary" style="cursor: pointer;">
-            <i class="fa-solid fa-bolt"></i> Senior Diagnostic (Age 12–16)
+            <i class="fa-solid fa-bolt"></i> Senior Assessment · 75 Qs (Age 12–16)
           </button>
           <button type="button" onclick="startAssessment('junior')" class="btn btn-secondary" style="cursor: pointer;">
-            <i class="fa-solid fa-bolt"></i> Junior Diagnostic (Age 4–11)
+            <i class="fa-solid fa-bolt"></i> Junior Assessment · 79 Qs (Age 4–11)
           </button>
           <a href="/assessment" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
-            <i class="fa-solid fa-file-shield"></i> Explore 8-Page Audit Framework
+            <i class="fa-solid fa-file-shield"></i> Full Screen Assessment Mode
           </a>
         </div>
       </div>
 
-      <!-- Live Interactive Quiz Simulator Widget -->
+      <!-- Live Full Psychometric Assessment Widget -->
       <div id="quizSimulator" class="quiz-simulator-card">
+        <div id="quizToolbar" class="quiz-toolbar-row"></div>
         <div class="quiz-step-progress">
-          <span id="quizCategory">Academic &amp; Exam Management</span>
-          <span id="quizStepLabel">Question 1 of 5</span>
+          <span id="quizCategory">Loading Section...</span>
+          <span id="quizStepLabel">Question 1 of 75</span>
         </div>
         <div class="quiz-progress-bar-bg">
           <div id="quizProgressFill" class="quiz-progress-bar-fill"></div>
         </div>
-        <h3 id="quizTitle" class="quiz-question-title">Loading Interactive Diagnostic...</h3>
-        <p class="quiz-question-sub">Experience the evaluation matrix right now with 5 rapid behavioural scenarios.</p>
+        <div id="quizSectionNav" class="quiz-section-nav"></div>
+        <h3 id="quizTitle" class="quiz-question-title">Loading Complete Psychometric Battery...</h3>
+        <p id="quizSubLabel" class="quiz-question-sub">Complete all 75 Senior or 79 Junior questions with auto-save enabled for an accurate diagnostic report.</p>
 
         <div id="quizOptions" class="quiz-options-group">
           <!-- Populated by assessment.js -->

@@ -1,0 +1,5207 @@
+{
+  "junior": {
+    "title": "Psychometric Test - Junoir",
+    "total_questions": 79,
+    "sections": [
+      {
+        "id": "learning_style_cognitive_approach",
+        "title": "LEARNING STYLE & COGNITIVE APPROACH",
+        "count": 15,
+        "start_index": 0,
+        "end_index": 14
+      },
+      {
+        "id": "strength_and_weaknesses",
+        "title": "STRENGTH AND WEAKNESSES",
+        "count": 8,
+        "start_index": 15,
+        "end_index": 22
+      },
+      {
+        "id": "natural_strengths_talents",
+        "title": "NATURAL STRENGTHS / TALENTS",
+        "count": 18,
+        "start_index": 23,
+        "end_index": 40
+      },
+      {
+        "id": "emotional_behaviour",
+        "title": "EMOTIONAL BEHAVIOUR",
+        "count": 2,
+        "start_index": 41,
+        "end_index": 42
+      },
+      {
+        "id": "confidence_growth_mindset",
+        "title": "CONFIDENCE & GROWTH MINDSET",
+        "count": 18,
+        "start_index": 43,
+        "end_index": 60
+      },
+      {
+        "id": "behavior_social_patterns",
+        "title": "BEHAVIOR & SOCIAL PATTERNS",
+        "count": 18,
+        "start_index": 61,
+        "end_index": 78
+      }
+    ],
+    "questions": [
+      {
+        "id": "j1",
+        "form_id": "776898881",
+        "number": 1,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "When you learn something new, you prefer to:",
+        "options": [
+          {
+            "text": "A. Watch someone do it first",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Try it yourself immediately",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Listen to explanation carefully",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Read and understand quietly",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j2",
+        "form_id": "435463255",
+        "number": 2,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "learning_persistence",
+        "question": "If you don’t understand a topic in class:",
+        "options": [
+          {
+            "text": "A. Ask questions immediately",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try solving it again later",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ignore and move ahead",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ask a friend after class",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j3",
+        "form_id": "585983185",
+        "number": 3,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "You remember things better when:",
+        "options": [
+          {
+            "text": "A. You see diagrams or videos",
+            "style": "Visual"
+          },
+          {
+            "text": "B. You practice it yourself",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. You hear someone explain",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. You revise quietly",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j4",
+        "form_id": "1309928549",
+        "number": 4,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "learning_persistence",
+        "question": "When solving a difficult question:",
+        "options": [
+          {
+            "text": "A. Break it step by step",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try different methods",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Look for help",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Guess and move on",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j5",
+        "form_id": "253664448",
+        "number": 5,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "Which helps you learn fastest?",
+        "options": [
+          {
+            "text": "A. Visual examples",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Practice and repetition",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Discussion",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Reading",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j6",
+        "form_id": "2001271118",
+        "number": 6,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "learning_persistence",
+        "question": "When you make a mistake:",
+        "options": [
+          {
+            "text": "A. Check where you went wrong",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try again differently",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ask someone",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Leave it",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j7",
+        "form_id": "1033213146",
+        "number": 7,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "In a new subject, you:",
+        "options": [
+          {
+            "text": "A. Observe carefully",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Experiment",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Ask questions",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Read quietly",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j8",
+        "form_id": "296155060",
+        "number": 8,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "learning_persistence",
+        "question": "If given a project, you:",
+        "options": [
+          {
+            "text": "A. Plan before starting",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Start and figure out",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ask for guidance",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Do minimum required",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j9",
+        "form_id": "1154794187",
+        "number": 9,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "You focus best when:",
+        "options": [
+          {
+            "text": "A. Things are shown visually",
+            "style": "Visual"
+          },
+          {
+            "text": "B. You are actively doing",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Someone is explaining",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. You are alone",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j10",
+        "form_id": "1622568194",
+        "number": 10,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "When revising:",
+        "options": [
+          {
+            "text": "A. Use charts/notes",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Solve questions",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Explain to others",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Read again",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j11",
+        "form_id": "708197054",
+        "number": 11,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "learning_persistence",
+        "question": "When confused:",
+        "options": [
+          {
+            "text": "A. Analyze",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try randomly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ask",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Skip",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j12",
+        "form_id": "344468175",
+        "number": 12,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "You enjoy learning when:",
+        "options": [
+          {
+            "text": "A. It’s interesting to watch",
+            "style": "Visual"
+          },
+          {
+            "text": "B. It’s hands-on",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. It’s interactive",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. It’s quiet",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j13",
+        "form_id": "379187280",
+        "number": 13,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "Best way to remember:",
+        "options": [
+          {
+            "text": "A. Pictures",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Practice",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Talking",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Writing",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j14",
+        "form_id": "1879932088",
+        "number": 14,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "vark",
+        "question": "You prefer teachers who:",
+        "options": [
+          {
+            "text": "A. Show examples",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Give practice",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Explain clearly",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Give notes",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "j15",
+        "form_id": "928987079",
+        "number": 15,
+        "section_id": "learning_style_cognitive_approach",
+        "section": "LEARNING STYLE & COGNITIVE APPROACH",
+        "domain": "learning_persistence",
+        "question": "When learning something difficult:",
+        "options": [
+          {
+            "text": "A. Stay patient",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Keep trying",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Seek help",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j16",
+        "form_id": "1072638195",
+        "number": 16,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you start something new, you usually:",
+        "options": [
+          {
+            "text": "Stay consistent till completion",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Start strong but lose interest",
+            "score": 48,
+            "idea": 95,
+            "comp": 30
+          },
+          {
+            "text": "Need reminders to continue",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Often leave it midway",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j17",
+        "form_id": "1358551561",
+        "number": 17,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When facing a difficult task, you:",
+        "options": [
+          {
+            "text": "Break it into steps and solve it",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Try but feel stuck quickly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Delay starting it",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j18",
+        "form_id": "788016640",
+        "number": 18,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your study pattern is:",
+        "options": [
+          {
+            "text": "Highly disciplined",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Mostly consistent",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Irregular",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Last-minute driven",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j19",
+        "form_id": "1298001139",
+        "number": 19,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you make a mistake, you:",
+        "options": [
+          {
+            "text": "Analyze and correct it",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Feel bad but move on",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Ignore it",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Blame external factors",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j20",
+        "form_id": "360327592",
+        "number": 20,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your focus level during study is:",
+        "options": [
+          {
+            "text": "Deep and distraction-free",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Good but fluctuates",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Easily distracted",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Very poor",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j21",
+        "form_id": "1745741548",
+        "number": 21,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you don’t understand something, you:",
+        "options": [
+          {
+            "text": "Try different ways to learn",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Ask someone for help",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Leave it for later",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Skip it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j22",
+        "form_id": "414184057",
+        "number": 22,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your energy level for study is:",
+        "options": [
+          {
+            "text": "High and stable",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "High but inconsistent",
+            "score": 48,
+            "idea": 95,
+            "comp": 30
+          },
+          {
+            "text": "Low but manageable",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Very low",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j23",
+        "form_id": "309698669",
+        "number": 23,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your self-discipline is:",
+        "options": [
+          {
+            "text": "Very strong",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Moderate",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Weak",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Almost absent",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j24",
+        "form_id": "378407492",
+        "number": 24,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "What do you enjoy most in free time?",
+        "options": [
+          {
+            "text": "A. Solving puzzles",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Drawing/creating",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Talking with people",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Playing physical games",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j25",
+        "form_id": "2144676686",
+        "number": 25,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "People usually appreciate you for:",
+        "options": [
+          {
+            "text": "A. Smart thinking",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creativity",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Friendly nature",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Energy",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j26",
+        "form_id": "909835530",
+        "number": 26,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You feel most excited when:",
+        "options": [
+          {
+            "text": "A. Solving something tricky",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creating something new",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Being with friends",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Playing actively",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j27",
+        "form_id": "39120153",
+        "number": 27,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "Which activity feels easy to you",
+        "options": [
+          {
+            "text": "A. Logical problems",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Art/Design",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Communication",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Sports",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j28",
+        "form_id": "311469136",
+        "number": 28,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You like tasks where you can",
+        "options": [
+          {
+            "text": "A. Think deeply",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Imagine",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Interact",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Move",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j29",
+        "form_id": "1890704409",
+        "number": 29,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "What do you choose first?",
+        "options": [
+          {
+            "text": "A. brain games",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creative craft & drawing",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Group activity",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Outdoor play",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j30",
+        "form_id": "1654629760",
+        "number": 30,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You enjoy challenges that:",
+        "options": [
+          {
+            "text": "A. Test your thinking",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Use creativity",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Involve people",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Need physical effort",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j31",
+        "form_id": "1897062264",
+        "number": 31,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "When bored, you:",
+        "options": [
+          {
+            "text": "A. Solve something",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Create something",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Call someone",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Move/play",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j32",
+        "form_id": "1391190348",
+        "number": 32,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You are naturally good at:",
+        "options": [
+          {
+            "text": "A. Understanding concepts",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Designing/creating",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Managing friendships",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Physical activity",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j33",
+        "form_id": "825491001",
+        "number": 33,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You prefer:",
+        "options": [
+          {
+            "text": "A. Mental challenge",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creative work",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Social interaction",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Action",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j34",
+        "form_id": "1228955623",
+        "number": 34,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You like learning about:",
+        "options": [
+          {
+            "text": "A. Facts & logic",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Art & ideas",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. People & stories",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Sports & activity",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j35",
+        "form_id": "900763927",
+        "number": 35,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "What gives you satisfaction?",
+        "options": [
+          {
+            "text": "A. Solving correctly",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creating something",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Helping others",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Winning physically",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j36",
+        "form_id": "415145753",
+        "number": 36,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "Your strength in class is:",
+        "options": [
+          {
+            "text": "A. Problem-solving",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creativity",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Participation",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Activity",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j37",
+        "form_id": "803079275",
+        "number": 37,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You feel confident when:",
+        "options": [
+          {
+            "text": "A. Answering logically",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Showing creativity",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Talking with others",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Playing",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j38",
+        "form_id": "399463256",
+        "number": 38,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "Others come to you for:",
+        "options": [
+          {
+            "text": "A. Help in studies",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creative ideas",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Support/talk",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Games",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j39",
+        "form_id": "421788544",
+        "number": 39,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You enjoy working:",
+        "options": [
+          {
+            "text": "A. Alone thinking",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creating freely",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. With people",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Actively",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j40",
+        "form_id": "1029201629",
+        "number": 40,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "Your favorite type of success:",
+        "options": [
+          {
+            "text": "A. Solving tough question",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creating something unique",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Making people happy",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Winning a game",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j41",
+        "form_id": "1034742960",
+        "number": 41,
+        "section_id": "natural_strengths_talents",
+        "section": "NATURAL STRENGTHS / TALENTS",
+        "domain": "talents",
+        "question": "You feel most “yourself” when:",
+        "options": [
+          {
+            "text": "A. Thinking",
+            "talent": "Analytical"
+          },
+          {
+            "text": "B. Creating",
+            "talent": "Creative"
+          },
+          {
+            "text": "C. Connecting",
+            "talent": "Social"
+          },
+          {
+            "text": "D. Acting",
+            "talent": "Physical"
+          }
+        ]
+      },
+      {
+        "id": "j42",
+        "form_id": "1403851368",
+        "number": 42,
+        "section_id": "emotional_behaviour",
+        "section": "EMOTIONAL BEHAVIOUR",
+        "domain": "emotional_intelligence",
+        "question": "When you receive criticism, you:",
+        "options": [
+          {
+            "text": "A. Reflect and try to improve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel upset but eventually accept it",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Defend yourself immediately",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j43",
+        "form_id": "378321308",
+        "number": 43,
+        "section_id": "emotional_behaviour",
+        "section": "EMOTIONAL BEHAVIOUR",
+        "domain": "emotional_intelligence",
+        "question": "If someone around you is upset, you:",
+        "options": [
+          {
+            "text": "A. Try to understand and support them",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Offer help if they ask",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel uncomfortable and stay away",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore it—it’s not your concern",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j44",
+        "form_id": "331160631",
+        "number": 44,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When you fail at something:",
+        "options": [
+          {
+            "text": "A. Try again",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel bad but retry later",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Avoid it",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j45",
+        "form_id": "1786125301",
+        "number": 45,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When something is difficult:",
+        "options": [
+          {
+            "text": "A. Keep trying",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Ask help",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Leave it",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Get frustrated",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j46",
+        "form_id": "323181004",
+        "number": 46,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When someone is better than you:",
+        "options": [
+          {
+            "text": "A. Learn from them",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel competitive",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel discouraged",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j47",
+        "form_id": "1872967408",
+        "number": 47,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When you improve:",
+        "options": [
+          {
+            "text": "A. Feel proud",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel relieved",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel normal",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Don’t notice",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j48",
+        "form_id": "1293946676",
+        "number": 48,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "You believe ability can:",
+        "options": [
+          {
+            "text": "A. Improve with effort",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Improve slowly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Stay same",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Not sure",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j49",
+        "form_id": "1366114980",
+        "number": 49,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When you get feedback:",
+        "options": [
+          {
+            "text": "A. Accept and improve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Listen but unsure",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ignore",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Feel bad",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j50",
+        "form_id": "689885808",
+        "number": 50,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When trying new things:",
+        "options": [
+          {
+            "text": "A. Excited",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Nervous but try",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Avoid",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Wait",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j51",
+        "form_id": "1565329929",
+        "number": 51,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When you make mistakes:",
+        "options": [
+          {
+            "text": "A. Learn",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel bad",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Hide",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j52",
+        "form_id": "2013567543",
+        "number": 52,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "Your confidence depends on:",
+        "options": [
+          {
+            "text": "A. Effort",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Results",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Others’ opinion",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Mood",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j53",
+        "form_id": "1510761891",
+        "number": 53,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When you lose:",
+        "options": [
+          {
+            "text": "A. Try again",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel upset",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Quit",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j54",
+        "form_id": "1324975924",
+        "number": 54,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "You prefer:",
+        "options": [
+          {
+            "text": "A. Challenge",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Medium work",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Easy work",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. No work",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j55",
+        "form_id": "675335909",
+        "number": 55,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When stuck:",
+        "options": [
+          {
+            "text": "A. Keep trying",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Ask",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Stop",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Distract",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j56",
+        "form_id": "241783669",
+        "number": 56,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "You think success comes from:",
+        "options": [
+          {
+            "text": "A. Practice",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Luck",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Talent",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Help",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j57",
+        "form_id": "2113911581",
+        "number": 57,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When others judge you:",
+        "options": [
+          {
+            "text": "A. Stay confident",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel affected",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Avoid",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j58",
+        "form_id": "342084501",
+        "number": 58,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "You feel confident when:",
+        "options": [
+          {
+            "text": "A. Prepared",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Supported",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Lucky",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Relaxed",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j59",
+        "form_id": "1247147925",
+        "number": 59,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When you achieve something:",
+        "options": [
+          {
+            "text": "A. Feel motivated",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel happy",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel normal",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Move on",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j60",
+        "form_id": "809343524",
+        "number": 60,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "You believe you can:",
+        "options": [
+          {
+            "text": "A. Improve anything",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Improve some things",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Not improve much",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Not sure",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j61",
+        "form_id": "1860639284",
+        "number": 61,
+        "section_id": "confidence_growth_mindset",
+        "section": "CONFIDENCE & GROWTH MINDSET",
+        "domain": "growth_mindset",
+        "question": "When facing failure again:",
+        "options": [
+          {
+            "text": "A. Try again",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try differently",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Avoid",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Delay",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j62",
+        "form_id": "1295104193",
+        "number": 62,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "In a group, you usually:",
+        "options": [
+          {
+            "text": "A. Lead",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Support",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Observe",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Stay quiet",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j63",
+        "form_id": "360545588",
+        "number": 63,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When conflict happens:",
+        "options": [
+          {
+            "text": "A. Solve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Avoid",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. React",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ask help",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j64",
+        "form_id": "1178186371",
+        "number": 64,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When someone disagrees:",
+        "options": [
+          {
+            "text": "A. Discuss",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Accept",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Argue",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Stay silent",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j65",
+        "form_id": "1339480723",
+        "number": 65,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When working in a team:",
+        "options": [
+          {
+            "text": "A. Take responsibility",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Do your part",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Depend on others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Stay passive",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j66",
+        "form_id": "1858752003",
+        "number": 66,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "If someone is upset:",
+        "options": [
+          {
+            "text": "A. Help",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Stay nearby",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ignore",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Feel uncomfortable",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j67",
+        "form_id": "1905210110",
+        "number": 67,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When meeting new people:",
+        "options": [
+          {
+            "text": "A. Confident",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Friendly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Shy",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Quiet",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j68",
+        "form_id": "130378945",
+        "number": 68,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "If someone breaks rules:",
+        "options": [
+          {
+            "text": "A. Correct",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Ignore",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Join",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Report",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j69",
+        "form_id": "1281228854",
+        "number": 69,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When sharing:",
+        "options": [
+          {
+            "text": "A. Freely",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Selectively",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Rarely",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j70",
+        "form_id": "1029520693",
+        "number": 70,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When attention is on you:",
+        "options": [
+          {
+            "text": "A. Enjoy",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Manage",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel nervous",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j71",
+        "form_id": "313224644",
+        "number": 71,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When helping others:",
+        "options": [
+          {
+            "text": "A. Proactive",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. If asked",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Rare",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j72",
+        "form_id": "518646207",
+        "number": 72,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When your idea is rejected:",
+        "options": [
+          {
+            "text": "A. Improve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Accept",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel bad",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Withdraw",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j73",
+        "form_id": "129523087",
+        "number": 73,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "In friendships:",
+        "options": [
+          {
+            "text": "A. Loyal",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Friendly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Selective",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Reserved",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j74",
+        "form_id": "1291402780",
+        "number": 74,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When rules are strict:",
+        "options": [
+          {
+            "text": "A. Follow",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Question",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Break",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j75",
+        "form_id": "1319162086",
+        "number": 75,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When someone needs help:",
+        "options": [
+          {
+            "text": "A. Offer",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Wait",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Ignore",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j76",
+        "form_id": "1431687906",
+        "number": 76,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When leading:",
+        "options": [
+          {
+            "text": "A. Guide",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Manage",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Hesitate",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j77",
+        "form_id": "897773857",
+        "number": 77,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When others succeed:",
+        "options": [
+          {
+            "text": "A. Appreciate",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Accept",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Compare",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j78",
+        "form_id": "2034851262",
+        "number": 78,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "When you feel left out:",
+        "options": [
+          {
+            "text": "A. Join",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Wait",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Withdraw",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "j79",
+        "form_id": "373819331",
+        "number": 79,
+        "section_id": "behavior_social_patterns",
+        "section": "BEHAVIOR & SOCIAL PATTERNS",
+        "domain": "social_behavior",
+        "question": "You prefer:",
+        "options": [
+          {
+            "text": "A. Leading",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Supporting",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Observing",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Staying alone",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      }
+    ]
+  },
+  "senior": {
+    "title": "Psychometric Test - Senior",
+    "total_questions": 75,
+    "sections": [
+      {
+        "id": "logical_intelligence",
+        "title": "LOGICAL INTELLIGENCE",
+        "count": 15,
+        "start_index": 0,
+        "end_index": 14
+      },
+      {
+        "id": "strength_and_weaknesses",
+        "title": "STRENGTH AND WEAKNESSES",
+        "count": 15,
+        "start_index": 15,
+        "end_index": 29
+      },
+      {
+        "id": "family_influence",
+        "title": "FAMILY INFLUENCE",
+        "count": 10,
+        "start_index": 30,
+        "end_index": 39
+      },
+      {
+        "id": "risk_and_decision_making",
+        "title": "RISK AND DECISION MAKING",
+        "count": 15,
+        "start_index": 40,
+        "end_index": 54
+      },
+      {
+        "id": "career_inclination",
+        "title": "CAREER INCLINATION",
+        "count": 10,
+        "start_index": 55,
+        "end_index": 64
+      },
+      {
+        "id": "emotional_intelligence",
+        "title": "EMOTIONAL INTELLIGENCE",
+        "count": 5,
+        "start_index": 65,
+        "end_index": 69
+      },
+      {
+        "id": "interest_and_skill_gap_analysis",
+        "title": "INTEREST AND SKILL GAP ANALYSIS",
+        "count": 5,
+        "start_index": 70,
+        "end_index": 74
+      }
+    ],
+    "questions": [
+      {
+        "id": "s1",
+        "form_id": "776898881",
+        "number": 1,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "In a group setting, you usually:",
+        "options": [
+          {
+            "text": "Take the lead and guide others",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Observe and speak when needed",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Support others quietly",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid involvement",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "form_id": "435463255",
+        "number": 2,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "When making decisions, you rely more on:",
+        "options": [
+          {
+            "text": "Logic and facts",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Gut feeling",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Advice from others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Whatever feels easiest",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "form_id": "585983185",
+        "number": 3,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "When plans suddenly change, you:",
+        "options": [
+          {
+            "text": "Adapt quickly",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Feel uncomfortable but adjust",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Get stressed",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid the situation",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "form_id": "1309928549",
+        "number": 4,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "You feel most productive when:",
+        "options": [
+          {
+            "text": "You have clear structure",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "You have freedom",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "You are working with others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "There is pressure/deadline",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "form_id": "253664448",
+        "number": 5,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "In conflicts, you tend to:",
+        "options": [
+          {
+            "text": "Confront directly",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Try to resolve calmly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Avoid confrontation",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Agree to end it quickly",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "form_id": "2001271118",
+        "number": 6,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "You prefer working:",
+        "options": [
+          {
+            "text": "Independently",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "In small groups",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "In large teams",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Depends on mood",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "form_id": "1033213146",
+        "number": 7,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "When facing failure, your first reaction is:",
+        "options": [
+          {
+            "text": "Analyze and improve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Feel bad but recover",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Lose confidence",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Blame external factors",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s8",
+        "form_id": "32704492",
+        "number": 8,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "You are more driven by:",
+        "options": [
+          {
+            "text": "Goals and achievement",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Passion and interest",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Recognition from others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Comfort and security",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s9",
+        "form_id": "1127033407",
+        "number": 9,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "When given responsibility, you:",
+        "options": [
+          {
+            "text": "Take it seriously and lead",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Do your part properly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Feel pressured",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Try to avoid it",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s10",
+        "form_id": "1188261449",
+        "number": 10,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "Your communication style is:",
+        "options": [
+          {
+            "text": "Direct and clear",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Thoughtful and measured",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Friendly and expressive",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Reserved",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s11",
+        "form_id": "1635043577",
+        "number": 11,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "You handle stress by:",
+        "options": [
+          {
+            "text": "Taking action",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Thinking deeply",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Talking to someone",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoiding the issue",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s12",
+        "form_id": "58495233",
+        "number": 12,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "You prefer tasks that are:",
+        "options": [
+          {
+            "text": "Challenging and complex",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Interesting and creative",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Simple and clear",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Easy and quick",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s13",
+        "form_id": "360260688",
+        "number": 13,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "When working on long-term goals, you:",
+        "options": [
+          {
+            "text": "Stay consistent",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Start strong but lose track",
+            "score": 48,
+            "idea": 95,
+            "comp": 30
+          },
+          {
+            "text": "Need external motivation",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Often give up midway",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s14",
+        "form_id": "492056652",
+        "number": 14,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "You are more comfortable with:",
+        "options": [
+          {
+            "text": "Taking risks",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Balanced decisions",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Playing safe",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoiding decisions",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s15",
+        "form_id": "1311260765",
+        "number": 15,
+        "section_id": "logical_intelligence",
+        "section": "LOGICAL INTELLIGENCE",
+        "domain": "logical_intelligence",
+        "question": "People usually describe you as:",
+        "options": [
+          {
+            "text": "Confident and assertive",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Calm and thoughtful",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Friendly and supportive",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Quiet and reserved",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s16",
+        "form_id": "1072638195",
+        "number": 16,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you start something new, you usually:",
+        "options": [
+          {
+            "text": "Stay consistent till completion",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Start strong but lose interest",
+            "score": 48,
+            "idea": 95,
+            "comp": 30
+          },
+          {
+            "text": "Need reminders to continue",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Often leave it midway",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s17",
+        "form_id": "1358551561",
+        "number": 17,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When facing a difficult task, you:",
+        "options": [
+          {
+            "text": "Break it into steps and solve it",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Try but feel stuck quickly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Delay starting it",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s18",
+        "form_id": "788016640",
+        "number": 18,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your study/work pattern is:",
+        "options": [
+          {
+            "text": "Highly disciplined",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Mostly consistent",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Irregular",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Last-minute driven",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s19",
+        "form_id": "1298001139",
+        "number": 19,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you make a mistake, you:",
+        "options": [
+          {
+            "text": "Analyze and correct it",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Feel bad but move on",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Ignore it",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Blame external factors",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s20",
+        "form_id": "946661488",
+        "number": 20,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "You handle criticism by:",
+        "options": [
+          {
+            "text": "Accepting and improving",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Thinking about it deeply",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Feeling hurt",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Rejecting it",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s21",
+        "form_id": "360327592",
+        "number": 21,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your focus level during work is:",
+        "options": [
+          {
+            "text": "Deep and distraction-free",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Good but fluctuates",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Easily distracted",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Very poor",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s22",
+        "form_id": "54101988",
+        "number": 22,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you have multiple tasks, you:",
+        "options": [
+          {
+            "text": "Prioritize and complete efficiently",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Try doing everything together",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Get confused",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid starting",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s23",
+        "form_id": "1424829705",
+        "number": 23,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your biggest challenge is:",
+        "options": [
+          {
+            "text": "Overthinking",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Lack of consistency",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Fear of failure",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Lack of clarity",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s24",
+        "form_id": "1745741548",
+        "number": 24,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When you don’t understand something, you:",
+        "options": [
+          {
+            "text": "Try different ways to learn",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Ask someone for help",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Leave it for later",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Skip it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s25",
+        "form_id": "414184057",
+        "number": 25,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your energy level for work/study is:",
+        "options": [
+          {
+            "text": "High and stable",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "High but inconsistent",
+            "score": 48,
+            "idea": 95,
+            "comp": 30
+          },
+          {
+            "text": "Low but manageable",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Very low",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s26",
+        "form_id": "614971573",
+        "number": 26,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When given a deadline, you:",
+        "options": [
+          {
+            "text": "Finish well before time",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Complete on time",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Rush at the last moment",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Miss it",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s27",
+        "form_id": "1665966048",
+        "number": 27,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "You handle pressure by:",
+        "options": [
+          {
+            "text": "Performing better",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Managing somehow",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Feeling stressed",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoiding responsibility",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s28",
+        "form_id": "309698669",
+        "number": 28,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "Your self-discipline is:",
+        "options": [
+          {
+            "text": "Very strong",
+            "score": 95,
+            "idea": 88,
+            "comp": 94
+          },
+          {
+            "text": "Moderate",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Weak",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Almost absent",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s29",
+        "form_id": "1667013022",
+        "number": 29,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "When working alone, you:",
+        "options": [
+          {
+            "text": "Stay fully productive",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Work but get distracted",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Struggle to stay focused",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Do very little",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s30",
+        "form_id": "1779597014",
+        "number": 30,
+        "section_id": "strength_and_weaknesses",
+        "section": "STRENGTH AND WEAKNESSES",
+        "domain": "execution_habits",
+        "question": "What describes you best?",
+        "options": [
+          {
+            "text": "Consistent and reliable",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Capable but inconsistent",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Potential but undisciplined",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Unclear and directionless",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s31",
+        "form_id": "515020847",
+        "number": 31,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "When making important career decisions, you:",
+        "options": [
+          {
+            "text": "Decide independently after considering all factors",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Discuss with family but make your own decision",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Mostly follow family suggestions",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Completely depend on family decisions",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s32",
+        "form_id": "2053291576",
+        "number": 32,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "Your family's expectations about your career are:",
+        "options": [
+          {
+            "text": "Clear and aligned with your interests",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Somewhat clear but not fully aligned",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Different from what you want",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Unclear or confusing",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s33",
+        "form_id": "1311328768",
+        "number": 33,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "When your opinion differs from your family, you:",
+        "options": [
+          {
+            "text": "Express it confidently",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Try to explain but adjust if needed",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Hesitate to express",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid expressing at all",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s34",
+        "form_id": "491458476",
+        "number": 34,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "Your motivation to succeed is driven by:",
+        "options": [
+          {
+            "text": "Personal goals",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Both self and family expectations",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Mainly family expectations",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "External pressure without clarity",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s35",
+        "form_id": "672071690",
+        "number": 35,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "If you fail in something important, your family:",
+        "options": [
+          {
+            "text": "Supports and motivates you",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Understands but expects improvement",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Shows disappointment",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Creates pressure or comparison",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s36",
+        "form_id": "1902716085",
+        "number": 36,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "How often do you feel compared to others (relatives, friends)?",
+        "options": [
+          {
+            "text": "Rarely or never",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Sometimes",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Often",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Very frequently",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s37",
+        "form_id": "1195599479",
+        "number": 37,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "Your freedom to choose your career path is:",
+        "options": [
+          {
+            "text": "Complete freedom",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Freedom with guidance",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Limited freedom",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Almost no freedom",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s38",
+        "form_id": "185923281",
+        "number": 38,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "When thinking about your future, you feel:",
+        "options": [
+          {
+            "text": "Confident and clear",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Slightly unsure but positive",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Confused",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Pressured and anxious",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s39",
+        "form_id": "1346999170",
+        "number": 39,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "Your family environment is:",
+        "options": [
+          {
+            "text": "Supportive and understanding",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Generally supportive with some pressure",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Strict and expectation-driven",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Highly pressurizing",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s40",
+        "form_id": "1511896626",
+        "number": 40,
+        "section_id": "family_influence",
+        "section": "FAMILY INFLUENCE",
+        "domain": "family_influence",
+        "question": "If given full independence, you would: [ keeping in mind what you or your parents have decided now]",
+        "options": [
+          {
+            "text": "Still choose the same path",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Make some changes",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Choose something different",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Not sure what to choose",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s41",
+        "form_id": "936960634",
+        "number": 41,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "When faced with an uncertain opportunity, you:",
+        "options": [
+          {
+            "text": "Take calculated risk after analysis",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Take the risk if it feels right",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Avoid unless fully safe",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Ignore it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s42",
+        "form_id": "1176059108",
+        "number": 42,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "Your decision-making style is:",
+        "options": [
+          {
+            "text": "Quick and logical",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Slow but thoughtful",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Dependent on others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Confused and delayed",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s43",
+        "form_id": "211784640",
+        "number": 43,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "When you have to choose between safe and risky options:",
+        "options": [
+          {
+            "text": "Choose risk with planning",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Balance both",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Prefer safety",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid deciding",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s44",
+        "form_id": "2096438815",
+        "number": 44,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "When under pressure, you:",
+        "options": [
+          {
+            "text": "Perform better",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Manage somehow",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Feel stressed",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Shut down",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s45",
+        "form_id": "1921608420",
+        "number": 45,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "You regret decisions mostly because:",
+        "options": [
+          {
+            "text": "Over-analysis",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Emotional choices",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Listening to others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Not deciding at all",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s46",
+        "form_id": "1010062187",
+        "number": 46,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "When trying something new, you:",
+        "options": [
+          {
+            "text": "Jump in and learn",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Prepare first",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Wait and watch others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid trying",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s47",
+        "form_id": "1038252165",
+        "number": 47,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "If a decision has no clear answer, you:",
+        "options": [
+          {
+            "text": "Take responsibility and decide",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Take time but decide",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Ask others to decide",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoid the situation",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s48",
+        "form_id": "1683344447",
+        "number": 48,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "Your approach to failure is:",
+        "options": [
+          {
+            "text": "Learn and retry",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Retry with hesitation",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Avoid similar risks",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Blame situation",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s49",
+        "form_id": "1106082517",
+        "number": 49,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "When you have multiple options, you:",
+        "options": [
+          {
+            "text": "Compare and choose logically",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Go with instinct",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Get confused",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Delay decision",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s50",
+        "form_id": "165429376",
+        "number": 50,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "Your comfort with uncertainty is:",
+        "options": [
+          {
+            "text": "High",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Moderate",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Low",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Very low",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s51",
+        "form_id": "2132379078",
+        "number": 51,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "You prefer decisions that are:",
+        "options": [
+          {
+            "text": "Challenging and growth-oriented",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Balanced",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Safe and predictable",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoidable",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s52",
+        "form_id": "1113527583",
+        "number": 52,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "When others disagree with your decision, you:",
+        "options": [
+          {
+            "text": "Stand by your choice",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Re-evaluate calmly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Doubt yourself",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Change decision quickly",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s53",
+        "form_id": "1434397420",
+        "number": 53,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "You take responsibility for outcomes:",
+        "options": [
+          {
+            "text": "Fully",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Mostly",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Partially",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Rarely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s54",
+        "form_id": "439258059",
+        "number": 54,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "In risky situations, you focus on:",
+        "options": [
+          {
+            "text": "Potential gain",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Both gain and loss",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Possible loss",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Avoiding involvement",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s55",
+        "form_id": "970259840",
+        "number": 55,
+        "section_id": "risk_and_decision_making",
+        "section": "RISK AND DECISION MAKING",
+        "domain": "risk_decision",
+        "question": "Overall, you are:",
+        "options": [
+          {
+            "text": "Decisive and confident",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "Careful but capable",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "Hesitant",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "Indecisive",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s56",
+        "form_id": "256197040",
+        "number": 56,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "Which type of work excites you the most?",
+        "options": [
+          {
+            "text": "A. Solving complex problems",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Managing people or leading teams",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Creating or designing something new",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Helping or guiding others",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s57",
+        "form_id": "419476997",
+        "number": 57,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "You would prefer a career where:",
+        "options": [
+          {
+            "text": "A. Results are based on logic and accuracy",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. You influence decisions and people",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. You can express creativity freely",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. You make a meaningful impact on lives",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s58",
+        "form_id": "557447482",
+        "number": 58,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "In a group project, you naturally take the role of:",
+        "options": [
+          {
+            "text": "A. Analyst (data, research, logic)",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Leader (decision-maker, coordinator)",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Creator (ideas, presentation, innovation)",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Supporter (ensuring everyone is aligned)",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s59",
+        "form_id": "1185745184",
+        "number": 59,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "Which environment suits you best?",
+        "options": [
+          {
+            "text": "A. Structured and organized",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Dynamic and fast-paced",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Flexible and creative",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Stable and people-oriented",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s60",
+        "form_id": "1555317116",
+        "number": 60,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "What motivates you more?",
+        "options": [
+          {
+            "text": "A. Solving difficult challenges",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Recognition and leadership",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Freedom to innovate",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Helping others succeed",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s61",
+        "form_id": "643008056",
+        "number": 61,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "Which task would you enjoy the most?",
+        "options": [
+          {
+            "text": "A. Analyzing financial data",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Leading a team meeting",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Designing a campaign or concept",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Mentoring someone",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s62",
+        "form_id": "702476329",
+        "number": 62,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "How do you prefer to make decisions?",
+        "options": [
+          {
+            "text": "A. Based on facts and data",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Based on impact and outcomes",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Based on intuition and ideas",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Based on people’s needs",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s63",
+        "form_id": "889234538",
+        "number": 63,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "What kind of problems do you like solving?",
+        "options": [
+          {
+            "text": "A. Logical and technical",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Strategic and business-related",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Creative and open-ended",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Human or emotional",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s64",
+        "form_id": "1767447387",
+        "number": 64,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "Which career path sounds most appealing?",
+        "options": [
+          {
+            "text": "A. Finance / Analytics / Tech",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Management / Business / Entrepreneurship",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Design / Media / Content",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Psychology / Teaching / Social work",
+            "career": "Helping & Teaching"
+          },
+          {
+            "text": "E. Sports / games",
+            "career": "Sports & Athletics"
+          }
+        ]
+      },
+      {
+        "id": "s65",
+        "form_id": "1253178055",
+        "number": 65,
+        "section_id": "career_inclination",
+        "section": "CAREER INCLINATION",
+        "domain": "career_inclination",
+        "question": "What do you value most in a career?",
+        "options": [
+          {
+            "text": "A. Stability and expertise",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Growth and authority",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Freedom and expression",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Purpose and impact",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "s66",
+        "form_id": "1403851368",
+        "number": 66,
+        "section_id": "emotional_intelligence",
+        "section": "EMOTIONAL INTELLIGENCE",
+        "domain": "emotional_intelligence",
+        "question": "When you receive criticism, you:",
+        "options": [
+          {
+            "text": "A. Reflect and try to improve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel upset but eventually accept it",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Defend yourself immediately",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore it completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s67",
+        "form_id": "179152825",
+        "number": 67,
+        "section_id": "emotional_intelligence",
+        "section": "EMOTIONAL INTELLIGENCE",
+        "domain": "emotional_intelligence",
+        "question": "When you are under stress, you:",
+        "options": [
+          {
+            "text": "A. Stay calm and manage it step-by-step",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel pressured but still function",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Get overwhelmed easily",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid the situation",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s68",
+        "form_id": "378321308",
+        "number": 68,
+        "section_id": "emotional_intelligence",
+        "section": "EMOTIONAL INTELLIGENCE",
+        "domain": "emotional_intelligence",
+        "question": "If someone around you is upset, you:",
+        "options": [
+          {
+            "text": "A. Try to understand and support them",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Offer help if they ask",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel uncomfortable and stay away",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore it—it’s not your concern",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s69",
+        "form_id": "1819537648",
+        "number": 69,
+        "section_id": "emotional_intelligence",
+        "section": "EMOTIONAL INTELLIGENCE",
+        "domain": "emotional_intelligence",
+        "question": "When things don’t go your way, you:",
+        "options": [
+          {
+            "text": "A. Adapt and look for alternatives",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel frustrated but continue",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Blame circumstances or others",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Give up quickly",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s70",
+        "form_id": "177389055",
+        "number": 70,
+        "section_id": "emotional_intelligence",
+        "section": "EMOTIONAL INTELLIGENCE",
+        "domain": "emotional_intelligence",
+        "question": "During an argument, you tend to:",
+        "options": [
+          {
+            "text": "A. Stay calm and listen",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Express your point but stay respectful",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Get emotional or reactive",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Avoid confrontation completely",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s71",
+        "form_id": "1642857498",
+        "number": 71,
+        "section_id": "interest_and_skill_gap_analysis",
+        "section": "INTEREST AND SKILL GAP ANALYSIS",
+        "domain": "skill_gap",
+        "question": "You are interested in a career mainly because:",
+        "options": [
+          {
+            "text": "A. I’m genuinely good at related skills",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. I enjoy it and perform reasonably well",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. I like it, but I struggle with required skills",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. It sounds attractive, but I haven’t tried it",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s72",
+        "form_id": "2051529383",
+        "number": 72,
+        "section_id": "interest_and_skill_gap_analysis",
+        "section": "INTEREST AND SKILL GAP ANALYSIS",
+        "domain": "skill_gap",
+        "question": "When you face difficulty in a subject related to your career choice, you:",
+        "options": [
+          {
+            "text": "A. Work harder and improve",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try but progress is slow",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Avoid it and focus on easier areas",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Lose interest quickly",
+            "score": 48,
+            "idea": 95,
+            "comp": 30
+          }
+        ]
+      },
+      {
+        "id": "s73",
+        "form_id": "105101316",
+        "number": 73,
+        "section_id": "interest_and_skill_gap_analysis",
+        "section": "INTEREST AND SKILL GAP ANALYSIS",
+        "domain": "skill_gap",
+        "question": "Your performance in your preferred career-related subjects is",
+        "options": [
+          {
+            "text": "A. Consistently strong",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Average but manageable",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Below average despite effort",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Uncertain / not tested yet",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s74",
+        "form_id": "730430670",
+        "number": 74,
+        "section_id": "interest_and_skill_gap_analysis",
+        "section": "INTEREST AND SKILL GAP ANALYSIS",
+        "domain": "skill_gap",
+        "question": "You choose career options based on:",
+        "options": [
+          {
+            "text": "A. Strengths and proven ability",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Interest + some ability",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Mostly interest, ignoring weaknesses",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. External factors (money, status, pressure)",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "s75",
+        "form_id": "1873594292",
+        "number": 75,
+        "section_id": "interest_and_skill_gap_analysis",
+        "section": "INTEREST AND SKILL GAP ANALYSIS",
+        "domain": "skill_gap",
+        "question": "If your dream career requires skills you currently lack, you:",
+        "options": [
+          {
+            "text": "A. Actively work to build them",
+            "score": 92,
+            "idea": 88,
+            "comp": 90
+          },
+          {
+            "text": "B. Try occasionally",
+            "score": 68,
+            "idea": 82,
+            "comp": 62
+          },
+          {
+            "text": "C. Feel discouraged and doubt yourself",
+            "score": 40,
+            "idea": 70,
+            "comp": 36
+          },
+          {
+            "text": "D. Ignore the gap and hope it works out",
+            "score": 22,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      }
+    ]
+  }
+}

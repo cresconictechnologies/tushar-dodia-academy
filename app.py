@@ -27,6 +27,7 @@ if str(BASE_DIR) not in sys.path:
 
 from engine.scorer_senior import SeniorScoringEngine
 from engine.scorer_junior import JuniorScoringEngine
+from engine.psychometric_evaluator import load_question_bank, evaluate_full_psychometric
 from engine.database import (
     get_all_submissions,
     get_submission_by_id,
@@ -511,108 +512,164 @@ class AssessmentSubmission(BaseModel):
     parent_name: Optional[str] = ""
     parent_phone: str
     parent_email: Optional[str] = ""
+    last_year_score: Optional[str] = ""
+    father_name: Optional[str] = ""
+    father_occupation: Optional[str] = ""
+    father_qualification: Optional[str] = ""
+    mother_name: Optional[str] = ""
+    mother_occupation: Optional[str] = ""
+    mother_qualification: Optional[str] = ""
     academic_score: Optional[int] = 85
     consistency_score: Optional[int] = 40
     idea_score: Optional[int] = 90
     completion_score: Optional[int] = 30
     user_answers: Optional[Dict[str, Any]] = None
 
+
+@app.get("/api/assessment/questions")
+async def api_get_assessment_questions(tier: Optional[str] = None):
+    """Serves the complete Junior (79 Qs) and Senior (75 Qs) psychometric question bank."""
+    bank = load_question_bank()
+    if tier:
+        t = tier.lower().strip()
+        if t not in ("junior", "senior"):
+            raise HTTPException(status_code=400, detail="Invalid assessment tier. Choose 'junior' or 'senior'.")
+        return {"success": True, "tier": t, **bank[t]}
+    return {"success": True, "junior": bank["junior"], "senior": bank["senior"]}
+
+
 @app.post("/api/submit-assessment")
 async def api_submit_assessment(data: AssessmentSubmission):
     """
-    Submits student assessment responses.
-    The report record is generated and stored in the persistent SQLite database.
-    Regular users cannot download the full PDF report directly.
+    Submits student assessment responses and evaluates all 79 (Junior) or 75 (Senior)
+    behavioral items using the unified psychometric scoring engine.
+    The report record and 8-page PDF are generated and stored in the persistent database.
     """
-    gap = max(data.idea_score - data.completion_score, 0)
-    risk = "HIGH RISK" if data.consistency_score < 55 else ("MODERATE" if data.consistency_score < 75 else "STABLE EXECUTION")
-    
-    tier_prefix = "SR" if data.tier.lower() == "senior" else "JR"
+    tier = data.tier.lower().strip()
+    if tier not in ("junior", "senior"):
+        tier = "senior"
+
+    tier_prefix = "SR" if tier == "senior" else "JR"
     report_id = f"DA-2026-{tier_prefix}-{random.randint(1000, 9999)}"
     clean_name = data.student_name.replace(" ", "_")
     custom_pdf_filename = f"{clean_name}_{report_id}.pdf"
-    
+    created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    raw_answers = dict(data.user_answers or {})
+    meta_family = {
+        "last_year_score": data.last_year_score or "",
+        "father_name": data.father_name or data.parent_name or "",
+        "father_occupation": data.father_occupation or "",
+        "father_qualification": data.father_qualification or "",
+        "mother_name": data.mother_name or "",
+        "mother_occupation": data.mother_occupation or "",
+        "mother_qualification": data.mother_qualification or "",
+    }
+    if any(v for v in meta_family.values()):
+        raw_answers["__meta"] = meta_family
+
+    student_info = {
+        "name": data.student_name,
+        "student_class": data.student_class,
+        "school_name": data.school_name,
+        "academic_score": data.last_year_score or f"{data.academic_score or 85}%",
+        "father_name": data.father_name or data.parent_name or f"Parent of {data.student_name}",
+        "father_occupation": data.father_occupation or f"Guardian / Family ({data.school_name})",
+        "father_qualification": data.father_qualification or "",
+        "mother_name": data.mother_name or "Family Support",
+        "mother_occupation": data.mother_occupation or "Homemaker",
+        "mother_qualification": data.mother_qualification or "",
+        "assessment_date": created_at[:10],
+        "report_id": report_id,
+    }
+    fallback_scores = {
+        "academic": data.academic_score if data.academic_score is not None else 85,
+        "consistency": data.consistency_score if data.consistency_score is not None else 40,
+        "idea": data.idea_score if data.idea_score is not None else 90,
+        "completion": data.completion_score if data.completion_score is not None else 30,
+    }
+
+    eval_report, eval_summary = evaluate_full_psychometric(
+        tier=tier,
+        student_info=student_info,
+        responses=raw_answers,
+        fallback_scores=fallback_scores,
+    )
+    scores = eval_summary["scores"]
+    gap = scores["gap"]
+    risk = scores["risk"]
+    answered_count = eval_summary["answered_count"]
+    total_questions = eval_summary["total_questions"]
+
+    perf_dict = eval_report.performance.dict()
+    beh_dict = eval_report.behaviour.dict()
+    strengths_list = [f"{s.code}: {s.title} — {s.description}" for s in eval_report.strengths]
+    risks_list = [f"{r.code}: {r.title} — {r.description}" for r in eval_report.risks]
+
+    if answered_count >= 8:
+        notes = (
+            f"Full {answered_count}/{total_questions}-Question {tier.title()} Diagnostic evaluated. "
+            f"Execution Gap: {gap}%. Pending clinical debrief review by Mr. Tushar Dodia."
+        )
+    else:
+        notes = (
+            f"Submitted via online diagnostic portal. Execution Gap: {gap}%. "
+            f"Pending clinical debrief review by Mr. Tushar Dodia."
+        )
+
     new_record = {
         "id": report_id,
-        "tier": data.tier.lower(),
+        "tier": tier,
         "student_name": data.student_name,
         "student_class": data.student_class,
         "school_name": data.school_name,
-        "parent_name": data.parent_name or f"Parent of {data.student_name}",
+        "parent_name": data.parent_name or data.father_name or f"Parent of {data.student_name}",
         "parent_phone": data.parent_phone,
         "parent_email": data.parent_email or "",
-        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "academic_score": data.academic_score,
-        "consistency_score": data.consistency_score,
-        "idea_score": data.idea_score,
-        "completion_score": data.completion_score,
+        "created_at": created_at,
+        "academic_score": scores["academic"],
+        "consistency_score": scores["consistency"],
+        "idea_score": scores["idea"],
+        "completion_score": scores["completion"],
         "execution_gap": gap,
         "consistency_risk": risk,
         "status": "New Submission",
-        "notes": f"Submitted via online diagnostic portal. Execution Gap: {gap}%. Pending clinical debrief review by Mr. Tushar Dodia.",
+        "notes": notes,
         "pdf_filename": custom_pdf_filename,
-        "performance": {
-            "analytical_thinking": data.academic_score,
-            "creativity": data.idea_score,
-            "consistency": data.consistency_score,
-            "discipline": int(data.consistency_score * 0.9),
-            "leadership_potential": int((data.idea_score + data.academic_score) / 2),
-            "emotional_control": 55
-        },
-        "behaviour": {
-            "start_enthusiasm": data.idea_score,
-            "task_completion": data.completion_score,
-            "planning_strength": int(data.academic_score * 0.85),
-            "mid_task_follow_through": data.completion_score,
-            "self_correction": 60,
-            "conflict_handling": 45
-        },
-        "strengths": [
-            f"J-01: High Natural Curiosity & Visual-Sensory Grasping ({data.idea_score}%)",
-            f"J-02: Strong Active Learning Readiness ({data.academic_score}%)",
-            "J-03: Responsive to Storytelling and Positive Parental Praise"
-        ] if data.tier.lower() == "junior" else [
-            f"S-01: Strong Conceptual & Analytical Aptitude ({data.academic_score}%)",
-            f"S-02: High Initial Ideation Momentum ({data.idea_score}%)",
-            "S-03: Quick Grasp of Theoretical Frameworks"
-        ],
-        "risks": [
-            f"J-R01: Early Habit Vulnerability ({data.consistency_score}%) in Unstructured Environments",
-            "J-R02: High Attraction to Screen Distractions & Quick Dopamine",
-            "J-R03: Restlessness During Long Static Study Periods"
-        ] if data.tier.lower() == "junior" else [
-            f"R-01: Execution Gap of {gap}% Between Idea Spark and Completion",
-            f"R-02: Consistency Vulnerability Index ({data.consistency_score}%) under unstructured study blocks",
-            "R-03: Vulnerability to Screen Distractions"
-        ],
-        "user_answers": data.user_answers or {}
+        "performance": perf_dict,
+        "behaviour": beh_dict,
+        "strengths": strengths_list,
+        "risks": risks_list,
+        "user_answers": raw_answers,
     }
-    
+
     # Generate the authentic 8-page Diagnostic PDF immediately
     try:
-        eval_report = build_evaluation_report_from_record(new_record)
         await render_report_to_pdf(eval_report, output_filename=custom_pdf_filename)
         new_record["pdf_generated"] = True
     except Exception as e:
         print(f"Warning: PDF generation encountered: {e}")
         new_record["pdf_generated"] = False
-    
+
     save_new_submission(new_record)
-    
+
     return {
         "success": True,
         "report_id": report_id,
+        "tier": tier,
         "student_name": data.student_name,
         "pdf_url": f"/api/reports/{report_id}/pdf",
-        "scores": {
-            "academic": data.academic_score,
-            "consistency": data.consistency_score,
-            "idea": data.idea_score,
-            "completion": data.completion_score,
-            "gap": gap,
-            "risk": risk
-        },
-        "message": "Official 8-Page Diagnostic Dossier generated successfully."
+        "answered_count": answered_count,
+        "total_questions": total_questions,
+        "learning_style": eval_report.learning_style,
+        "personality_title": eval_report.personality_title,
+        "potential_rating": eval_report.potential_rating,
+        "primary_talent": eval_summary.get("primary_talent"),
+        "top_career": eval_summary.get("top_career"),
+        "career_fit": eval_summary.get("career_fit", []),
+        "section_scores": eval_summary.get("section_scores", []),
+        "scores": scores,
+        "message": f"Official 8-Page Diagnostic Dossier generated ({answered_count}/{total_questions} questions evaluated).",
     }
 
 @app.get("/api/reports/{report_id}/pdf")

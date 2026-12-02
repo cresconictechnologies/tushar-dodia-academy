@@ -1,8 +1,8 @@
 /**
  * Dodia Academy — Full 75 (Senior) & 79 (Junior) Psychometric Assessment Engine
- * Clean, distraction-free question flow without exposing clinical section labels
- * during the test. Supports One-by-One Focus and All-Questions List View with
- * automatic local draft saving and multi-dimensional server evaluation.
+ * Paginates questions cleanly into steps of 5–10 questions per page (10 per page,
+ * final page 5 for Senior / 9 for Junior) with zero section label distraction,
+ * auto-saved local progress, and multi-dimensional backend scoring.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -10,13 +10,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!quizContainer) return;
 
   const DRAFT_KEY = "dodia_assessment_draft_v2";
+  const PAGE_SIZE = 10; // Yields 10,10,10,10,10,10,10,5 (Senior 75) & ...,9 (Junior 79) — strictly 5-10 Qs/page
   const DEFAULT_TIERS = { senior: null, junior: null };
 
   let bank = { ...DEFAULT_TIERS };
   let activeTier = "senior";
   let draftState = loadDraft();
-  let viewMode = draftState.viewMode === "list" ? "list" : "single";
-  let currentStep = 0;
+  let currentPage = 0;
 
   if (draftState.activeTier === "junior" || draftState.activeTier === "senior") {
     activeTier = draftState.activeTier;
@@ -38,31 +38,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const parsed = JSON.parse(raw);
         return {
           activeTier: parsed.activeTier || "senior",
-          viewMode: parsed.viewMode === "list" ? "list" : "single",
           answers: {
             senior: (parsed.answers && parsed.answers.senior) || {},
             junior: (parsed.answers && parsed.answers.junior) || {},
           },
-          steps: {
-            senior: (parsed.steps && parsed.steps.senior) || 0,
-            junior: (parsed.steps && parsed.steps.junior) || 0,
+          pages: {
+            senior: (parsed.pages && parsed.pages.senior) || 0,
+            junior: (parsed.pages && parsed.pages.junior) || 0,
           },
         };
       }
     } catch (_) {}
     return {
       activeTier: "senior",
-      viewMode: "single",
       answers: { senior: {}, junior: {} },
-      steps: { senior: 0, junior: 0 },
+      pages: { senior: 0, junior: 0 },
     };
   }
 
   function saveDraft() {
     try {
       draftState.activeTier = activeTier;
-      draftState.viewMode = viewMode;
-      draftState.steps[activeTier] = currentStep;
+      if (!draftState.pages) draftState.pages = { senior: 0, junior: 0 };
+      draftState.pages[activeTier] = currentPage;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState));
     } catch (_) {}
   }
@@ -138,32 +136,13 @@ document.addEventListener("DOMContentLoaded", () => {
           <i class="fa-solid fa-check-double"></i> ${answeredCount}/${totalQs} Answered (${pct}%)
         </span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div class="quiz-mode-toggle" role="group" aria-label="Assessment Display Mode">
-          <button type="button" class="quiz-mode-btn ${viewMode === "single" ? "active" : ""}" data-mode="single">
-            <i class="fa-solid fa-crosshairs"></i> One-by-One
-          </button>
-          <button type="button" class="quiz-mode-btn ${viewMode === "list" ? "active" : ""}" data-mode="list">
-            <i class="fa-solid fa-list-check"></i> All Questions
-          </button>
-        </div>
+      <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" id="quizResetDraftBtn" title="Clear saved answers for this level"
           style="border:1px solid #fecaca; background:#fff5f5; color:#b91c1c; font-size:0.75rem; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;">
           <i class="fa-solid fa-rotate-left"></i> Reset
         </button>
       </div>
     `;
-
-    toolbar.querySelectorAll(".quiz-mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextMode = btn.getAttribute("data-mode");
-        if (nextMode && nextMode !== viewMode) {
-          viewMode = nextMode;
-          saveDraft();
-          renderQuestion();
-        }
-      });
-    });
 
     const resetBtn = document.getElementById("quizResetDraftBtn");
     if (resetBtn) {
@@ -180,9 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
         draftState.answers[activeTier] = {};
-        currentStep = 0;
+        currentPage = 0;
         saveDraft();
-        renderQuestion();
+        renderPage();
       });
     }
   }
@@ -205,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
     notice.textContent = msg;
   }
 
-  function renderQuestion() {
+  function renderPage() {
     syncTierButtons();
     const { questions = [] } = getTierData();
     const categoryEl = document.getElementById("quizCategory");
@@ -221,10 +200,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (currentStep < 0) currentStep = 0;
-    if (currentStep >= questions.length) currentStep = questions.length - 1;
+    const totalPages = Math.ceil(questions.length / PAGE_SIZE);
+    if (currentPage < 0) currentPage = 0;
+    if (currentPage >= totalPages) currentPage = totalPages - 1;
 
-    const currentQ = questions[currentStep];
+    const startIdx = currentPage * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, questions.length);
+    const pageQuestions = questions.slice(startIdx, endIdx);
+
     const answeredCount = countAnswered();
     const pct = Math.max(4, Math.round((answeredCount / questions.length) * 100));
     const tierHeading =
@@ -234,123 +217,94 @@ document.addEventListener("DOMContentLoaded", () => {
     renderValidationNotice("");
 
     if (categoryEl) categoryEl.textContent = tierHeading;
+    if (stepEl) stepEl.textContent = `Part ${currentPage + 1} of ${totalPages} · Questions ${startIdx + 1}–${endIdx} of ${questions.length}`;
     if (fillEl) fillEl.style.width = `${pct}%`;
+    if (titleEl) titleEl.textContent = `Questions ${startIdx + 1} to ${endIdx} (Step ${currentPage + 1} of ${totalPages})`;
 
     const ans = getAnswers();
 
-    if (viewMode === "list") {
-      if (stepEl) stepEl.textContent = `${answeredCount} of ${questions.length} Answered`;
-      if (titleEl) titleEl.textContent = `Complete ${questions.length}-Question Assessment`;
-
-      if (optionsGroup) {
-        optionsGroup.innerHTML = `<div class="quiz-section-batch"></div>`;
-        const batch = optionsGroup.querySelector(".quiz-section-batch");
-        questions.forEach((q) => {
-          const picked = ans[q.id];
-          const card = document.createElement("div");
-          card.className = `quiz-batch-card ${isAnswered(picked) ? "answered" : ""}`;
-          card.id = `q-card-${q.id}`;
-          card.innerHTML = `
-            <div class="quiz-batch-qtitle">
-              <span style="display:inline-block; background:#dbeafe; color:#1d4ed8; font-size:0.74rem; padding:2px 8px; border-radius:999px; margin-right:6px;">
-                Q${q.number}/${questions.length}
-              </span>
-              ${esc(q.question)}
-            </div>
-            <div class="quiz-batch-options"></div>
-          `;
-          const optGrid = card.querySelector(".quiz-batch-options");
-          q.options.forEach((opt) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = `quiz-batch-opt ${picked === opt.index ? "selected" : ""}`;
-            btn.innerHTML = `
-              <span style="font-weight:800; color:var(--royal-blue); min-width:18px;">${esc(opt.letter)}.</span>
-              <span>${esc(opt.label)}</span>
-            `;
-            btn.addEventListener("click", () => {
-              setAnswer(q.id, opt.index);
-              const qIdx = questions.findIndex((item) => item.id === q.id);
-              if (qIdx >= 0) currentStep = qIdx;
-              card.classList.add("answered");
-              optGrid.querySelectorAll(".quiz-batch-opt").forEach((el) => el.classList.remove("selected"));
-              btn.classList.add("selected");
-              const updatedCount = countAnswered();
-              renderToolbar(questions.length, updatedCount);
-              if (fillEl) fillEl.style.width = `${Math.max(4, Math.round((updatedCount / questions.length) * 100))}%`;
-              if (stepEl) stepEl.textContent = `${updatedCount} of ${questions.length} Answered`;
-              renderValidationNotice("");
-            });
-            optGrid.appendChild(btn);
-          });
-          batch.appendChild(card);
-        });
-      }
-
-      if (prevBtn) {
-        prevBtn.style.visibility = "hidden";
-      }
-
-      if (nextBtn) {
-        nextBtn.innerHTML = `Complete &amp; Enter Student Details <i class="fa-solid fa-arrow-right"></i>`;
-        nextBtn.onclick = () => validateAndProceed();
-      }
-      return;
-    }
-
-    // One-by-One Focus Mode (Default)
-    if (stepEl) stepEl.textContent = `Question ${currentQ.number} of ${questions.length}`;
-    if (titleEl) titleEl.textContent = `Q${currentQ.number}. ${currentQ.question}`;
-
     if (optionsGroup) {
-      optionsGroup.innerHTML = "";
-      const picked = ans[currentQ.id];
-      currentQ.options.forEach((opt) => {
-        const label = document.createElement("label");
-        label.className = `quiz-option-label ${picked === opt.index ? "selected" : ""}`;
-        label.innerHTML = `
-          <input type="radio" name="quiz_opt_${esc(currentQ.id)}" value="${opt.index}" class="quiz-option-radio" ${picked === opt.index ? "checked" : ""}>
-          <span class="quiz-option-text"><strong>${esc(opt.letter)}.</strong> ${esc(opt.label)}</span>
+      optionsGroup.innerHTML = `<div class="quiz-section-batch"></div>`;
+      const batch = optionsGroup.querySelector(".quiz-section-batch");
+      pageQuestions.forEach((q) => {
+        const picked = ans[q.id];
+        const card = document.createElement("div");
+        card.className = `quiz-batch-card ${isAnswered(picked) ? "answered" : ""}`;
+        card.id = `q-card-${q.id}`;
+        card.innerHTML = `
+          <div class="quiz-batch-qtitle">
+            <span style="display:inline-block; background:#dbeafe; color:#1d4ed8; font-size:0.74rem; padding:2px 8px; border-radius:999px; margin-right:6px;">
+              Q${q.number}/${questions.length}
+            </span>
+            ${esc(q.question)}
+          </div>
+          <div class="quiz-batch-options"></div>
         `;
-        label.addEventListener("click", () => {
-          setAnswer(currentQ.id, opt.index);
-          optionsGroup.querySelectorAll(".quiz-option-label").forEach((el) => el.classList.remove("selected"));
-          label.classList.add("selected");
-          const updatedCount = countAnswered();
-          renderToolbar(questions.length, updatedCount);
-          if (fillEl) fillEl.style.width = `${Math.max(4, Math.round((updatedCount / questions.length) * 100))}%`;
-          renderValidationNotice("");
+        const optGrid = card.querySelector(".quiz-batch-options");
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `quiz-batch-opt ${picked === opt.index ? "selected" : ""}`;
+          btn.innerHTML = `
+            <span style="font-weight:800; color:var(--royal-blue); min-width:18px;">${esc(opt.letter)}.</span>
+            <span>${esc(opt.label)}</span>
+          `;
+          btn.addEventListener("click", () => {
+            setAnswer(q.id, opt.index);
+            card.classList.add("answered");
+            card.style.borderColor = "";
+            optGrid.querySelectorAll(".quiz-batch-opt").forEach((el) => el.classList.remove("selected"));
+            btn.classList.add("selected");
+            const updatedCount = countAnswered();
+            renderToolbar(questions.length, updatedCount);
+            if (fillEl) fillEl.style.width = `${Math.max(4, Math.round((updatedCount / questions.length) * 100))}%`;
+            renderValidationNotice("");
+          });
+          optGrid.appendChild(btn);
         });
-        optionsGroup.appendChild(label);
+        batch.appendChild(card);
       });
     }
 
     if (prevBtn) {
-      prevBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
-      prevBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> Previous`;
+      prevBtn.style.visibility = currentPage === 0 ? "hidden" : "visible";
+      prevBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> Previous Step`;
       prevBtn.onclick = () => {
-        if (currentStep > 0) {
-          currentStep -= 1;
+        if (currentPage > 0) {
+          currentPage -= 1;
           saveDraft();
-          renderQuestion();
+          renderPage();
+          quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       };
     }
 
     if (nextBtn) {
-      const isLastQ = currentStep >= questions.length - 1;
-      nextBtn.innerHTML = isLastQ
+      const isLastPage = currentPage >= totalPages - 1;
+      nextBtn.innerHTML = isLastPage
         ? `Complete &amp; Enter Student Details <i class="fa-solid fa-arrow-right"></i>`
-        : `Next Question <i class="fa-solid fa-chevron-right"></i>`;
+        : `Next Step (${currentPage + 2}/${totalPages}) <i class="fa-solid fa-chevron-right"></i>`;
       nextBtn.onclick = () => {
-        if (!isAnswered(ans[currentQ.id])) {
-          renderValidationNotice(`Please choose an option for Question ${currentQ.number} before continuing.`);
+        const curAns = getAnswers();
+        const unansweredOnPage = pageQuestions.filter((q) => !isAnswered(curAns[q.id]));
+        if (unansweredOnPage.length > 0) {
+          unansweredOnPage.forEach((q) => {
+            const c = document.getElementById(`q-card-${q.id}`);
+            if (c) c.style.borderColor = "#ef4444";
+          });
+          const firstMissing = document.getElementById(`q-card-${unansweredOnPage[0].id}`);
+          if (firstMissing) firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+          renderValidationNotice(
+            `Please answer all questions in this step (${unansweredOnPage.length} remaining, starting at Q${unansweredOnPage[0].number}) before proceeding.`
+          );
           return;
         }
-        if (!isLastQ) {
-          currentStep += 1;
+
+        if (!isLastPage) {
+          currentPage += 1;
           saveDraft();
-          renderQuestion();
+          renderPage();
+          quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           validateAndProceed();
         }
@@ -365,14 +319,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (missingIdx >= 0) {
       const missingCount = questions.filter((q) => !isAnswered(ans[q.id])).length;
       const missingQ = questions[missingIdx];
-      currentStep = missingIdx;
+      currentPage = Math.floor(missingIdx / PAGE_SIZE);
       saveDraft();
-      renderQuestion();
+      renderPage();
       renderValidationNotice(
         `${missingCount} question(s) still need an answer before report generation. Jumped to Question ${missingQ.number}.`
       );
       const cardEl = document.getElementById(`q-card-${missingQ.id}`);
-      if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (cardEl) {
+        cardEl.style.borderColor = "#ef4444";
+        cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
       return;
     }
     promptCandidateDetails();
@@ -463,7 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("backToQuizBtn").addEventListener("click", () => {
       restoreQuizScaffold();
-      renderQuestion();
+      renderPage();
     });
 
     document.getElementById("candidateSubmissionForm").addEventListener("submit", async (e) => {
@@ -500,7 +457,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const resData = await res.json();
         if (res.ok && resData.success) {
           draftState.answers[activeTier] = {};
-          draftState.steps[activeTier] = 0;
+          if (!draftState.pages) draftState.pages = { senior: 0, junior: 0 };
+          draftState.pages[activeTier] = 0;
           saveDraft();
           showResults(resData, payload);
         } else {
@@ -520,7 +478,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div id="quizToolbar" class="quiz-toolbar-row"></div>
       <div class="quiz-step-progress">
         <span id="quizCategory">Senior Psychometric Assessment</span>
-        <span id="quizStepLabel">Question 1</span>
+        <span id="quizStepLabel">Part 1 of 8</span>
       </div>
       <div class="quiz-progress-bar-bg">
         <div id="quizProgressFill" class="quiz-progress-bar-fill"></div>
@@ -529,10 +487,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div id="quizOptions" class="quiz-options-group"></div>
       <div class="quiz-action-row">
         <button id="quizPrevBtn" class="btn btn-secondary" style="background:#e2e8f0; color:#334155; border:none; padding:10px 20px;">
-          <i class="fa-solid fa-chevron-left"></i> Previous
+          <i class="fa-solid fa-chevron-left"></i> Previous Step
         </button>
         <button id="quizNextBtn" class="btn btn-primary" style="padding:10px 24px;">
-          Next Question <i class="fa-solid fa-chevron-right"></i>
+          Next Step <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
     `;
@@ -637,20 +595,20 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
 
     document.getElementById("quizRestartFullBtn").addEventListener("click", () => {
-      currentStep = 0;
+      currentPage = 0;
       restoreQuizScaffold();
-      renderQuestion();
+      renderPage();
     });
   }
 
   window.startAssessment = (tier) => {
     const targetTier = tier === "junior" ? "junior" : "senior";
     activeTier = targetTier;
-    currentStep = draftState.steps[targetTier] || 0;
+    currentPage = (draftState.pages && draftState.pages[targetTier]) || 0;
     saveDraft();
     restoreQuizScaffold();
-    renderQuestion();
-    quizContainer.scrollIntoView({ behavior: "smooth", block: "center" });
+    renderPage();
+    quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   if (seniorBtn) seniorBtn.addEventListener("click", () => window.startAssessment("senior"));
@@ -664,8 +622,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data && data.junior && data.senior) {
         bank.junior = data.junior;
         bank.senior = data.senior;
-        currentStep = draftState.steps[activeTier] || 0;
-        renderQuestion();
+        currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
+        renderPage();
         return;
       }
     } catch (err) {

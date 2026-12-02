@@ -902,39 +902,10 @@ img {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.quiz-mode-toggle {
-  display: inline-flex;
-  background: #f1f5f9;
-  border-radius: var(--radius-full);
-  padding: 3px;
-  gap: 4px;
-}
-
-.quiz-mode-btn {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.quiz-mode-btn.active {
-  background: var(--royal-blue);
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
-}
-
 .quiz-section-batch {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-height: 580px;
-  overflow-y: auto;
-  padding-right: 4px;
+  gap: 14px;
 }
 
 .quiz-batch-card {

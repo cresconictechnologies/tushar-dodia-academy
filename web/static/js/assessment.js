@@ -1,8 +1,8 @@
 /**
  * Dodia Academy — Full 75 (Senior) & 79 (Junior) Psychometric Assessment Engine
- * Loads complete multi-section diagnostic batteries from /api/assessment/questions,
- * supports One-by-One Focus and Full Section View, auto-saves progress locally,
- * validates completion, and submits to the real multi-dimensional scoring engine.
+ * Clean, distraction-free question flow without exposing clinical section labels
+ * during the test. Supports One-by-One Focus and All-Questions List View with
+ * automatic local draft saving and multi-dimensional server evaluation.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,11 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let bank = { ...DEFAULT_TIERS };
   let activeTier = "senior";
-  let viewMode = "section"; // "single" | "section" — section view lets users answer all 75/79 Qs smoothly
-  let currentStep = 0; // active question index in currentQuestions
-  let activeSectionIndex = 0;
-
   let draftState = loadDraft();
+  let viewMode = draftState.viewMode === "list" ? "list" : "single";
+  let currentStep = 0;
+
   if (draftState.activeTier === "junior" || draftState.activeTier === "senior") {
     activeTier = draftState.activeTier;
   }
@@ -39,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const parsed = JSON.parse(raw);
         return {
           activeTier: parsed.activeTier || "senior",
-          viewMode: parsed.viewMode || "section",
+          viewMode: parsed.viewMode === "list" ? "list" : "single",
           answers: {
             senior: (parsed.answers && parsed.answers.senior) || {},
             junior: (parsed.answers && parsed.answers.junior) || {},
@@ -53,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
     return {
       activeTier: "senior",
-      viewMode: "section",
+      viewMode: "single",
       answers: { senior: {}, junior: {} },
       steps: { senior: 0, junior: 0 },
     };
@@ -78,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getTierData() {
-    return bank[activeTier] || { sections: [], questions: [], total_questions: 0 };
+    return bank[activeTier] || { questions: [], total_questions: 0 };
   }
 
   function getAnswers() {
@@ -124,15 +123,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function findFirstSectionIndexById(sectionId) {
-    const qs = getTierData().questions || [];
-    return qs.findIndex((q) => q.section_id === sectionId);
-  }
-
   function renderToolbar(totalQs, answeredCount) {
     const toolbar = document.getElementById("quizToolbar");
     if (!toolbar) return;
-    const tierBadge = activeTier === "junior" ? "Junior VARK & Foundation (79 Qs)" : "Senior Behavioral & Career (75 Qs)";
+    const tierBadge = activeTier === "junior" ? "Junior Assessment (79 Qs)" : "Senior Assessment (75 Qs)";
     const pct = totalQs > 0 ? Math.round((answeredCount / totalQs) * 100) : 0;
 
     toolbar.innerHTML = `
@@ -146,11 +140,11 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <div class="quiz-mode-toggle" role="group" aria-label="Assessment Display Mode">
-          <button type="button" class="quiz-mode-btn ${viewMode === "section" ? "active" : ""}" data-mode="section">
-            <i class="fa-solid fa-layer-group"></i> Section View
-          </button>
           <button type="button" class="quiz-mode-btn ${viewMode === "single" ? "active" : ""}" data-mode="single">
             <i class="fa-solid fa-crosshairs"></i> One-by-One
+          </button>
+          <button type="button" class="quiz-mode-btn ${viewMode === "list" ? "active" : ""}" data-mode="list">
+            <i class="fa-solid fa-list-check"></i> All Questions
           </button>
         </div>
         <button type="button" id="quizResetDraftBtn" title="Clear saved answers for this level"
@@ -187,53 +181,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         draftState.answers[activeTier] = {};
         currentStep = 0;
-        activeSectionIndex = 0;
         saveDraft();
         renderQuestion();
       });
     }
-  }
-
-  function renderSectionNav() {
-    const nav = document.getElementById("quizSectionNav");
-    if (!nav) return;
-    const { sections = [], questions = [] } = getTierData();
-    const ans = getAnswers();
-    if (!sections.length) {
-      nav.innerHTML = "";
-      return;
-    }
-
-    const currentQ = questions[currentStep];
-    const currentSecId = currentQ ? currentQ.section_id : sections[activeSectionIndex]?.id;
-
-    nav.innerHTML = sections
-      .map((sec, idx) => {
-        const secQs = questions.filter((q) => q.section_id === sec.id);
-        const done = secQs.filter((q) => isAnswered(ans[q.id])).length;
-        const isComplete = secQs.length > 0 && done === secQs.length;
-        const isActive = sec.id === currentSecId || idx === activeSectionIndex;
-        const shortName = sec.title.replace(/^Section\s*\d+:\s*/i, "");
-        return `
-          <button type="button" class="quiz-section-pill ${isActive ? "active" : ""} ${isComplete ? "complete" : ""}" data-sec-idx="${idx}">
-            <span>S${idx + 1}: ${esc(shortName)}</span>
-            <span style="opacity:0.85;">(${done}/${secQs.length})</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    nav.querySelectorAll(".quiz-section-pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        const idx = parseInt(pill.getAttribute("data-sec-idx"), 10);
-        if (Number.isNaN(idx) || !sections[idx]) return;
-        activeSectionIndex = idx;
-        const firstIdx = findFirstSectionIndexById(sections[idx].id);
-        if (firstIdx >= 0) currentStep = firstIdx;
-        saveDraft();
-        renderQuestion();
-      });
-    });
   }
 
   function renderValidationNotice(msg) {
@@ -256,12 +207,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderQuestion() {
     syncTierButtons();
-    const { sections = [], questions = [] } = getTierData();
+    const { questions = [] } = getTierData();
     const categoryEl = document.getElementById("quizCategory");
     const stepEl = document.getElementById("quizStepLabel");
     const fillEl = document.getElementById("quizProgressFill");
     const titleEl = document.getElementById("quizTitle");
-    const subEl = document.getElementById("quizSubLabel");
     const optionsGroup = document.getElementById("quizOptions");
     const prevBtn = document.getElementById("quizPrevBtn");
     const nextBtn = document.getElementById("quizNextBtn");
@@ -275,41 +225,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (currentStep >= questions.length) currentStep = questions.length - 1;
 
     const currentQ = questions[currentStep];
-    const secIdx = sections.findIndex((s) => s.id === currentQ.section_id);
-    if (secIdx >= 0) activeSectionIndex = secIdx;
-
     const answeredCount = countAnswered();
     const pct = Math.max(4, Math.round((answeredCount / questions.length) * 100));
+    const tierHeading =
+      activeTier === "junior" ? "Junior Psychometric Assessment" : "Senior Psychometric Assessment";
 
     renderToolbar(questions.length, answeredCount);
-    renderSectionNav();
     renderValidationNotice("");
 
-    const activeSection = sections[activeSectionIndex] || { id: currentQ.section_id, title: currentQ.section };
+    if (categoryEl) categoryEl.textContent = tierHeading;
     if (fillEl) fillEl.style.width = `${pct}%`;
 
     const ans = getAnswers();
 
-    if (viewMode === "section") {
-      const secQs = questions.filter((q) => q.section_id === activeSection.id);
-      const secDone = secQs.filter((q) => isAnswered(ans[q.id])).length;
-
-      if (categoryEl) categoryEl.textContent = activeSection.title;
-      if (stepEl) {
-        stepEl.textContent = `Section ${activeSectionIndex + 1} of ${sections.length} · ${secDone}/${secQs.length} Answered`;
-      }
-      if (titleEl) {
-        titleEl.textContent = `${activeSection.title} (${secQs.length} Questions)`;
-      }
-      if (subEl) {
-        subEl.textContent =
-          "Select one option per statement below. Answers auto-save immediately. Use Section pills above or Next Section below.";
-      }
+    if (viewMode === "list") {
+      if (stepEl) stepEl.textContent = `${answeredCount} of ${questions.length} Answered`;
+      if (titleEl) titleEl.textContent = `Complete ${questions.length}-Question Assessment`;
 
       if (optionsGroup) {
         optionsGroup.innerHTML = `<div class="quiz-section-batch"></div>`;
         const batch = optionsGroup.querySelector(".quiz-section-batch");
-        secQs.forEach((q) => {
+        questions.forEach((q) => {
           const picked = ans[q.id];
           const card = document.createElement("div");
           card.className = `quiz-batch-card ${isAnswered(picked) ? "answered" : ""}`;
@@ -341,12 +277,8 @@ document.addEventListener("DOMContentLoaded", () => {
               btn.classList.add("selected");
               const updatedCount = countAnswered();
               renderToolbar(questions.length, updatedCount);
-              renderSectionNav();
               if (fillEl) fillEl.style.width = `${Math.max(4, Math.round((updatedCount / questions.length) * 100))}%`;
-              const freshSecDone = secQs.filter((item) => isAnswered(getAnswers()[item.id])).length;
-              if (stepEl) {
-                stepEl.textContent = `Section ${activeSectionIndex + 1} of ${sections.length} · ${freshSecDone}/${secQs.length} Answered`;
-              }
+              if (stepEl) stepEl.textContent = `${updatedCount} of ${questions.length} Answered`;
               renderValidationNotice("");
             });
             optGrid.appendChild(btn);
@@ -356,48 +288,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (prevBtn) {
-        prevBtn.style.visibility = activeSectionIndex === 0 ? "hidden" : "visible";
-        prevBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> Previous Section`;
-        prevBtn.onclick = () => {
-          if (activeSectionIndex > 0) {
-            activeSectionIndex -= 1;
-            const firstIdx = findFirstSectionIndexById(sections[activeSectionIndex].id);
-            if (firstIdx >= 0) currentStep = firstIdx;
-            saveDraft();
-            renderQuestion();
-            quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        };
+        prevBtn.style.visibility = "hidden";
       }
 
       if (nextBtn) {
-        const isLastSection = activeSectionIndex >= sections.length - 1;
-        nextBtn.innerHTML = isLastSection
-          ? `Complete &amp; Enter Student Details <i class="fa-solid fa-arrow-right"></i>`
-          : `Next Section (${activeSectionIndex + 2}/${sections.length}) <i class="fa-solid fa-chevron-right"></i>`;
-        nextBtn.onclick = () => {
-          if (!isLastSection) {
-            activeSectionIndex += 1;
-            const firstIdx = findFirstSectionIndexById(sections[activeSectionIndex].id);
-            if (firstIdx >= 0) currentStep = firstIdx;
-            saveDraft();
-            renderQuestion();
-            quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else {
-            validateAndProceed();
-          }
-        };
+        nextBtn.innerHTML = `Complete &amp; Enter Student Details <i class="fa-solid fa-arrow-right"></i>`;
+        nextBtn.onclick = () => validateAndProceed();
       }
       return;
     }
 
-    // One-by-One Focus Mode
-    if (categoryEl) categoryEl.textContent = activeSection.title;
+    // One-by-One Focus Mode (Default)
     if (stepEl) stepEl.textContent = `Question ${currentQ.number} of ${questions.length}`;
     if (titleEl) titleEl.textContent = `Q${currentQ.number}. ${currentQ.question}`;
-    if (subEl) {
-      subEl.textContent = "Choose the option that honestly describes the student's natural behaviour.";
-    }
 
     if (optionsGroup) {
       optionsGroup.innerHTML = "";
@@ -415,7 +318,6 @@ document.addEventListener("DOMContentLoaded", () => {
           label.classList.add("selected");
           const updatedCount = countAnswered();
           renderToolbar(questions.length, updatedCount);
-          renderSectionNav();
           if (fillEl) fillEl.style.width = `${Math.max(4, Math.round((updatedCount / questions.length) * 100))}%`;
           renderValidationNotice("");
         });
@@ -457,19 +359,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function validateAndProceed() {
-    const { questions = [], sections = [] } = getTierData();
+    const { questions = [] } = getTierData();
     const ans = getAnswers();
     const missingIdx = questions.findIndex((q) => !isAnswered(ans[q.id]));
     if (missingIdx >= 0) {
       const missingCount = questions.filter((q) => !isAnswered(ans[q.id])).length;
       const missingQ = questions[missingIdx];
       currentStep = missingIdx;
-      const secIdx = sections.findIndex((s) => s.id === missingQ.section_id);
-      if (secIdx >= 0) activeSectionIndex = secIdx;
       saveDraft();
       renderQuestion();
       renderValidationNotice(
-        `${missingCount} question(s) still need an answer before report generation. Jumped to Q${missingQ.number} (${missingQ.section}).`
+        `${missingCount} question(s) still need an answer before report generation. Jumped to Question ${missingQ.number}.`
       );
       const cardEl = document.getElementById(`q-card-${missingQ.id}`);
       if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -619,15 +519,13 @@ document.addEventListener("DOMContentLoaded", () => {
     quizContainer.innerHTML = `
       <div id="quizToolbar" class="quiz-toolbar-row"></div>
       <div class="quiz-step-progress">
-        <span id="quizCategory">Loading Section...</span>
+        <span id="quizCategory">Senior Psychometric Assessment</span>
         <span id="quizStepLabel">Question 1</span>
       </div>
       <div class="quiz-progress-bar-bg">
         <div id="quizProgressFill" class="quiz-progress-bar-fill"></div>
       </div>
-      <div id="quizSectionNav" class="quiz-section-nav"></div>
       <h3 id="quizTitle" class="quiz-question-title">Loading...</h3>
-      <p id="quizSubLabel" class="quiz-question-sub"></p>
       <div id="quizOptions" class="quiz-options-group"></div>
       <div class="quiz-action-row">
         <button id="quizPrevBtn" class="btn btn-secondary" style="background:#e2e8f0; color:#334155; border:none; padding:10px 20px;">
@@ -740,7 +638,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("quizRestartFullBtn").addEventListener("click", () => {
       currentStep = 0;
-      activeSectionIndex = 0;
       restoreQuizScaffold();
       renderQuestion();
     });
@@ -750,9 +647,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetTier = tier === "junior" ? "junior" : "senior";
     activeTier = targetTier;
     currentStep = draftState.steps[targetTier] || 0;
-    const { questions = [], sections = [] } = getTierData();
-    const curQ = questions[currentStep];
-    activeSectionIndex = curQ ? Math.max(0, sections.findIndex((s) => s.id === curQ.section_id)) : 0;
     saveDraft();
     restoreQuizScaffold();
     renderQuestion();

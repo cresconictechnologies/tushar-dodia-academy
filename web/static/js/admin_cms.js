@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateAnnouncement(currentCms.announcement || {});
       hydrateHero(currentCms.hero || {});
       hydrateBio(currentCms.bio || {});
+      hydrateHomePage(currentCms.home_page || {});
       hydratePrograms(currentCms.programs || []);
       hydratePhilosophy(currentCms.philosophy || {});
       hydrateAbout(currentCms.about_page || {});
@@ -408,73 +409,254 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 4. Hero & Positioning Editor
-  function hydrateHero(data) {
-    if (document.getElementById('heroTitle')) document.getElementById('heroTitle').value = data.title || '';
-    if (document.getElementById('heroSubtitle')) document.getElementById('heroSubtitle').value = data.subtitle || '';
-    if (document.getElementById('heroPrimaryCtaLabel')) document.getElementById('heroPrimaryCtaLabel').value = data.primary_cta_label || '';
-    if (document.getElementById('heroPrimaryCtaLink')) document.getElementById('heroPrimaryCtaLink').value = data.primary_cta_link || '';
-    if (document.getElementById('heroSecondaryCtaLabel')) document.getElementById('heroSecondaryCtaLabel').value = data.secondary_cta_label || '';
-    if (document.getElementById('heroSecondaryCtaLink')) document.getElementById('heroSecondaryCtaLink').value = data.secondary_cta_link || '';
-    if (document.getElementById('heroTagline')) document.getElementById('heroTagline').value = data.tagline_credentials || '';
-    if (document.getElementById('heroStatLearners')) document.getElementById('heroStatLearners').value = data.stat_learners || '';
-    if (document.getElementById('heroStatDin')) document.getElementById('heroStatDin').value = data.stat_director_din || '';
+  // 4. Complete Home Page Editor (Hero, Quote Strip, Bio Spotlight, Mosaic & Bottom CTA)
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? '';
   }
+
+  function getVal(id, fallback = '') {
+    return document.getElementById(id)?.value ?? fallback;
+  }
+
+  function hydrateHero(data) {
+    setVal('heroTitle', data.title);
+    setVal('heroSubtitle', data.subtitle);
+    setVal('heroPrimaryCtaLabel', data.primary_cta_label);
+    setVal('heroPrimaryCtaLink', data.primary_cta_link);
+    setVal('heroSecondaryCtaLabel', data.secondary_cta_label);
+    setVal('heroSecondaryCtaLink', data.secondary_cta_link);
+    setVal('heroTagline', data.tagline_credentials);
+    setVal('heroCred1', data.cred_1);
+    setVal('heroCred2', data.cred_2);
+    setVal('heroCred3', data.cred_3);
+    setVal('heroStatLearners', data.stat_learners);
+    setVal('heroStatLearnersLabel', data.stat_learners_label);
+    setVal('heroStatDirectorBadge', data.stat_director_badge);
+    setVal('heroStatDin', data.stat_director_din);
+    const photoUrl = data.photo_url || '/static/img/tushar_dodia/hero_portrait.jpg';
+    setVal('heroPhotoUrl', photoUrl);
+    const preview = document.getElementById('heroPhotoPreview');
+    if (preview) preview.src = photoUrl;
+  }
+
+  function hydrateBio(data) {
+    setVal('bioHeading', data.heading);
+    setVal('bioQuote', data.quote);
+    setVal('bioP1', data.summary_p1);
+    setVal('bioP2', data.summary_p2);
+    const photoUrl = data.photo_url || '/static/img/tushar_dodia/profile_slide2.jpg';
+    setVal('bioPhotoUrl', photoUrl);
+    const preview = document.getElementById('bioPhotoPreview');
+    if (preview) preview.src = photoUrl;
+    setVal('bioBadge', data.badge);
+    setVal('bioOverlayTitle', data.overlay_title);
+    setVal('bioOverlaySub', data.overlay_sub);
+    setVal('bioCard1Title', data.card1_title);
+    setVal('bioCard1Desc', data.card1_desc);
+    setVal('bioCard2Title', data.card2_title);
+    setVal('bioCard2Desc', data.card2_desc);
+    setVal('bioCtaPrimaryLabel', data.cta_primary_label);
+    setVal('bioCtaSecondaryLabel', data.cta_secondary_label);
+  }
+
+  let mosaicCardsState = [];
+
+  function renderMosaicEditor(cards) {
+    const container = document.getElementById('homeMosaicEditorList');
+    if (!container) return;
+    container.innerHTML = '';
+    mosaicCardsState = (cards || []).map(c => ({ ...c }));
+
+    mosaicCardsState.forEach((card, idx) => {
+      const box = document.createElement('div');
+      box.className = 'mosaic-edit-card';
+      box.style.cssText = 'background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;';
+
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex; align-items:center; gap:10px; margin-bottom:8px;';
+      const thumb = document.createElement('img');
+      thumb.src = card.image_url || '/static/img/tushar_dodia/profile_slide1.jpg';
+      thumb.alt = `Card ${idx + 1}`;
+      thumb.style.cssText = 'width:46px; height:46px; border-radius:6px; object-fit:cover; border:1px solid #cbd5e1;';
+      const title = document.createElement('div');
+      title.style.cssText = 'font-weight:800; font-size:0.8rem; color:var(--royal-navy);';
+      title.textContent = `Showcase Card #${idx + 1}`;
+      header.append(thumb, title);
+
+      const tagInput = document.createElement('input');
+      tagInput.type = 'text';
+      tagInput.className = 'form-input mosaic-tag-in';
+      tagInput.placeholder = 'Tag (e.g. Corporate Banking)';
+      tagInput.value = card.tag || '';
+      tagInput.style.cssText = 'font-size:0.8rem; margin-bottom:6px;';
+
+      const capInput = document.createElement('input');
+      capInput.type = 'text';
+      capInput.className = 'form-input mosaic-cap-in';
+      capInput.placeholder = 'Caption';
+      capInput.value = card.caption || '';
+      capInput.style.cssText = 'font-size:0.8rem; margin-bottom:6px;';
+
+      const imgInput = document.createElement('input');
+      imgInput.type = 'text';
+      imgInput.className = 'form-input mosaic-img-in';
+      imgInput.placeholder = 'Photo URL';
+      imgInput.value = card.image_url || '';
+      imgInput.style.cssText = 'font-size:0.78rem; margin-bottom:6px;';
+      imgInput.addEventListener('input', () => { thumb.src = imgInput.value || '/static/img/tushar_dodia/profile_slide1.jpg'; });
+
+      const fileIn = document.createElement('input');
+      fileIn.type = 'file';
+      fileIn.accept = 'image/*';
+      fileIn.style.cssText = 'font-size:0.74rem;';
+      fileIn.addEventListener('change', async () => {
+        const f = fileIn.files?.[0];
+        if (!f) return;
+        try {
+          const url = await uploadImageAsset(f);
+          if (url) {
+            imgInput.value = url;
+            thumb.src = url;
+            showCmsToast(`Card #${idx + 1} photo uploaded!`, 'success');
+          }
+        } catch (err) {
+          showCmsToast(err.message || 'Upload failed', 'error');
+        }
+      });
+
+      box.append(header, tagInput, capInput, imgInput, fileIn);
+      container.appendChild(box);
+    });
+  }
+
+  function hydrateHomePage(data) {
+    setVal('homeQuoteText', data.quote_strip_text);
+    setVal('homeQuoteAuthor', data.quote_strip_author);
+    setVal('homeQuoteAvatar', data.quote_strip_avatar);
+    setVal('homeWisdomHeading', data.wisdom_heading);
+    setVal('homeWisdomSubtitle', data.wisdom_subtitle);
+    setVal('homeProgramsHeading', data.programs_heading);
+    setVal('homeProgramsSubtitle', data.programs_subtitle);
+    setVal('homeVideoCtaLabel', data.video_cta_label);
+    setVal('homeFinalCtaHeading', data.final_cta_heading);
+    setVal('homeFinalCtaDesc', data.final_cta_desc);
+    setVal('homeFinalCtaPrimaryLabel', data.final_cta_primary_label);
+    setVal('homeFinalCtaPrimaryLink', data.final_cta_primary_link);
+    setVal('homeFinalCtaSecondaryLabel', data.final_cta_secondary_label);
+    setVal('homeFinalCtaSecondaryLink', data.final_cta_secondary_link);
+    renderMosaicEditor(data.mosaic_cards || []);
+  }
+
+  function wirePhotoInput(urlId, fileId, previewId, label) {
+    const urlEl = document.getElementById(urlId);
+    const fileEl = document.getElementById(fileId);
+    const prevEl = document.getElementById(previewId);
+    urlEl?.addEventListener('input', () => {
+      if (prevEl && urlEl.value) prevEl.src = urlEl.value;
+    });
+    fileEl?.addEventListener('change', async () => {
+      const f = fileEl.files?.[0];
+      if (!f) return;
+      try {
+        const url = await uploadImageAsset(f);
+        if (url && urlEl) {
+          urlEl.value = url;
+          if (prevEl) prevEl.src = url;
+          showCmsToast(`${label} uploaded! Click Save & Publish to apply.`, 'success');
+        }
+      } catch (err) {
+        showCmsToast(err.message || 'Image upload failed', 'error');
+      }
+    });
+  }
+
+  wirePhotoInput('heroPhotoUrl', 'heroPhotoUpload', 'heroPhotoPreview', 'Hero portrait');
+  wirePhotoInput('bioPhotoUrl', 'bioPhotoUpload', 'bioPhotoPreview', 'Spotlight photo');
 
   document.getElementById('saveHeroBtn')?.addEventListener('click', async () => {
-    const payload = {
-      title: document.getElementById('heroTitle')?.value || '',
-      subtitle: document.getElementById('heroSubtitle')?.value || '',
-      primary_cta_label: document.getElementById('heroPrimaryCtaLabel')?.value || '',
-      primary_cta_link: document.getElementById('heroPrimaryCtaLink')?.value || '',
-      secondary_cta_label: document.getElementById('heroSecondaryCtaLabel')?.value || '',
-      secondary_cta_link: document.getElementById('heroSecondaryCtaLink')?.value || '',
-      tagline_credentials: document.getElementById('heroTagline')?.value || '',
-      stat_learners: document.getElementById('heroStatLearners')?.value || '',
-      stat_learners_label: 'Learners & Video Viewers',
-      stat_director_din: document.getElementById('heroStatDin')?.value || '',
-      photo_url: currentCms?.hero?.photo_url || '/static/img/tushar_dodia/hero_avatar.jpg'
+    const heroPayload = {
+      title: getVal('heroTitle'),
+      subtitle: getVal('heroSubtitle'),
+      primary_cta_label: getVal('heroPrimaryCtaLabel'),
+      primary_cta_link: getVal('heroPrimaryCtaLink'),
+      secondary_cta_label: getVal('heroSecondaryCtaLabel'),
+      secondary_cta_link: getVal('heroSecondaryCtaLink'),
+      tagline_credentials: getVal('heroTagline'),
+      cred_1: getVal('heroCred1'),
+      cred_2: getVal('heroCred2'),
+      cred_3: getVal('heroCred3'),
+      stat_learners: getVal('heroStatLearners'),
+      stat_learners_label: getVal('heroStatLearnersLabel', 'Learners & Video Viewers'),
+      stat_director_badge: getVal('heroStatDirectorBadge', 'MCA Registered'),
+      stat_director_din: getVal('heroStatDin'),
+      photo_url: getVal('heroPhotoUrl', '/static/img/tushar_dodia/hero_portrait.jpg')
+    };
+
+    const bioPayload = {
+      heading: getVal('bioHeading'),
+      quote: getVal('bioQuote'),
+      summary_p1: getVal('bioP1'),
+      summary_p2: getVal('bioP2'),
+      photo_url: getVal('bioPhotoUrl', '/static/img/tushar_dodia/profile_slide2.jpg'),
+      badge: getVal('bioBadge'),
+      overlay_title: getVal('bioOverlayTitle'),
+      overlay_sub: getVal('bioOverlaySub'),
+      card1_title: getVal('bioCard1Title'),
+      card1_desc: getVal('bioCard1Desc'),
+      card2_title: getVal('bioCard2Title'),
+      card2_desc: getVal('bioCard2Desc'),
+      cta_primary_label: getVal('bioCtaPrimaryLabel'),
+      cta_primary_link: currentCms?.bio?.cta_primary_link || '/about',
+      cta_secondary_label: getVal('bioCtaSecondaryLabel')
+    };
+
+    const mosaicCards = [];
+    document.querySelectorAll('#homeMosaicEditorList .mosaic-edit-card').forEach(box => {
+      mosaicCards.push({
+        tag: box.querySelector('.mosaic-tag-in')?.value || '',
+        caption: box.querySelector('.mosaic-cap-in')?.value || '',
+        image_url: box.querySelector('.mosaic-img-in')?.value || ''
+      });
+    });
+
+    const homePagePayload = {
+      quote_strip_text: getVal('homeQuoteText'),
+      quote_strip_author: getVal('homeQuoteAuthor'),
+      quote_strip_avatar: getVal('homeQuoteAvatar'),
+      wisdom_heading: getVal('homeWisdomHeading'),
+      wisdom_subtitle: getVal('homeWisdomSubtitle'),
+      programs_heading: getVal('homeProgramsHeading'),
+      programs_subtitle: getVal('homeProgramsSubtitle'),
+      video_cta_label: getVal('homeVideoCtaLabel'),
+      final_cta_heading: getVal('homeFinalCtaHeading'),
+      final_cta_desc: getVal('homeFinalCtaDesc'),
+      final_cta_primary_label: getVal('homeFinalCtaPrimaryLabel'),
+      final_cta_primary_link: getVal('homeFinalCtaPrimaryLink'),
+      final_cta_secondary_label: getVal('homeFinalCtaSecondaryLabel'),
+      final_cta_secondary_link: getVal('homeFinalCtaSecondaryLink'),
+      mosaic_cards: mosaicCards
     };
 
     try {
-      const res = await fetch('/api/admin/cms/section/hero', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('Save failed');
-      showCmsToast('Hero & Positioning updated & live!', 'success');
+      const postJson = (sec, body) =>
+        fetch(`/api/admin/cms/section/${sec}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      const responses = await Promise.all([
+        postJson('hero', heroPayload),
+        postJson('bio', bioPayload),
+        postJson('home_page', homePagePayload)
+      ]);
+      if (responses.some(r => !r.ok)) throw new Error('Save failed');
+      currentCms.hero = heroPayload;
+      currentCms.bio = bioPayload;
+      currentCms.home_page = homePagePayload;
+      showCmsToast('Complete Home Page saved & published live!', 'success');
     } catch (err) {
-      showCmsToast('Failed to update hero section', 'error');
-    }
-  });
-
-  // 5. Philosophy & Bio Editor
-  function hydrateBio(data) {
-    if (document.getElementById('bioHeading')) document.getElementById('bioHeading').value = data.heading || '';
-    if (document.getElementById('bioQuote')) document.getElementById('bioQuote').value = data.quote || '';
-    if (document.getElementById('bioP1')) document.getElementById('bioP1').value = data.summary_p1 || '';
-    if (document.getElementById('bioP2')) document.getElementById('bioP2').value = data.summary_p2 || '';
-  }
-
-  document.getElementById('saveBioBtn')?.addEventListener('click', async () => {
-    const payload = {
-      heading: document.getElementById('bioHeading')?.value || '',
-      quote: document.getElementById('bioQuote')?.value || '',
-      summary_p1: document.getElementById('bioP1')?.value || '',
-      summary_p2: document.getElementById('bioP2')?.value || ''
-    };
-
-    try {
-      const res = await fetch('/api/admin/cms/section/bio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('Save failed');
-      showCmsToast('Philosophy & Bio updated & live!', 'success');
-    } catch (err) {
-      showCmsToast('Failed to update bio', 'error');
+      showCmsToast('Failed to save Home Page edits', 'error');
     }
   });
 

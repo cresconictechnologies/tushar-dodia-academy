@@ -945,23 +945,84 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "theme": "saffron"  # 'saffron' | 'royal' | 'gold'
     },
     "hero": {
-        "title": "Modern Strategy. Ancient Wisdom.",
-        "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles.",
+        "title": "Modern Strategy.<br><span class=\"gold-gradient\">Ancient Wisdom.</span>",
+        "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles. Led personally by <strong>Mr. Tushar Dodia</strong> (BE Computer Gold Medalist, MBA Finance, CFA USA, FRM USA, Ex-Citicorp Finance Manager &amp; Director of Dhanpragati Urban Nidhi Ltd).",
         "primary_cta_label": "Free Psychometric Test",
         "primary_cta_link": "/assessment",
         "secondary_cta_label": "Consult with Tushar Sir",
         "secondary_cta_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you",
         "tagline_credentials": "BE Computer (Gold Medalist) | MBA Finance | CFA (USA) | FRM (USA)",
-        "stat_learners": "85,000+",
+        "cred_1": "Ex-Citicorp, FIS & Persistent",
+        "cred_2": "BE Gold Medalist · CFA · FRM",
+        "cred_3": "Director, Dhanpragati Nidhi Ltd",
+        "stat_learners": "85000",
         "stat_learners_label": "Learners & Video Viewers",
-        "stat_director_din": "DIN: 10265315",
+        "stat_director_badge": "MCA Registered",
+        "stat_director_din": "10265315",
         "photo_url": "/static/img/tushar_dodia/hero_portrait.jpg"
     },
     "bio": {
         "heading": "Leadership Transcends Spreadsheets",
         "quote": "True leadership is not measured in spreadsheets alone — it is forged in character.",
         "summary_p1": "I spent 8 years in the corporate financial nerve centers of Mumbai and Pune — engineering enterprise software at Persistent Systems, optimizing payment networks at FIS Global, and commanding financial workflows at Citicorp.",
-        "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development."
+        "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development.",
+        "photo_url": "/static/img/tushar_dodia/profile_slide2.jpg",
+        "badge": "LEADERSHIP ESSENCE",
+        "overlay_title": "Bridging Wall Street Analytics & Ancient Values",
+        "overlay_sub": "Directorship · Financial Risk Management · Youth Transformation",
+        "card1_title": "Academic Pedigree",
+        "card1_desc": "BE Comp (Gold Medal) · MBA Finance (CFA Scholar, Mumbai Univ)",
+        "card2_title": "Risk & Governance",
+        "card2_desc": "CFA (USA) · FRM (USA) · Director DIN: 10265315 (MCA India)",
+        "cta_primary_label": "Read My Complete Journey",
+        "cta_primary_link": "/about",
+        "cta_secondary_label": "Chat with Tushar Sir"
+    },
+    "home_page": {
+        "quote_strip_text": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
+        "quote_strip_author": "— Mr. Tushar Dodia",
+        "quote_strip_avatar": "/static/img/tushar_dodia/hero_avatar.jpg",
+        "wisdom_heading": "Ancient Wisdom Foundations in Modern Practice",
+        "programs_heading": "Institutional Programs Led by Tushar Sir",
+        "video_cta_label": "Access Full 160-Video YouTube Vault",
+        "final_cta_heading": "Connect Directly with Mr. Tushar Dodia",
+        "final_cta_desc": "Whether you represent a financial institution seeking executive leadership development, a school/college organizing student bootcamps, or a parent seeking 1-on-1 psychometric guidance for your child — reach out directly.",
+        "final_cta_primary_label": "WhatsApp Direct Consultation",
+        "final_cta_primary_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs",
+        "final_cta_secondary_label": "Free Psychometric Test",
+        "final_cta_secondary_link": "/assessment",
+        "mosaic_cards": [
+            {
+                "tag": "Corporate Banking",
+                "caption": "69 Branch Managers & 400+ Staff Trained @ Rajarshi Shahu Multistate Bank",
+                "image_url": "/static/img/tushar_dodia/bank_training_69mgrs.jpg"
+            },
+            {
+                "tag": "Higher Education",
+                "caption": "Teaching Mergers & Acquisitions and Valuation to MBA Scholars @ LPU Punjab",
+                "image_url": "/static/img/tushar_dodia/lpu_university.jpg"
+            },
+            {
+                "tag": "Experiential Training",
+                "caption": "\"Training Through Trekking\" in Nature with Future Doctors (SRC BAMS)",
+                "image_url": "/static/img/tushar_dodia/outdoor_trekking.jpg"
+            },
+            {
+                "tag": "Inclusive Education",
+                "caption": "Empowering Speech & Hearing Impaired Students — \"Learning Joy Without Words\"",
+                "image_url": "/static/img/tushar_dodia/special_children.jpg"
+            },
+            {
+                "tag": "State Honors",
+                "caption": "Mahesh Idol State Felicitation at Balgandharva Rangmandir, Pune",
+                "image_url": "/static/img/tushar_dodia/felicitation_pune.jpg"
+            },
+            {
+                "tag": "Parent Mentorship",
+                "caption": "\"Wise Parents Build Strong Futures\" — 2-Hour Intensive @ Adarsh Convent",
+                "image_url": "/static/img/tushar_dodia/parenting_seminar.jpg"
+            }
+        ]
     },
     "philosophy": {
         "signature_quote": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
@@ -1209,23 +1270,23 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "order_index": 4
         },
         {
-            "id": "programs",
-            "name": "Programs & Services Grid",
-            "desc": "Featured executive and student training program cards",
+            "id": "gallery_preview",
+            "name": "Photo Gallery Showcase",
+            "desc": "On-ground photos of workshops, university lectures, and treks",
             "is_visible": True,
             "order_index": 5
         },
         {
-            "id": "assessment_cta",
-            "name": "Diagnostic Assessment Callout",
-            "desc": "High-conversion banner driving psychometric test completions",
+            "id": "pillars",
+            "name": "Tri-Pillar & Ancient Wisdom Framework",
+            "desc": "IQ + EQ + SQ architecture and Ram, Krishna, Shivaji Maharaj modules",
             "is_visible": True,
             "order_index": 6
         },
         {
-            "id": "gallery_preview",
-            "name": "Photo Gallery Showcase",
-            "desc": "On-ground photos of workshops, university lectures, and treks",
+            "id": "programs",
+            "name": "Programs & Services Grid",
+            "desc": "Featured executive and student training program cards",
             "is_visible": True,
             "order_index": 7
         },
@@ -1238,8 +1299,8 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         },
         {
             "id": "contact_strip",
-            "name": "Contact & Location Coordinates",
-            "desc": "Direct WhatsApp, phone, email, and office address strip",
+            "name": "Direct Consultation CTA Banner",
+            "desc": "Bottom direct WhatsApp consultation and inquiry callout",
             "is_visible": True,
             "order_index": 9
         }
@@ -1264,12 +1325,34 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
     }
 }
 
+def _normalize_homepage_sections(sections: Any) -> List[Dict[str, Any]]:
+    """Filters retired Home sections (assessment_cta) and ensures new sections (pillars) appear."""
+    defaults = copy.deepcopy(DEFAULT_CMS_DATA["homepage_sections"])
+    if not isinstance(sections, list):
+        return defaults
+    cleaned = [copy.deepcopy(s) for s in sections if isinstance(s, dict) and s.get("id") and s.get("id") != "assessment_cta"]
+    seen = {s["id"] for s in cleaned}
+    for d in defaults:
+        if d["id"] not in seen:
+            cleaned.append(d)
+    return sorted(cleaned, key=lambda x: x.get("order_index", 999))
+
+
 def get_cms_section(section_key: str) -> Any:
     """
     Fetches a specific CMS section by its key.
     Returns official default if not found or if database query fails.
     """
     default_val = copy.deepcopy(DEFAULT_CMS_DATA.get(section_key, {}))
+
+    def _merge(parsed_val: Any) -> Any:
+        if section_key == "homepage_sections":
+            return _normalize_homepage_sections(parsed_val)
+        if isinstance(default_val, dict) and isinstance(parsed_val, dict):
+            merged = copy.deepcopy(default_val)
+            merged.update(parsed_val)
+            return merged
+        return parsed_val
 
     if is_postgres_configured():
         try:
@@ -1279,12 +1362,7 @@ def get_cms_section(section_key: str) -> Any:
             row = cur.fetchone()
             conn.close()
             if row and row.get("content_json"):
-                parsed = json.loads(row["content_json"])
-                if isinstance(default_val, dict) and isinstance(parsed, dict):
-                    merged = copy.deepcopy(default_val)
-                    merged.update(parsed)
-                    return merged
-                return parsed
+                return _merge(json.loads(row["content_json"]))
             return default_val
         except Exception as e:
             logger.error("Postgres get_cms_section failed for '%s': %s", section_key, e)
@@ -1295,12 +1373,7 @@ def get_cms_section(section_key: str) -> Any:
         cur.execute("SELECT content_json FROM cms_content WHERE section_key = ?;", (section_key,))
         row = cur.fetchone()
         if row and row["content_json"]:
-            parsed = json.loads(row["content_json"])
-            if isinstance(default_val, dict) and isinstance(parsed, dict):
-                merged = copy.deepcopy(default_val)
-                merged.update(parsed)
-                return merged
-            return parsed
+            return _merge(json.loads(row["content_json"]))
         return default_val
     except Exception as e:
         logger.error("SQLite get_cms_section failed for '%s': %s", section_key, e)
@@ -1394,7 +1467,9 @@ def get_all_cms_content() -> Dict[str, Any]:
         key = row["section_key"]
         try:
             parsed = json.loads(row["content_json"])
-            if key in result and isinstance(result[key], dict) and isinstance(parsed, dict):
+            if key == "homepage_sections":
+                result[key] = _normalize_homepage_sections(parsed)
+            elif key in result and isinstance(result[key], dict) and isinstance(parsed, dict):
                 result[key].update(parsed)
             else:
                 result[key] = parsed

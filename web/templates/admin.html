@@ -432,7 +432,7 @@
             <i class="fa-solid fa-bullhorn" style="margin-right: 4px;"></i> 2. Announcement Bar
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelHero" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
-            <i class="fa-solid fa-star" style="margin-right: 4px;"></i> 3. Hero &amp; Positioning
+            <i class="fa-solid fa-house" style="margin-right: 4px;"></i> 3. Home Page Editor
           </button>
           <button type="button" class="cms-nav-btn" data-target="panelPhilosophy" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-light); background: #ffffff; color: #475569;">
             <i class="fa-solid fa-om" style="margin-right: 4px;"></i> 4. Ancient Wisdom &amp; Philosophy
@@ -567,78 +567,234 @@
         </div>
       </div>
 
-      <!-- PANEL 3: Hero & Positioning -->
+      <!-- PANEL 3: Full Home Page Editor (Hero, Quote Strip, Bio Spotlight, Mosaic, Headings & Bottom CTA) -->
       <div id="panelHero" class="cms-panel" style="display: none;">
         <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
             <div>
               <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
-                <i class="fa-solid fa-star" style="color: #f59e0b; margin-right: 8px;"></i>
-                Hero Headline &amp; Corporate Positioning
+                <i class="fa-solid fa-house" style="color: var(--royal-blue); margin-right: 8px;"></i>
+                Complete Home Page Editor (Texts, Photos, Bio Spotlight &amp; Action Mosaic)
               </h3>
               <p style="font-size: 0.84rem; color: #64748b; margin: 4px 0 0;">
-                Update the primary homepage title, introductory statement, CTA buttons, and credibility badges.
+                Edit every visible headline, paragraph, photo, credential chip, quote strip, 6 In-Action cards, and consultation CTA on the Home page.
               </p>
             </div>
-            <div style="display: flex; gap: 10px;">
-              <button type="button" class="btn-reset-section" data-section="hero" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
-                <i class="fa-solid fa-rotate-left"></i> Reset Default
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn-reset-section" data-section="hero" style="background: #f8fafc; border: 1px solid var(--border-light); color: #64748b; padding: 8px 14px; font-size: 0.82rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Reset Hero
               </button>
               <button type="button" id="saveHeroBtn" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">
-                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish Hero
+                <i class="fa-solid fa-floppy-disk"></i> Save &amp; Publish All Home Edits
               </button>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
-            <div>
-              <label for="heroTitle" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Main Headline Title</label>
-              <input type="text" id="heroTitle" class="form-input" style="font-weight: 800; font-size: 1rem; margin-bottom: 14px;">
+          <!-- A. Hero Section -->
+          <div style="border: 1px solid var(--border-light); border-radius: 10px; padding: 18px; margin-bottom: 20px; background: #f8fafc;">
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--royal-navy); margin-bottom: 14px;">
+              1. Top Hero Banner, Credentials &amp; Portrait
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+              <div>
+                <label for="heroTitle" style="font-size: 0.8rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Main Headline Title (HTML allowed)</label>
+                <input type="text" id="heroTitle" class="form-input" style="font-weight: 800; margin-bottom: 12px; background: #fff;">
 
-              <label for="heroSubtitle" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Introductory Bio &amp; Executive Summary</label>
-              <textarea id="heroSubtitle" rows="4" class="form-textarea" style="margin-bottom: 14px; font-size: 0.88rem;"></textarea>
+                <label for="heroSubtitle" style="font-size: 0.8rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Introductory Bio &amp; Executive Summary</label>
+                <textarea id="heroSubtitle" rows="4" class="form-textarea" style="margin-bottom: 12px; font-size: 0.88rem; background: #fff;"></textarea>
 
-              <label for="heroTagline" style="font-size: 0.82rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Credentials Strip</label>
-              <input type="text" id="heroTagline" class="form-input" style="margin-bottom: 14px;">
+                <label for="heroTagline" style="font-size: 0.8rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Credentials Strip (SEO / Secondary Pages)</label>
+                <input type="text" id="heroTagline" class="form-input" style="margin-bottom: 12px; background: #fff;">
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                  <div>
+                    <label for="heroCred1" style="font-size: 0.74rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Badge 1</label>
+                    <input type="text" id="heroCred1" class="form-input" style="font-size: 0.8rem; background: #fff;">
+                  </div>
+                  <div>
+                    <label for="heroCred2" style="font-size: 0.74rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Badge 2</label>
+                    <input type="text" id="heroCred2" class="form-input" style="font-size: 0.8rem; background: #fff;">
+                  </div>
+                  <div>
+                    <label for="heroCred3" style="font-size: 0.74rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Badge 3</label>
+                    <input type="text" id="heroCred3" class="form-input" style="font-size: 0.8rem; background: #fff;">
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                  <div style="font-weight: 800; font-size: 0.82rem; color: var(--royal-navy); margin-bottom: 8px;">Hero Portrait Photo</div>
+                  <div style="display: flex; gap: 10px; align-items: center;">
+                    <img id="heroPhotoPreview" src="/static/img/tushar_dodia/hero_portrait.jpg" alt="Hero Portrait" style="width: 54px; height: 54px; border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1;">
+                    <div style="flex: 1;">
+                      <input type="text" id="heroPhotoUrl" class="form-input" placeholder="/static/img/tushar_dodia/hero_portrait.jpg" style="font-size: 0.82rem; margin-bottom: 6px;">
+                      <input type="file" id="heroPhotoUpload" accept="image/*" style="font-size: 0.78rem;">
+                    </div>
+                  </div>
+                </div>
+
+                <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                  <div style="font-weight: 800; font-size: 0.82rem; color: var(--royal-navy); margin-bottom: 8px;">Primary &amp; Secondary CTA Buttons</div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                    <input type="text" id="heroPrimaryCtaLabel" class="form-input" placeholder="Primary Label" style="font-size: 0.82rem;">
+                    <input type="text" id="heroPrimaryCtaLink" class="form-input" placeholder="Primary URL" style="font-size: 0.82rem;">
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <input type="text" id="heroSecondaryCtaLabel" class="form-input" placeholder="Secondary Label" style="font-size: 0.82rem;">
+                    <input type="text" id="heroSecondaryCtaLink" class="form-input" placeholder="Secondary URL" style="font-size: 0.82rem;">
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div>
+                    <label for="heroStatLearners" style="font-size: 0.74rem; font-weight: 700; color: #475569; display: block; margin-bottom: 2px;">Learners Number</label>
+                    <input type="text" id="heroStatLearners" class="form-input" style="font-size: 0.82rem; background: #fff;">
+                  </div>
+                  <div>
+                    <label for="heroStatLearnersLabel" style="font-size: 0.74rem; font-weight: 700; color: #475569; display: block; margin-bottom: 2px;">Learners Label</label>
+                    <input type="text" id="heroStatLearnersLabel" class="form-input" style="font-size: 0.82rem; background: #fff;">
+                  </div>
+                  <div>
+                    <label for="heroStatDirectorBadge" style="font-size: 0.74rem; font-weight: 700; color: #475569; display: block; margin-bottom: 2px;">Top Badge Label</label>
+                    <input type="text" id="heroStatDirectorBadge" class="form-input" style="font-size: 0.82rem; background: #fff;">
+                  </div>
+                  <div>
+                    <label for="heroStatDin" style="font-size: 0.74rem; font-weight: 700; color: #475569; display: block; margin-bottom: 2px;">Director DIN</label>
+                    <input type="text" id="heroStatDin" class="form-input" style="font-size: 0.82rem; background: #fff;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Personal Gold Quote Strip -->
+          <div style="border: 1px solid #fde68a; border-radius: 10px; padding: 18px; margin-bottom: 20px; background: #fffbeb;">
+            <div style="font-weight: 800; font-size: 0.92rem; color: #92400e; margin-bottom: 12px;">
+              2. Personal Gold Quote Strip
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px;">
+              <div>
+                <label for="homeQuoteText" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Quote Text</label>
+                <input type="text" id="homeQuoteText" class="form-input" style="background: #fff;">
+              </div>
+              <div>
+                <label for="homeQuoteAuthor" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Attribution</label>
+                <input type="text" id="homeQuoteAuthor" class="form-input" style="background: #fff;">
+              </div>
+              <div>
+                <label for="homeQuoteAvatar" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Avatar Photo URL</label>
+                <input type="text" id="homeQuoteAvatar" class="form-input" style="background: #fff;">
+              </div>
+            </div>
+          </div>
+
+          <!-- C. Mentor Biographical Spotlight ("Leadership Transcends Spreadsheets") -->
+          <div style="border: 1px solid var(--border-light); border-radius: 10px; padding: 18px; margin-bottom: 20px; background: #f8fafc;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div style="font-weight: 800; font-size: 0.92rem; color: var(--royal-navy);">
+                3. Mentor Spotlight ("Leadership Transcends Spreadsheets" Block)
+              </div>
+              <button type="button" class="btn-reset-section" data-section="bio" style="background: #ffffff; border: 1px solid var(--border-light); color: #64748b; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                Reset Bio Default
+              </button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;">
+              <div>
+                <label for="bioHeading" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Spotlight Heading</label>
+                <input type="text" id="bioHeading" class="form-input" style="margin-bottom: 10px; background: #fff;">
+
+                <label for="bioQuote" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Pull Quote</label>
+                <input type="text" id="bioQuote" class="form-input" style="margin-bottom: 10px; background: #fff;">
+
+                <label for="bioP1" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Paragraph 1</label>
+                <textarea id="bioP1" rows="3" class="form-textarea" style="margin-bottom: 10px; background: #fff;"></textarea>
+
+                <label for="bioP2" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Paragraph 2</label>
+                <textarea id="bioP2" rows="3" class="form-textarea" style="background: #fff;"></textarea>
+              </div>
+
+              <div>
+                <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 12px; margin-bottom: 10px;">
+                  <div style="font-weight: 700; font-size: 0.78rem; color: var(--royal-navy); margin-bottom: 6px;">Spotlight Portrait &amp; Overlay</div>
+                  <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
+                    <img id="bioPhotoPreview" src="/static/img/tushar_dodia/profile_slide2.jpg" alt="Spotlight Photo" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid #cbd5e1;">
+                    <div style="flex: 1;">
+                      <input type="text" id="bioPhotoUrl" class="form-input" style="font-size: 0.8rem; margin-bottom: 4px;">
+                      <input type="file" id="bioPhotoUpload" accept="image/*" style="font-size: 0.76rem;">
+                    </div>
+                  </div>
+                  <input type="text" id="bioBadge" class="form-input" placeholder="Overlay Badge (e.g. LEADERSHIP ESSENCE)" style="font-size: 0.8rem; margin-bottom: 6px;">
+                  <input type="text" id="bioOverlayTitle" class="form-input" placeholder="Overlay Title" style="font-size: 0.8rem; margin-bottom: 6px;">
+                  <input type="text" id="bioOverlaySub" class="form-input" placeholder="Overlay Subtitle" style="font-size: 0.8rem;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                  <input type="text" id="bioCard1Title" class="form-input" placeholder="Card 1 Title" style="font-size: 0.8rem; background: #fff;">
+                  <input type="text" id="bioCard2Title" class="form-input" placeholder="Card 2 Title" style="font-size: 0.8rem; background: #fff;">
+                  <input type="text" id="bioCard1Desc" class="form-input" placeholder="Card 1 Subtitle" style="font-size: 0.78rem; background: #fff;">
+                  <input type="text" id="bioCard2Desc" class="form-input" placeholder="Card 2 Subtitle" style="font-size: 0.78rem; background: #fff;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <input type="text" id="bioCtaPrimaryLabel" class="form-input" placeholder="Primary Btn Text" style="font-size: 0.8rem; background: #fff;">
+                  <input type="text" id="bioCtaSecondaryLabel" class="form-input" placeholder="WhatsApp Btn Text" style="font-size: 0.8rem; background: #fff;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- D. In-Action 6 Photo Mosaic Cards -->
+          <div style="border: 1px solid var(--border-light); border-radius: 10px; padding: 18px; margin-bottom: 20px; background: #f8fafc;">
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--royal-navy); margin-bottom: 12px;">
+              4. "Mr. Tushar Dodia in Action" — 6 Showcase Cards (Tag, Caption &amp; Photo)
+            </div>
+            <div id="homeMosaicEditorList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;"></div>
+          </div>
+
+          <!-- E. Section Headings & Bottom Direct Consultation CTA -->
+          <div style="border: 1px solid #bfdbfe; border-radius: 10px; padding: 18px; background: #eff6ff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div style="font-weight: 800; font-size: 0.92rem; color: var(--royal-navy);">
+                5. Home Section Headings &amp; Final Direct Consultation CTA
+              </div>
+              <button type="button" class="btn-reset-section" data-section="home_page" style="background: #ffffff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                Reset Home Sections
+              </button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px;">
+              <div>
+                <label for="homeWisdomHeading" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Ancient Wisdom Heading</label>
+                <input type="text" id="homeWisdomHeading" class="form-input" style="background: #fff; margin-bottom: 6px;">
+                <input type="text" id="homeWisdomSubtitle" class="form-input" placeholder="Ancient Wisdom Subtitle" style="background: #fff; font-size: 0.8rem;">
+              </div>
+              <div>
+                <label for="homeProgramsHeading" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Programs Grid Heading</label>
+                <input type="text" id="homeProgramsHeading" class="form-input" style="background: #fff; margin-bottom: 6px;">
+                <input type="text" id="homeProgramsSubtitle" class="form-input" placeholder="Programs Subtitle" style="background: #fff; font-size: 0.8rem;">
+              </div>
+              <div>
+                <label for="homeVideoCtaLabel" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Video Vault CTA Button Label</label>
+                <input type="text" id="homeVideoCtaLabel" class="form-input" style="background: #fff;">
+              </div>
             </div>
 
-            <div>
-              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 16px; margin-bottom: 14px;">
-                <div style="font-weight: 800; font-size: 0.85rem; color: var(--royal-navy); margin-bottom: 10px;">Primary CTA Button</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                  <div>
-                    <label for="heroPrimaryCtaLabel" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Label</label>
-                    <input type="text" id="heroPrimaryCtaLabel" class="form-input">
-                  </div>
-                  <div>
-                    <label for="heroPrimaryCtaLink" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Target URL</label>
-                    <input type="text" id="heroPrimaryCtaLink" class="form-input">
-                  </div>
-                </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; border-top: 1px solid #bfdbfe; padding-top: 12px;">
+              <div>
+                <label for="homeFinalCtaHeading" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Bottom CTA Heading</label>
+                <input type="text" id="homeFinalCtaHeading" class="form-input" style="background: #fff; margin-bottom: 8px;">
+                <label for="homeFinalCtaDesc" style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Bottom CTA Description</label>
+                <textarea id="homeFinalCtaDesc" rows="2" class="form-textarea" style="background: #fff;"></textarea>
               </div>
-
-              <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: 8px; padding: 16px; margin-bottom: 14px;">
-                <div style="font-weight: 800; font-size: 0.85rem; color: var(--royal-navy); margin-bottom: 10px;">Secondary CTA Button</div>
+              <div>
+                <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Bottom CTA Primary (WhatsApp) Button &amp; Link</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                  <input type="text" id="homeFinalCtaPrimaryLabel" class="form-input" style="background: #fff; font-size: 0.8rem;">
+                  <input type="text" id="homeFinalCtaPrimaryLink" class="form-input" style="background: #fff; font-size: 0.8rem;">
+                </div>
+                <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Bottom CTA Secondary Button &amp; Link</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                  <div>
-                    <label for="heroSecondaryCtaLabel" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Label</label>
-                    <input type="text" id="heroSecondaryCtaLabel" class="form-input">
-                  </div>
-                  <div>
-                    <label for="heroSecondaryCtaLink" style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 2px;">Target URL</label>
-                    <input type="text" id="heroSecondaryCtaLink" class="form-input">
-                  </div>
-                </div>
-              </div>
-
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div>
-                  <label for="heroStatLearners" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Learners Counter</label>
-                  <input type="text" id="heroStatLearners" class="form-input">
-                </div>
-                <div>
-                  <label for="heroStatDin" style="font-size: 0.78rem; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">Director DIN</label>
-                  <input type="text" id="heroStatDin" class="form-input">
+                  <input type="text" id="homeFinalCtaSecondaryLabel" class="form-input" style="background: #fff; font-size: 0.8rem;">
+                  <input type="text" id="homeFinalCtaSecondaryLink" class="form-input" style="background: #fff; font-size: 0.8rem;">
                 </div>
               </div>
             </div>

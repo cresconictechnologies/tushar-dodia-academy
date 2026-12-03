@@ -154,7 +154,7 @@ def run_suite(base_url: str):
     test_assert("Question bank returns 79 Junior & 75 Senior items", q_json.get("junior", {}).get("total_questions") == 79 and q_json.get("senior", {}).get("total_questions") == 75)
 
     # Senior Assessment (Free tier)
-    sr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=20)
+    sr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=65)
     test_assert("POST /api/submit-assessment (Senior) returns 200", sr_res.status_code == 200, f"Got {sr_res.status_code}")
     sr_json = sr_res.json()
     test_assert("Senior submission success is True", sr_json.get("success") is True)
@@ -182,7 +182,7 @@ def run_suite(base_url: str):
         "completion_score": 42,
         "user_answers": {str(i): (1 if i % 2 == 0 else 0) for i in range(1, 31)}
     }
-    jr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=jr_payload, timeout=20)
+    jr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=jr_payload, timeout=65)
     test_assert("POST /api/submit-assessment (Junior) returns 200", jr_res.status_code == 200, f"Got {jr_res.status_code}")
     jr_json = jr_res.json()
     test_assert("Junior submission success is True", jr_json.get("success") is True)

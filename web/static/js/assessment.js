@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderToolbar(totalQs, answeredCount) {
     const toolbar = document.getElementById("quizToolbar");
     if (!toolbar) return;
-    const tierBadge = activeTier === "junior" ? "Junior Assessment (79 Qs)" : "Senior Assessment (75 Qs)";
+    const tierBadge = activeTier === "junior" ? "Junior Diagnostic Profile" : "Senior Diagnostic Profile";
     const pct = totalQs > 0 ? Math.round((answeredCount / totalQs) * 100) : 0;
 
     toolbar.innerHTML = `
@@ -418,6 +418,15 @@ document.addEventListener("DOMContentLoaded", () => {
       </form>
     `;
 
+    const stu = window.DODIA_STUDENT || null;
+    if (stu) {
+      if (stu.name) document.getElementById("candName").value = stu.name;
+      if (stu.student_class) document.getElementById("candClass").value = stu.student_class;
+      if (stu.school_name) document.getElementById("candSchool").value = stu.school_name;
+      if (stu.phone) document.getElementById("candPhone").value = stu.phone;
+      if (stu.email) document.getElementById("candEmail").value = stu.email;
+    }
+
     document.getElementById("backToQuizBtn").addEventListener("click", () => {
       restoreQuizScaffold();
       renderPage();
@@ -427,7 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const submitBtn = document.getElementById("submitAssessBtn");
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Evaluating ${answeredCount} Responses & Generating 8-Page Dossier...`;
+      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Evaluating ${answeredCount} Responses & Generating Dossier...`;
 
       const fatherName = document.getElementById("candFatherName").value.trim();
       const motherName = document.getElementById("candMotherName").value.trim();
@@ -454,6 +463,10 @@ document.addEventListener("DOMContentLoaded", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+        if (res.status === 401) {
+          window.location.href = `/student/login?next=${encodeURIComponent('/assessment?tier=' + activeTier)}`;
+          return;
+        }
         const resData = await res.json();
         if (res.ok && resData.success) {
           draftState.answers[activeTier] = {};
@@ -576,20 +589,33 @@ document.addEventListener("DOMContentLoaded", () => {
           : ""
       }
 
-      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; margin-bottom:16px; display:flex; align-items:flex-start; gap:10px;">
-        <i class="fa-solid fa-lock" style="color:#d97706; margin-top:2px;"></i>
-        <div style="font-size:0.84rem; color:#78350f; line-height:1.45;">
-          <strong>8-Page Confidential Dossier Filed (${esc(resData.report_id)}):</strong> Your full Hindi + English clinical report, VARK/career graphs &amp; 30-day action plan are stored securely with <strong>Mr. Tushar Dodia</strong> for your debrief session.
+      <div style="background:${resData.is_unlocked ? "#f0fdf4" : "#fffbeb"}; border:1px solid ${resData.is_unlocked ? "#bbf7d0" : "#fde68a"}; border-radius:10px; padding:14px; margin-bottom:16px; display:flex; align-items:flex-start; gap:10px;">
+        <i class="fa-solid ${resData.is_unlocked ? "fa-circle-check" : "fa-crown"}" style="color:${resData.is_unlocked ? "#15803d" : "#d97706"}; margin-top:2px;"></i>
+        <div style="font-size:0.84rem; color:${resData.is_unlocked ? "#14532d" : "#78350f"}; line-height:1.45;">
+          ${
+            resData.is_unlocked
+              ? `<strong>PRO 8-Page Confidential Dossier Unlocked (${esc(resData.report_id)}):</strong> Your full Hindi + English report PDF is ready for direct download below and in your Student Portal.`
+              : `<strong>Free Clinical Snapshot Complete (${esc(resData.report_id)}):</strong> You have unlocked your headline scores &amp; top ${sectionRows.length} behavioural insights for free. <strong>${resData.locked_sections_count || 4} deeper sections, career matrices, 30-day execution calendar &amp; 8-Page Confidential PDF</strong> unlock on the PRO / Counselled Tier.`
+          }
         </div>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="https://wa.me/919374011131?text=${waText}" target="_blank" rel="noopener noreferrer"
-           class="btn btn-primary" style="flex:1; background:#16a34a; border-color:#16a34a; padding:13px; justify-content:center; font-size:0.95rem;">
-          <i class="fa-brands fa-whatsapp"></i> Request Full 8-Page Report on WhatsApp
+        ${
+          resData.is_unlocked && resData.pdf_url
+            ? `<a href="${esc(resData.pdf_url)}" target="_blank" class="btn btn-primary" style="flex:1; background:#15803d; border-color:#15803d; padding:13px; justify-content:center; font-size:0.95rem;">
+                <i class="fa-solid fa-file-pdf"></i> Download Official 8-Page PDF
+              </a>`
+            : `<a href="https://wa.me/917741823212?text=${waText}" target="_blank" rel="noopener noreferrer"
+                class="btn btn-primary" style="flex:1; background:#16a34a; border-color:#16a34a; padding:13px; justify-content:center; font-size:0.95rem;">
+                <i class="fa-brands fa-whatsapp"></i> Unlock Full 8-Page PDF (Upgrade to PRO)
+              </a>`
+        }
+        <a href="${esc(resData.dashboard_url || "/student/dashboard")}" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--royal-blue); color:var(--royal-blue);">
+          <i class="fa-solid fa-user-graduate"></i> My Student Portal
         </a>
         <button type="button" id="quizRestartFullBtn" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--border-light);">
-          <i class="fa-solid fa-rotate"></i> Take Another Assessment
+          <i class="fa-solid fa-rotate"></i> Retake
         </button>
       </div>
     `;
@@ -617,6 +643,10 @@ document.addEventListener("DOMContentLoaded", () => {
   async function initQuestionBank() {
     try {
       const resp = await fetch("/api/assessment/questions");
+      if (resp.status === 401) {
+        window.location.href = "/student/login?next=/assessment";
+        return;
+      }
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
       if (data && data.junior && data.senior) {

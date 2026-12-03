@@ -10,13 +10,17 @@
   "hero": {
     "title": "Modern Strategy. Ancient Wisdom.",
     "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles.",
-    "primary_cta_label": "Free Psychometric Test",
+    "primary_cta_label": "Start Psychometric Test",
     "primary_cta_link": "/assessment",
     "secondary_cta_label": "Consult with Tushar Sir",
     "secondary_cta_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you",
     "tagline_credentials": "BE Computer (Gold Medalist) | MBA Finance | CFA (USA) | FRM (USA)",
+    "cred_1": "Ex-Citicorp, FIS & Persistent",
+    "cred_2": "BE Gold Medalist · CFA · FRM",
+    "cred_3": "Director, Dhanpragati Nidhi Ltd",
     "stat_learners": "85,000+",
     "stat_learners_label": "Learners & Video Viewers",
+    "stat_director_badge": "MCA Registered",
     "stat_director_din": "DIN: 10265315",
     "photo_url": "/static/img/tushar_dodia/hero_portrait.jpg"
   },
@@ -24,7 +28,64 @@
     "heading": "Leadership Transcends Spreadsheets",
     "quote": "True leadership is not measured in spreadsheets alone — it is forged in character.",
     "summary_p1": "I spent 8 years in the corporate financial nerve centers of Mumbai and Pune — engineering enterprise software at Persistent Systems, optimizing payment networks at FIS Global, and commanding financial workflows at Citicorp.",
-    "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development."
+    "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development.",
+    "photo_url": "/static/img/tushar_dodia/profile_slide2.jpg",
+    "badge": "LEADERSHIP ESSENCE",
+    "overlay_title": "Bridging Wall Street Analytics & Ancient Values",
+    "overlay_sub": "Directorship · Financial Risk Management · Youth Transformation",
+    "card1_title": "Academic Pedigree",
+    "card1_desc": "BE Comp (Gold Medal) · MBA Finance (CFA Scholar, Mumbai Univ)",
+    "card2_title": "Risk & Governance",
+    "card2_desc": "CFA (USA) · FRM (USA) · Director DIN: 10265315 (MCA India)",
+    "cta_primary_label": "Read My Complete Journey",
+    "cta_primary_link": "/about",
+    "cta_secondary_label": "Chat with Tushar Sir"
+  },
+  "home_page": {
+    "quote_strip_text": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
+    "quote_strip_author": "— Mr. Tushar Dodia",
+    "quote_strip_avatar": "/static/img/tushar_dodia/hero_avatar.jpg",
+    "wisdom_heading": "Ancient Wisdom Foundations in Modern Practice",
+    "programs_heading": "Institutional Programs Led by Tushar Sir",
+    "video_cta_label": "Access Full 160-Video YouTube Vault",
+    "final_cta_heading": "Connect Directly with Mr. Tushar Dodia",
+    "final_cta_desc": "Whether you represent a financial institution seeking executive leadership development, a school/college organizing student bootcamps, or a parent seeking 1-on-1 psychometric guidance for your child — reach out directly.",
+    "final_cta_primary_label": "WhatsApp Direct Consultation",
+    "final_cta_primary_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs",
+    "final_cta_secondary_label": "Open Psychometric Assessment",
+    "final_cta_secondary_link": "/assessment",
+    "mosaic_cards": [
+      {
+        "tag": "Corporate Banking",
+        "caption": "69 Branch Managers & 400+ Staff Trained @ Rajarshi Shahu Multistate Bank",
+        "image_url": "/static/img/tushar_dodia/bank_training_69mgrs.jpg"
+      },
+      {
+        "tag": "Higher Education",
+        "caption": "Teaching Mergers & Acquisitions and Valuation to MBA Scholars @ LPU Punjab",
+        "image_url": "/static/img/tushar_dodia/lpu_university.jpg"
+      },
+      {
+        "tag": "Experiential Training",
+        "caption": "\"Training Through Trekking\" in Nature with Future Doctors (SRC BAMS)",
+        "image_url": "/static/img/tushar_dodia/outdoor_trekking.jpg"
+      },
+      {
+        "tag": "Inclusive Education",
+        "caption": "Empowering Speech & Hearing Impaired Students — \"Learning Joy Without Words\"",
+        "image_url": "/static/img/tushar_dodia/special_children.jpg"
+      },
+      {
+        "tag": "State Honors",
+        "caption": "Mahesh Idol State Felicitation at Balgandharva Rangmandir, Pune",
+        "image_url": "/static/img/tushar_dodia/felicitation_pune.jpg"
+      },
+      {
+        "tag": "Parent Mentorship",
+        "caption": "\"Wise Parents Build Strong Futures\" — 2-Hour Intensive @ Adarsh Convent",
+        "image_url": "/static/img/tushar_dodia/parenting_seminar.jpg"
+      }
+    ]
   },
   "philosophy": {
     "signature_quote": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
@@ -113,11 +174,8 @@
       "title": "Cooperative Bank & Branch Manager Leadership",
       "category": "FLAGSHIP CORPORATE MODULE",
       "fee": "₹35,000",
-      "show_price": true,
       "duration": "2-Day Executive Intensive",
       "audience": "Branch Managers, Credit Officers & Senior Banking Staff",
-      "description": "Designed specifically for rural, urban, and multistate cooperative credit societies and banks. Bridges modern financial risk management with empathetic customer relations and ethical recovery governance.",
-      "image_url": "/static/img/tushar_dodia/bank_training_stage.jpg",
       "features": [
         "Non-Adversarial NPA Recovery & borrower trust preservation",
         "Branch Culture Transformation & inter-branch conflict resolution",
@@ -134,11 +192,8 @@
       "title": "Teacher Faculty & Pedagogy Excellence",
       "category": "FACULTY EMPOWERMENT",
       "fee": "₹35,000",
-      "show_price": true,
       "duration": "1-Day Full Immersion Workshop",
       "audience": "School & Junior College Educators, Principals & Trustees",
-      "description": "Teachers are the emotional spine of any school. This workshop equips educators with contemporary pedagogical techniques, digital teaching competencies, and empathetic student engagement.",
-      "image_url": "/static/img/tushar_dodia/nagpur_girls_seminar.jpg",
       "features": [
         "Dynamic Classroom Engagement & flipped-learning mastery",
         "Social-Emotional Learning (SEL) & distress recognition",
@@ -155,11 +210,8 @@
       "title": "Student Personality & Career Mastery",
       "category": "YOUTH TRANSFORMATION",
       "fee": "₹30,000",
-      "show_price": true,
       "duration": "2-Day High-Impact Bootcamp",
       "audience": "High School, 11th-12th & Undergraduate Students",
-      "description": "A full-immersion bootcamp designed for secondary schools, junior colleges, and degree institutes. Blends communication poise with practical career clarity and emotional resilience.",
-      "image_url": "/static/img/tushar_dodia/student_workshop.jpg",
       "features": [
         "Public Speaking, Spoken English poise and stage drill mastery",
         "Group Discussion, Personal Interview and resume structure",
@@ -176,11 +228,8 @@
       "title": "1-on-1 Career & Parent Diagnostic Counselling",
       "category": "INDIVIDUAL MENTORSHIP",
       "fee": "₹150 / Hour",
-      "show_price": true,
       "duration": "60 Minutes Personalized Consultation",
       "audience": "Students & Parents seeking clarity and alignment",
-      "description": "Personalized in-depth debriefing session based on the student's 8-page psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations and design a daily execution calendar.",
-      "image_url": "/static/img/tushar_dodia/hero_square.jpg",
       "features": [
         "Deep dive into candidate's 8-page psychometric diagnostic report",
         "Actionable resolution of Idea Spark vs. Execution Completion Gap",
@@ -279,9 +328,9 @@
       "order_index": 5
     },
     {
-      "id": "assessment_cta",
-      "name": "Diagnostic Assessment Callout",
-      "desc": "High-conversion banner driving psychometric test completions",
+      "id": "pillars",
+      "name": "Tri-Pillar & Ancient Wisdom Framework",
+      "desc": "IQ + EQ + SQ architecture and Ram, Krishna, Shivaji Maharaj modules",
       "is_visible": true,
       "order_index": 6
     },

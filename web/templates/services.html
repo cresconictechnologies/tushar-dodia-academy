@@ -2,6 +2,18 @@
 
 {% block title %}Institutional &amp; Corporate Training Services | Mr. Tushar Dodia{% endblock %}
 
+{% block extra_css %}
+<style>
+@media (max-width: 860px) {
+  .services-prog-card {
+    grid-template-columns: 1fr !important;
+    padding: 24px 18px !important;
+    gap: 22px !important;
+  }
+}
+</style>
+{% endblock %}
+
 {% block content %}
 <!-- Page Hero Banner -->
 <section class="page-hero">
@@ -26,7 +38,7 @@
       {% set fallback_img = '/static/img/tushar_dodia/' ~ ('bank_training_69mgrs.jpg' if prog.id == 'banking' else ('nagpur_girls_seminar.jpg' if prog.id == 'teachers' else ('student_workshop.jpg' if prog.id == 'students' else ('hero_square.jpg' if prog.id == 'counselling' else 'profile_slide1.jpg')))) %}
       {% set img_src = prog.image_url if prog.image_url else fallback_img %}
       {% set is_even = loop.index is even %}
-      <div id="{{ prog.id }}" style="background: var(--bg-page); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 44px; display: grid; grid-template-columns: {{ '0.9fr 1.1fr' if is_even else '1.1fr 0.9fr' }}; gap: 36px; align-items: center;">
+      <div id="{{ prog.id }}" class="services-prog-card" style="background: var(--bg-page); border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 44px; display: grid; grid-template-columns: {{ '0.9fr 1.1fr' if is_even else '1.1fr 0.9fr' }}; gap: 36px; align-items: center;">
         {% if is_even %}
         <div>
           <img src="{{ img_src }}" alt="{{ prog.title }}" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 2px solid var(--border-gold); object-fit: cover; max-height: 360px;">
@@ -42,9 +54,6 @@
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px;">
             {% if prog.category %}
             <span class="{{ 'badge-blue' if is_even else 'badge-gold' }}">{{ prog.category }}</span>
-            {% endif %}
-            {% if prog.show_price is not sameas false and prog.fee %}
-            <span style="font-weight: 800; font-size: 1.35rem; color: var(--gold-dark);">{{ prog.fee }}</span>
             {% endif %}
             {% if prog.duration %}
             <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); background: #ffffff; border: 1px solid var(--border-light); padding: 3px 10px; border-radius: 999px;">{{ prog.duration }}</span>
@@ -69,9 +78,45 @@
             {% endfor %}
           </ul>
           {% endif %}
-          <a href="{{ prog.cta_link or 'https://wa.me/917741823212' }}" target="_blank" class="btn {{ 'btn-outline-navy' if is_even else 'btn-primary' }}">
-            <i class="fa-brands fa-whatsapp"></i> {{ prog.cta_label or 'Inquire with Tushar Sir' }}
-          </a>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <button type="button" class="btn btn-primary toggle-fee-drawer-btn" data-program-id="{{ prog.id }}" data-program-title="{{ prog.title }}" data-program-fee="{{ prog.fee if prog.show_price is not sameas false and prog.fee else '' }}">
+              <i class="fa-solid fa-file-invoice"></i> View Fee &amp; Request Proposal
+            </button>
+            <a href="{{ prog.cta_link or 'https://wa.me/917741823212' }}" target="_blank" class="btn btn-outline-navy">
+              <i class="fa-brands fa-whatsapp"></i> {{ prog.cta_label or 'Direct WhatsApp' }}
+            </a>
+          </div>
+
+          <!-- Hidden until clicked: Program Fee Structure + Instant Proposal Inquiry -->
+          <div id="feeDrawer-{{ prog.id }}" class="program-fee-drawer" style="display: none; margin-top: 18px; background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 12px;">
+              <div>
+                <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--royal-blue);">Indicative Program Fee</div>
+                {% if prog.show_price is not sameas false and prog.fee %}
+                <div style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy);">{{ prog.fee }}{% if prog.duration %} <span style="font-size: 0.82rem; font-weight: 600; color: #64748b;">({{ prog.duration }})</span>{% endif %}</div>
+                {% else %}
+                <div style="font-size: 1rem; font-weight: 700; color: var(--royal-navy);">Custom Institutional Quote — Submit Quick Inquiry Below</div>
+                {% endif %}
+              </div>
+              <span style="font-size: 0.74rem; color: #64748b;">Tailored quotes available for batches</span>
+            </div>
+
+            <form class="inline-fee-inquiry-form" data-program="{{ prog.id }}" data-program-title="{{ prog.title }}">
+              <div style="font-size: 0.82rem; font-weight: 700; color: var(--royal-navy); margin-bottom: 8px;">Request Official Proposal / Dates:</div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 8px;">
+                <input type="text" name="name" required placeholder="Your Name *" class="form-input" style="padding: 8px 10px; font-size: 0.82rem;">
+                <input type="tel" name="phone" required placeholder="WhatsApp / Phone *" class="form-input" style="padding: 8px 10px; font-size: 0.82rem;">
+                <input type="email" name="email" required placeholder="Email Address *" class="form-input" style="padding: 8px 10px; font-size: 0.82rem;">
+              </div>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">
+                  <i class="fa-solid fa-paper-plane"></i> Send Inquiry
+                </button>
+                <span class="inline-fee-status" style="font-size: 0.8rem; font-weight: 700;"></span>
+              </div>
+            </form>
+          </div>
         </div>
 
         {% if not is_even %}
@@ -92,15 +137,10 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-bottom: 60px;">
       
       <!-- 1-on-1 Counselling Card -->
-      <div style="background: #ffffff; border: 2px solid var(--border-gold); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-md);">
+      <div id="counsellingSection" style="background: #ffffff; border: 2px solid var(--border-gold); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-md);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <span class="badge-gold">INDIVIDUAL MENTORSHIP</span>
-          {% set counsel_prog = (cms.programs | selectattr('id', 'equalto', 'counselling') | first) if cms and cms.programs else none %}
-          {% if counsel_prog and counsel_prog.show_price is not sameas false and counsel_prog.fee %}
-          <span style="font-weight: 800; font-size: 1.2rem; color: var(--gold-dark);">{{ counsel_prog.fee }}</span>
-          {% elif not counsel_prog %}
-          <span style="font-weight: 800; font-size: 1.2rem; color: var(--gold-dark);">₹150 / Hour</span>
-          {% endif %}
+          <span style="font-weight: 700; font-size: 0.82rem; color: var(--text-muted);">APPOINTMENT BASED</span>
         </div>
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
           <img src="/static/img/tushar_dodia/hero_square.jpg" alt="Tushar Dodia" style="width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--gold-accent); object-fit: cover;">
@@ -153,7 +193,7 @@
         {{ cms.services_page.curriculum_sub if cms and cms.services_page and cms.services_page.curriculum_sub else 'Curriculum modularity allows colleges, schools, and corporate bodies to select specific modules for customized half-day or multi-day interventions.' }}
       </p>
 
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
         <div style="background: var(--bg-page); padding: 20px; border-radius: var(--radius-md);">
           <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 10px;"><i class="fa-solid fa-comments" style="color:var(--gold-dark); margin-right:6px;"></i> Self &amp; Social Development</h4>
           <ul style="font-size: 0.84rem; color: #334155; line-height: 1.7; padding-left: 18px;">
@@ -191,4 +231,68 @@
 
   </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Click program button to reveal indicative fee + inline proposal inquiry drawer
+  document.querySelectorAll('.toggle-fee-drawer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pid = btn.getAttribute('data-program-id');
+      const drawer = document.getElementById(`feeDrawer-${pid}`);
+      if (!drawer) return;
+      const isOpen = drawer.style.display === 'block';
+      drawer.style.display = isOpen ? 'none' : 'block';
+    });
+  });
+
+  function openDrawerFromHash() {
+    const hashId = (window.location.hash || '').replace(/^#/, '');
+    if (hashId) {
+      const targetDrawer = document.getElementById(`feeDrawer-${hashId}`);
+      if (targetDrawer) {
+        targetDrawer.style.display = 'block';
+      }
+    }
+  }
+  openDrawerFromHash();
+  window.addEventListener('hashchange', openDrawerFromHash);
+
+  // Inline quick proposal inquiry submission -> /api/contact
+  document.querySelectorAll('.inline-fee-inquiry-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = form.querySelector('.inline-fee-status');
+      const progId = form.getAttribute('data-program') || 'program';
+      const progTitle = form.getAttribute('data-program-title') || progId;
+      const payload = {
+        name: form.querySelector('input[name="name"]')?.value.trim() || '',
+        phone: form.querySelector('input[name="phone"]')?.value.trim() || '',
+        email: form.querySelector('input[name="email"]')?.value.trim() || '',
+        organization: 'Services Inquiry Drawer',
+        program: progId,
+        message: `Fee & Proposal request for: ${progTitle}`
+      };
+      if (statusEl) { statusEl.style.color = '#475569'; statusEl.textContent = 'Submitting...'; }
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Submission failed');
+        if (statusEl) {
+          statusEl.style.color = '#059669';
+          statusEl.textContent = `Inquiry received (${data.inquiry_id || 'Saved'})! Our office will reach out shortly.`;
+        }
+        form.reset();
+      } catch (err) {
+        if (statusEl) { statusEl.style.color = '#b91c1c'; statusEl.textContent = err.message; }
+      }
+    });
+  });
+});
+</script>
 {% endblock %}

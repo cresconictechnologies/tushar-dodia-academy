@@ -8,14 +8,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // Tab Switching between Submissions, Inquiries, and CMS
   const tabSubmissionsBtn = document.getElementById('tabSubmissionsBtn');
   const tabInquiriesBtn = document.getElementById('tabInquiriesBtn');
+  const tabStudentsBtn = document.getElementById('tabStudentsBtn');
   const tabCmsBtn = document.getElementById('tabCmsBtn');
 
   const submissionsView = document.getElementById('submissionsViewSection');
   const inquiriesView = document.getElementById('inquiriesViewSection');
+  const studentsView = document.getElementById('studentsViewSection');
   const cmsView = document.getElementById('cmsViewSection');
 
   function switchMainTab(activeTab) {
-    [tabSubmissionsBtn, tabInquiriesBtn, tabCmsBtn].forEach(btn => {
+    [tabSubmissionsBtn, tabInquiriesBtn, tabStudentsBtn, tabCmsBtn].forEach(btn => {
       if (!btn) return;
       btn.style.background = '#ffffff';
       btn.style.color = 'var(--text-secondary)';
@@ -23,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.style.boxShadow = 'none';
     });
 
-    [submissionsView, inquiriesView, cmsView].forEach(view => {
+    [submissionsView, inquiriesView, studentsView, cmsView].forEach(view => {
       if (view) view.style.display = 'none';
     });
 
@@ -39,6 +41,14 @@ document.addEventListener('DOMContentLoaded', () => {
       tabInquiriesBtn.style.color = '#ffffff';
       tabInquiriesBtn.style.border = 'none';
       tabInquiriesBtn.style.boxShadow = '0 4px 10px rgba(37,99,235,0.2)';
+    } else if (activeTab === 'students' && studentsView && tabStudentsBtn) {
+      studentsView.style.display = 'block';
+      tabStudentsBtn.style.background = 'var(--royal-blue)';
+      tabStudentsBtn.style.color = '#ffffff';
+      tabStudentsBtn.style.border = 'none';
+      tabStudentsBtn.style.boxShadow = '0 4px 10px rgba(37,99,235,0.2)';
+      loadAdminStudents();
+      loadCohortCodes();
     } else if (activeTab === 'cms' && cmsView && tabCmsBtn) {
       cmsView.style.display = 'block';
       tabCmsBtn.style.background = 'linear-gradient(135deg, #1e3a8a, #d97706)';
@@ -51,7 +61,155 @@ document.addEventListener('DOMContentLoaded', () => {
 
   tabSubmissionsBtn?.addEventListener('click', () => switchMainTab('submissions'));
   tabInquiriesBtn?.addEventListener('click', () => switchMainTab('inquiries'));
+  tabStudentsBtn?.addEventListener('click', () => switchMainTab('students'));
   tabCmsBtn?.addEventListener('click', () => switchMainTab('cms'));
+
+  // Per-Report PDF Unlock Toggle
+  document.querySelectorAll('.toggle-pdf-unlock-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const reportId = btn.getAttribute('data-id');
+      const currentlyUnlocked = btn.getAttribute('data-unlocked') === '1';
+      const nextState = !currentlyUnlocked;
+      try {
+        const res = await fetch(`/api/admin/reports/${reportId}/unlock`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ unlocked: nextState })
+        });
+        if (!res.ok) throw new Error('Update failed');
+        btn.setAttribute('data-unlocked', nextState ? '1' : '0');
+        btn.style.background = nextState ? '#dcfce7' : '#fef3c7';
+        btn.style.color = nextState ? '#166534' : '#92400e';
+        btn.style.borderColor = nextState ? '#86efac' : '#fde68a';
+        btn.innerHTML = `<i class="fa-solid ${nextState ? 'fa-lock-open' : 'fa-lock'}"></i> ${nextState ? 'PRO Unlocked' : 'Unlock PDF'}`;
+        showCmsToast(`Report ${reportId} ${nextState ? 'unlocked for student PDF download' : 'set to Free Preview lock'}!`, 'success');
+      } catch (err) {
+        showCmsToast('Failed to toggle report unlock state', 'error');
+      }
+    });
+  });
+
+  async function loadAdminStudents() {
+    const tbody = document.getElementById('adminStudentsTbody');
+    if (!tbody) return;
+    try {
+      const res = await fetch('/api/admin/students');
+      if (!res.ok) throw new Error('Failed');
+      const data = await res.json();
+      const students = data.students || [];
+      if (!students.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:28px; text-align:center; color:#64748b;">No student accounts registered yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      students.forEach(stu => {
+        const isPro = stu.plan_tier === 'pro';
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #f1f5f9';
+        tr.innerHTML = `
+          <td style="padding:12px 18px;">
+            <div style="font-weight:800; color:var(--royal-navy);">${escapeHtml(stu.name)}</div>
+            <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(stu.email)}</div>
+          </td>
+          <td style="padding:12px 18px;"><span style="background:#eff6ff; color:#1d4ed8; font-size:0.74rem; font-weight:700; padding:3px 9px; border-radius:999px;">${escapeHtml(stu.auth_provider || 'Email')}</span></td>
+          <td style="padding:12px 18px; font-size:0.82rem; color:#475569;">${escapeHtml(stu.student_class || '-')} · ${escapeHtml(stu.phone || '-')}</td>
+          <td style="padding:12px 18px; font-weight:800;">${stu.assessments_count || 0}</td>
+          <td style="padding:12px 18px;">
+            <span style="background:${isPro ? '#dcfce7' : '#fef3c7'}; color:${isPro ? '#166534' : '#92400e'}; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:999px; text-transform:uppercase;">${isPro ? 'PRO' : 'FREE'}</span>
+          </td>
+          <td style="padding:12px 18px; text-align:right;">
+            <button type="button" class="btn btn-secondary stu-plan-toggle-btn" style="padding:6px 12px; font-size:0.78rem; border:1px solid var(--royal-blue); color:var(--royal-blue);">
+              ${isPro ? 'Set to FREE' : 'Upgrade to PRO'}
+            </button>
+          </td>
+        `;
+        tr.querySelector('.stu-plan-toggle-btn').addEventListener('click', async () => {
+          const nextPlan = isPro ? 'free' : 'pro';
+          const upRes = await fetch(`/api/admin/students/${stu.id}/plan`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan_tier: nextPlan })
+          });
+          if (upRes.ok) {
+            showCmsToast(`${stu.name} updated to ${nextPlan.toUpperCase()} plan!`, 'success');
+            loadAdminStudents();
+          }
+        });
+        tbody.appendChild(tr);
+      });
+    } catch (_) {
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:24px; text-align:center; color:#b91c1c;">Could not load student accounts.</td></tr>';
+    }
+  }
+
+  document.getElementById('refreshStudentsListBtn')?.addEventListener('click', () => {
+    loadAdminStudents();
+    loadCohortCodes();
+  });
+
+  async function loadCohortCodes() {
+    const container = document.getElementById('adminCohortCodesList');
+    if (!container) return;
+    try {
+      const res = await fetch('/api/admin/cohort-codes');
+      if (!res.ok) throw new Error('Failed');
+      const data = await res.json();
+      const codes = data.codes || [];
+      if (!codes.length) {
+        container.innerHTML = '<div style="font-size:0.84rem; color:#64748b; padding:12px; background:#f8fafc; border-radius:8px;">No institutional access codes issued yet. Create one above for schools or workshops.</div>';
+        return;
+      }
+      container.innerHTML = '';
+      codes.forEach(item => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px;';
+        row.innerHTML = `
+          <div>
+            <span style="font-family:monospace; font-weight:800; font-size:0.95rem; background:#eff6ff; color:#1d4ed8; padding:3px 9px; border-radius:6px; border:1px solid #bfdbfe;">${escapeHtml(item.code)}</span>
+            <strong style="margin-left:10px; color:var(--royal-navy); font-size:0.88rem;">${escapeHtml(item.institution_name)}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span style="font-size:0.8rem; font-weight:700; color:#475569;">Used: ${item.used_count || 0} / ${item.max_uses || 100}</span>
+            <button type="button" class="btn btn-secondary delete-cohort-btn" style="padding:5px 10px; font-size:0.76rem; color:#b91c1c; border-color:#fecaca;">Delete</button>
+          </div>
+        `;
+        row.querySelector('.delete-cohort-btn')?.addEventListener('click', async () => {
+          const delRes = await fetch(`/api/admin/cohort-codes/${encodeURIComponent(item.code)}`, { method: 'DELETE' });
+          if (delRes.ok) {
+            showCmsToast(`Deleted cohort code ${item.code}`, 'success');
+            loadCohortCodes();
+          }
+        });
+        container.appendChild(row);
+      });
+    } catch (_) {
+      container.innerHTML = '<div style="color:#b91c1c; font-size:0.82rem;">Failed to load cohort codes.</div>';
+    }
+  }
+
+  document.getElementById('createCohortCodeBtn')?.addEventListener('click', async () => {
+    const code = (document.getElementById('newCohortCodeInput')?.value || '').trim();
+    const institution_name = (document.getElementById('newCohortInstitutionInput')?.value || '').trim();
+    const max_uses = parseInt(document.getElementById('newCohortMaxUsesInput')?.value || '100', 10);
+    if (!code || !institution_name) {
+      showCmsToast('Enter both Cohort Code and School/Institution Name', 'error');
+      return;
+    }
+    const res = await fetch('/api/admin/cohort-codes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, institution_name, max_uses })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('newCohortCodeInput').value = '';
+      document.getElementById('newCohortInstitutionInput').value = '';
+      showCmsToast(`Created access code ${data.cohort?.code}`, 'success');
+      loadCohortCodes();
+    } else {
+      showCmsToast(data.detail || 'Could not create cohort code', 'error');
+    }
+  });
 
   // CMS Sub-Tabs Navigation
   const subNavBtns = document.querySelectorAll('.cms-nav-btn');

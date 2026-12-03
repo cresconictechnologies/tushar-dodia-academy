@@ -57,47 +57,44 @@ document.addEventListener('DOMContentLoaded', () => {
     countElements.forEach(el => observer.observe(el));
   }
 
-  // Register GSAP animations if available
-  if (typeof gsap !== 'undefined') {
-    // Hero timeline - only execute if hero elements exist on current page
+  // Sticky Navbar scroll elevation
+  const navbarEl = document.querySelector('.navbar');
+  if (navbarEl) {
+    const syncNavScroll = () => {
+      navbarEl.classList.toggle('scrolled', window.scrollY > 24);
+    };
+    syncNavScroll();
+    window.addEventListener('scroll', syncNavScroll, { passive: true });
+  }
+
+  // Register GSAP animations if available (respect reduced motion)
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof gsap !== 'undefined' && !prefersReducedMotion) {
     if (document.querySelector('.hero-title')) {
-      if (document.querySelector('.hero-pill-tag')) gsap.from('.hero-pill-tag', { opacity: 0, y: -20, duration: 0.8, delay: 0.2, ease: 'power3.out' });
-      gsap.from('.hero-title', { opacity: 0, y: 30, duration: 1, delay: 0.3, ease: 'power3.out' });
-      if (document.querySelector('.hero-desc')) gsap.from('.hero-desc', { opacity: 0, y: 20, duration: 0.9, delay: 0.5, ease: 'power3.out' });
-      if (document.querySelector('.hero-btn-group')) gsap.from('.hero-btn-group', { opacity: 0, y: 20, duration: 0.8, delay: 0.7, ease: 'power3.out' });
-      if (document.querySelector('.hero-image-wrapper')) gsap.from('.hero-image-wrapper', { opacity: 0, scale: 0.95, duration: 1.1, delay: 0.4, ease: 'power3.out' });
-      if (document.querySelector('.hero-floating-badge')) gsap.from('.hero-floating-badge', { opacity: 0, x: -30, duration: 0.9, delay: 0.9, ease: 'back.out(1.7)' });
+      if (document.querySelector('.hero-pill-tag')) gsap.from('.hero-pill-tag', { opacity: 0, y: -16, duration: 0.7, delay: 0.1, ease: 'power3.out' });
+      gsap.from('.hero-title', { opacity: 0, y: 26, duration: 0.85, delay: 0.2, ease: 'power3.out' });
+      if (document.querySelector('.hero-desc')) gsap.from('.hero-desc', { opacity: 0, y: 18, duration: 0.8, delay: 0.35, ease: 'power3.out' });
+      if (document.querySelector('.hero-btn-group')) gsap.from('.hero-btn-group', { opacity: 0, y: 16, duration: 0.75, delay: 0.5, ease: 'power3.out' });
+      if (document.querySelector('.hero-cred-strip')) gsap.from('.hero-cred-strip .cred-item', { opacity: 0, y: 12, stagger: 0.08, duration: 0.6, delay: 0.6, ease: 'power2.out' });
+      if (document.querySelector('.hero-image-wrapper')) gsap.from('.hero-image-wrapper', { opacity: 0, scale: 0.96, duration: 0.95, delay: 0.25, ease: 'power3.out' });
+      if (document.querySelector('.hero-floating-badge')) gsap.from('.hero-floating-badge', { opacity: 0, x: -24, duration: 0.8, delay: 0.7, ease: 'back.out(1.6)' });
     }
 
-    // ScrollTrigger Card Staggers
     if (typeof ScrollTrigger !== 'undefined') {
       gsap.registerPlugin(ScrollTrigger);
 
-      gsap.utils.toArray('.pillar-card').forEach((card, i) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%'
-          },
-          opacity: 0,
-          y: 40,
-          duration: 0.7,
-          delay: i * 0.15,
-          ease: 'power2.out'
-        });
-      });
-
-      gsap.utils.toArray('.service-card').forEach((card, i) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%'
-          },
-          opacity: 0,
-          y: 40,
-          duration: 0.7,
-          delay: (i % 3) * 0.12,
-          ease: 'power2.out'
+      const revealSelectors = ['.pillar-card', '.service-card', '.wisdom-card', '.mosaic-item', '.video-card', '.reveal-card'];
+      revealSelectors.forEach((sel) => {
+        gsap.utils.toArray(sel).forEach((el, i) => {
+          gsap.from(el, {
+            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            opacity: 0,
+            y: 26,
+            duration: 0.65,
+            delay: (i % 3) * 0.08,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity'
+          });
         });
       });
     }

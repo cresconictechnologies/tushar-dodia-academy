@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Student Portal &amp; Psychometric Reports | Dodia Academy{% endblock %}
+
+{% block content %}
+<section style="padding: 120px 0 85px; background: #f8fafc; min-height: 85vh;">
+  <div class="container" style="max-width: 1120px;">
+
+    <!-- Student Header Banner -->
+    <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-bottom: 28px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        {% if student.avatar_url %}
+        <img src="{{ student.avatar_url }}" alt="{{ student.name }}" style="width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
+        {% else %}
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--royal-blue), var(--royal-navy)); color: #fff; font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; justify-content: center;">
+          {{ student.name[0] | upper }}
+        </div>
+        {% endif %}
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--royal-navy); margin: 0;">Welcome, {{ student.name }}</h1>
+            {% if student.plan_tier == 'pro' %}
+            <span style="background: #dcfce7; color: #166534; border: 1px solid #86efac; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">
+              <i class="fa-solid fa-crown"></i> Full Dossier Access
+            </span>
+            {% else %}
+            <span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">
+              Starter Profile
+            </span>
+            {% endif %}
+          </div>
+          <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+            {{ student.email }}{% if student.student_class %} · {{ student.student_class }}{% endif %} · {{ my_submissions | length }} Assessment(s) Recorded
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="/assessment?tier=senior" class="btn btn-primary" style="padding: 10px 18px; font-size: 0.88rem;">
+          <i class="fa-solid fa-graduation-cap"></i> Senior Diagnostic
+        </a>
+        <a href="/assessment?tier=junior" class="btn btn-secondary" style="padding: 10px 18px; font-size: 0.88rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
+          <i class="fa-solid fa-child"></i> Junior Diagnostic
+        </a>
+      </div>
+    </div>
+
+    <!-- Daily Habit Streak & Institutional Access Row -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 28px;">
+      <!-- Daily Execution Habit Tracker -->
+      <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+            <i class="fa-solid fa-fire" style="color: #ea580c; margin-right: 6px;"></i> Daily Execution Streak
+          </h2>
+          <span id="habitStreakBadge" style="background: #ffedd5; color: #9a3412; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;">
+            {{ habit_summary.streak_days | default(0) }} Day Streak · {{ habit_summary.total_completed_days | default(0) }} Total
+          </span>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0 0 12px;">
+          Close the Execution Gap by completing your daily 25-min Zero-Screen Study Block and finishing one task end-to-end.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #334155; cursor: pointer;">
+            <input type="checkbox" id="habitStudyChk" checked style="width: 16px; height: 16px; accent-color: var(--royal-blue);">
+            Completed 25-min Zero-Screen Focus Block
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #334155; cursor: pointer;">
+            <input type="checkbox" id="habitFinishChk" checked style="width: 16px; height: 16px; accent-color: var(--royal-blue);">
+            Finished What I Started Today ("Finish Ritual")
+          </label>
+          <input type="text" id="habitReflectionInput" class="form-input" placeholder="1-line win today (e.g., Solved 15 Physics MCQs)" style="padding: 8px 12px; font-size: 0.82rem;">
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="button" id="logHabitBtn" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.82rem;">
+            <i class="fa-solid fa-check-double"></i> {{ 'Update Today Check-In' if habit_summary.checked_in_today else 'Check In Today' }}
+          </button>
+          <span id="habitStatusMsg" style="font-size: 0.78rem; font-weight: 700; color: #059669;"></span>
+        </div>
+      </div>
+
+      <!-- Institutional / School Cohort Code + Career Pathfinder -->
+      <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 8px;">
+            <i class="fa-solid fa-school" style="color: var(--royal-blue); margin-right: 6px;"></i> School &amp; Institutional Access Code
+          </h2>
+          {% if student.plan_tier == 'pro' %}
+          <p style="font-size: 0.84rem; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-weight: 700;">
+            <i class="fa-solid fa-circle-check"></i> Your Full 8-Page Confidential Dossier downloads are active across all evaluations!
+          </p>
+          {% else %}
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0 0 10px;">
+            Received a cohort code from your school, college, or seminar? Enter it below to unlock full downloadable 8-page PDF dossiers.
+          </p>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <input type="text" id="cohortCodeInput" class="form-input" placeholder="e.g. SHAHU2026" style="padding: 8px 12px; font-size: 0.84rem; text-transform: uppercase;">
+            <button type="button" id="redeemCohortBtn" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.82rem; white-space: nowrap;">
+              Apply Code
+            </button>
+          </div>
+          <div id="cohortRedeemMsg" style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;"></div>
+          {% endif %}
+        </div>
+
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">
+            <strong>Recommended Next Step:</strong> Explore Career Pathways matched to your aptitude
+          </div>
+          <a href="/careers" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.8rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
+            <i class="fa-solid fa-compass"></i> Career Pathfinder &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assessments History -->
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 16px;">
+      Your Psychometric Diagnostic Evaluations
+    </h2>
+
+    {% if my_submissions %}
+    <div style="display: grid; gap: 20px;">
+      {% for sub in my_submissions %}
+      {% set can_download = (sub.is_unlocked or student.plan_tier == 'pro') %}
+      {% set wa_unlock = ('Namaste Tushar Sir, I completed my ' ~ sub.tier | upper ~ ' psychometric test (' ~ sub.id ~ ') under account ' ~ student.email ~ '. I would like to upgrade to PRO & unlock my 8-Page Confidential Dossier PDF.') | urlencode %}
+      <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 22px; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+              <span style="font-family: monospace; font-weight: 800; font-size: 0.86rem; background: #eff6ff; color: var(--royal-blue); padding: 3px 9px; border-radius: 6px;">{{ sub.id }}</span>
+              <span style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; background: #f1f5f9; color: #334155; padding: 3px 9px; border-radius: 999px;">{{ sub.tier }} Tier</span>
+              <span style="font-size: 0.78rem; color: #64748b;">{{ sub.created_at }}</span>
+            </div>
+            <h3 style="font-size: 1.18rem; font-weight: 800; color: var(--royal-navy); margin: 0;">{{ sub.student_name }} ({{ sub.student_class }})</h3>
+          </div>
+
+          <div>
+            {% if can_download %}
+            <a href="/api/reports/{{ sub.id }}/pdf" target="_blank" class="btn btn-primary" style="background: #15803d; border-color: #15803d; padding: 10px 18px; font-size: 0.86rem;">
+              <i class="fa-solid fa-file-pdf"></i> Download 8-Page Confidential PDF
+            </a>
+            {% else %}
+            <a href="https://wa.me/917741823212?text={{ wa_unlock }}" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #d97706, #b45309); border: none; padding: 10px 18px; font-size: 0.86rem;">
+              <i class="fa-solid fa-lock-open"></i> Upgrade to PRO &amp; Unlock 8-Page PDF
+            </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Free Instant Clinical Snapshot Metrics -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Analytical / Academic</div>
+            <div style="font-size: 1.35rem; font-weight: 900; color: var(--royal-blue);">{{ sub.academic_score }}%</div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Consistency Index</div>
+            <div style="font-size: 1.35rem; font-weight: 900; color: {{ '#ef4444' if sub.consistency_score < 55 else '#10b981' }};">{{ sub.consistency_score }}%</div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Execution Gap</div>
+            <div style="font-size: 1.35rem; font-weight: 900; color: {{ '#ef4444' if sub.execution_gap >= 30 else '#0f766e' }};">{{ sub.execution_gap }}%</div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Risk Tier</div>
+            <div style="font-size: 0.92rem; font-weight: 800; color: var(--royal-navy); margin-top: 4px;">{{ sub.consistency_risk }}</div>
+          </div>
+        </div>
+
+        {% if can_download %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px;">
+          <div>
+            <div style="font-size: 0.78rem; font-weight: 800; color: #166534; text-transform: uppercase; margin-bottom: 6px;">Top Evaluated Strengths</div>
+            <ul style="margin: 0; padding-left: 16px; font-size: 0.84rem; color: #1e293b;">
+              {% for st in (sub.strengths or [])[:3] %}
+              <li style="margin-bottom: 4px;">{{ st }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div>
+            <div style="font-size: 0.78rem; font-weight: 800; color: #991b1b; text-transform: uppercase; margin-bottom: 6px;">Priority Attention Risks</div>
+            <ul style="margin: 0; padding-left: 16px; font-size: 0.84rem; color: #1e293b;">
+              {% for rk in (sub.risks or [])[:3] %}
+              <li style="margin-bottom: 4px;">{{ rk }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% else %}
+        <!-- Counselled Dossier Locked Preview -->
+        <div class="freemium-lock-box">
+          <div class="freemium-blur-preview">
+            <div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">Full 7-Dimension Psychometric Profile, Career Alignment &amp; 30-Day Execution Plan</div>
+            <p style="font-size: 0.85rem; color: #475569; margin: 0;">Unlock hidden strengths, distraction risk index breakdown, personalized Hindi &amp; English clinical letter from Mr. Tushar Dodia, and official 8-page downloadable PDF report.</p>
+          </div>
+          <div class="freemium-lock-cta">
+            <div style="font-weight: 800; font-size: 0.94rem; color: var(--royal-navy); margin-bottom: 4px;">
+              <i class="fa-solid fa-lock" style="color: #d97706; margin-right: 6px;"></i> 8-Page Counselled Dossier &amp; 30-Day Habit Plan Locked
+            </div>
+            <div style="font-size: 0.82rem; color: #475569; margin-bottom: 10px;">
+              Use your School/Institutional Code above or message Mr. Tushar Dodia with ID <strong>{{ sub.id }}</strong> to unlock your full bilingual PDF dossier.
+            </div>
+            <a href="https://wa.me/917741823212?text={{ wa_unlock }}" target="_blank" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.84rem;">
+              <i class="fa-brands fa-whatsapp"></i> Request Full Dossier Unlock
+            </a>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 48px 24px; text-align: center;">
+      <div style="font-size: 2.5rem; color: var(--royal-blue); margin-bottom: 12px;"><i class="fa-solid fa-clipboard-list"></i></div>
+      <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px;">No Assessments Completed Yet</h3>
+      <p style="font-size: 0.95rem; color: var(--text-secondary); max-width: 48ch; margin: 0 auto 20px;">
+        Start your Junior or Senior psychometric assessment to see your live clinical profile and personalized recommendations here.
+      </p>
+      <a href="/assessment" class="btn btn-primary" style="padding: 12px 26px;">
+        <i class="fa-solid fa-bolt"></i> Start Psychometric Test Now
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const logBtn = document.getElementById('logHabitBtn');
+  if (logBtn) {
+    logBtn.addEventListener('click', async () => {
+      const msg = document.getElementById('habitStatusMsg');
+      const badge = document.getElementById('habitStreakBadge');
+      try {
+        const res = await fetch('/api/student/habits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            study_block_done: document.getElementById('habitStudyChk')?.checked ?? true,
+            finish_ritual_done: document.getElementById('habitFinishChk')?.checked ?? true,
+            reflection_note: document.getElementById('habitReflectionInput')?.value || ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Save failed');
+        const h = data.habits || {};
+        if (badge) badge.textContent = `${h.streak_days || 0} Day Streak · ${h.total_completed_days || 0} Total`;
+        if (msg) { msg.style.color = '#059669'; msg.textContent = 'Checked in!'; }
+      } catch (err) {
+        if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
+      }
+    });
+  }
+
+  const redeemBtn = document.getElementById('redeemCohortBtn');
+  if (redeemBtn) {
+    redeemBtn.addEventListener('click', async () => {
+      const code = (document.getElementById('cohortCodeInput')?.value || '').trim();
+      const msg = document.getElementById('cohortRedeemMsg');
+      if (!code) {
+        if (msg) { msg.style.color = '#b91c1c'; msg.textContent = 'Enter a school/cohort code first.'; }
+        return;
+      }
+      try {
+        const res = await fetch('/api/student/redeem-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Code invalid');
+        if (msg) { msg.style.color = '#059669'; msg.textContent = data.message || 'Unlocked!'; }
+        setTimeout(() => window.location.reload(), 650);
+      } catch (err) {
+        if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

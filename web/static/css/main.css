@@ -1895,6 +1895,12 @@ img {
 }
 
 /* Responsive Media Queries */
+.services-grid--home {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; text-align: center; }
   .hero-content { max-width: 100%; margin: 0 auto; }
@@ -1905,7 +1911,7 @@ img {
   
   .pillars-grid { grid-template-columns: 1fr; }
   .assessment-grid { grid-template-columns: 1fr; }
-  .services-grid { grid-template-columns: 1fr 1fr; }
+  .services-grid, .services-grid--home { grid-template-columns: 1fr 1fr; }
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .tushar-bio-grid { grid-template-columns: 1fr; }
@@ -1913,10 +1919,15 @@ img {
 }
 
 @media (max-width: 768px) {
+  .nav-container { height: 68px; padding: 0 14px; gap: 8px; }
+  .nav-brand { gap: 8px; min-width: 0; }
+  .nav-avatar-box { width: 38px; height: 38px; }
+  .brand-title { font-size: 0.96rem; white-space: nowrap; }
+  .brand-subtitle { display: none; }
   .nav-links, .nav-cta-btn { display: none; }
-  .mobile-menu-toggle { display: block; }
-  .hero-title { font-size: 2.35rem; }
-  .services-grid { grid-template-columns: 1fr; }
+  .mobile-menu-toggle { display: block; font-size: 1.35rem; }
+  .hero-title { font-size: 2.15rem; }
+  .services-grid, .services-grid--home { grid-template-columns: 1fr; }
   .gallery-grid { grid-template-columns: 1fr; }
   .videos-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
@@ -1927,9 +1938,14 @@ img {
   .timeline-item.right { left: 0; }
   .timeline-item.left .timeline-dot, .timeline-item.right .timeline-dot { left: 12px; right: auto; }
   .footer-bottom { flex-direction: column; text-align: center; }
-  .floating-consult-pill { bottom: 16px; right: 16px; padding: 6px 14px 6px 6px; }
-  .floating-avatar-box { width: 40px; height: 40px; }
-  .floating-pill-title { font-size: 0.8rem; }
+  .footer { padding-bottom: 84px; }
+  .announcement-inner { font-size: 0.72rem; gap: 6px; padding: 0 10px; justify-content: flex-start; }
+  .announcement-badge { flex-shrink: 0; font-size: 0.62rem; padding: 2px 6px; }
+  .announcement-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+  .announcement-link { flex-shrink: 0; font-size: 0.72rem; }
+  .floating-consult-pill { bottom: 14px; right: 14px; padding: 6px 12px 6px 6px; }
+  .floating-avatar-box { width: 36px; height: 36px; }
+  .floating-pill-title { font-size: 0.76rem; }
 }
 
 /* ==========================================================================

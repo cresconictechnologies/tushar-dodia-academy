@@ -9,7 +9,7 @@
     <h1 class="page-hero-title">Psychometric Assessment &amp; Learning Profile</h1>
     <div style="display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px;">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--gold-accent); object-fit: cover;">
-      <span style="font-size: 0.92rem; font-weight: 700; color: var(--royal-navy);">Personally Evaluated by Mr. Tushar Dodia · Free Diagnostic Framework</span>
+      <span style="font-size: 0.92rem; font-weight: 700; color: var(--royal-navy);">Personally Evaluated by Mr. Tushar Dodia</span>
     </div>
     <p class="page-hero-subtitle">
       A diagnostic framework designed by Mr. Tushar Dodia to uncover your child's cognitive strengths, behavioural patterns, and execution bottlenecks before high-stakes board exams.
@@ -67,7 +67,7 @@
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
             <span class="badge-blue">AGE 4 TO 11 YEARS</span>
-            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);"><i class="fa-solid fa-list-check"></i> 8 Sections · 79 Qs</span>
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);"><i class="fa-solid fa-layer-group"></i> 8 Core Pillars</span>
           </div>
           <h3 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 12px;">Junior Psychometric Form</h3>
           <p style="font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
@@ -82,11 +82,11 @@
         </div>
         <div>
           <button type="button" onclick="startAssessment('junior')" class="btn btn-primary" style="width: 100%; padding: 14px; font-weight: 800; font-size: 0.95rem;">
-            <i class="fa-solid fa-bolt" style="margin-right: 6px;"></i> Start Junior Assessment (Instant 8-Page Report)
+            <i class="fa-solid fa-bolt" style="margin-right: 6px;"></i> Start Junior Assessment
           </button>
           <div style="text-align: center; margin-top: 10px;">
             <a href="https://forms.gle/1r7qRx1LiDf5SU7i7" target="_blank" style="font-size: 0.78rem; color: #64748b; text-decoration: underline;">
-              Or submit via external Google Form (48-hr manual review)
+              Or fill via Academy External Form
             </a>
           </div>
         </div>
@@ -97,7 +97,7 @@
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
             <span class="badge-gold">AGE 12 TO 16 YEARS (RECOMMENDED)</span>
-            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);"><i class="fa-solid fa-list-check"></i> 9 Sections · 75 Qs</span>
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);"><i class="fa-solid fa-layer-group"></i> 9 Diagnostic Pillars</span>
           </div>
           <h3 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 12px;">Senior Psychometric Form</h3>
           <p style="font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
@@ -112,31 +112,37 @@
         </div>
         <div>
           <button type="button" onclick="startAssessment('senior')" class="btn btn-primary" style="width: 100%; padding: 14px; font-weight: 800; font-size: 0.95rem;">
-            <i class="fa-solid fa-bolt" style="margin-right: 6px;"></i> Start Senior Assessment (Instant 8-Page Report)
+            <i class="fa-solid fa-bolt" style="margin-right: 6px;"></i> Start Senior Assessment
           </button>
           <div style="text-align: center; margin-top: 10px;">
             <a href="https://forms.gle/2hDmQThRtb6CkvpWA" target="_blank" style="font-size: 0.78rem; color: #64748b; text-decoration: underline;">
-              Or submit via external Google Form (48-hr manual review)
+              Or fill via Academy External Form
             </a>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Live Full Psychometric Assessment (75 Senior / 79 Junior Questions) -->
+    <!-- Live Full Psychometric Assessment (Auth Gated: Login/Signup Required) -->
     <div style="margin-bottom: 70px;">
-      <div class="section-header" style="margin-bottom: 25px;">
-        <h2 class="section-title">Start the Full Psychometric Assessment</h2>
-        <p class="section-subtitle">Complete all 75 Senior or 79 Junior behavioural questions across every diagnostic dimension for an authentic 8-page report.</p>
+      {% if student or is_admin %}
+      <div class="section-header" style="margin-bottom: 20px;">
+        {% if student %}
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:6px 14px; border-radius:999px; font-size:0.8rem; font-weight:800; margin-bottom:12px;">
+          <i class="fa-solid fa-circle-check"></i> Signed in as {{ student.name }} · <a href="/student/dashboard" style="text-decoration:underline; color:#047857;">View My Portal</a>
+        </div>
+        {% endif %}
+        <h2 class="section-title">Start Your Psychometric Assessment</h2>
+        <p class="section-subtitle">Answer thoughtfully across every section below so we can prepare an accurate behavioural and learning diagnostic.</p>
       </div>
 
       <!-- Assessment Tier Selector Tabs -->
       <div style="display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
         <button id="seniorTierBtn" type="button" class="tier-switch-btn" style="padding: 10px 22px; font-size: 0.9rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; transition: all 0.2s; background: var(--royal-blue); color: #ffffff; border: 2px solid var(--royal-blue); box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
-          <i class="fa-solid fa-graduation-cap" style="margin-right: 6px;"></i> Senior Assessment — 75 Questions (Classes 7–12 / Ages 12–16)
+          <i class="fa-solid fa-graduation-cap" style="margin-right: 6px;"></i> Senior Diagnostic (Classes 7–12 / Ages 12–16)
         </button>
         <button id="juniorTierBtn" type="button" class="tier-switch-btn" style="padding: 10px 22px; font-size: 0.9rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; transition: all 0.2s; background: #ffffff; color: var(--text-secondary); border: 2px solid var(--border-light);">
-          <i class="fa-solid fa-child" style="margin-right: 6px;"></i> Junior Assessment — 79 Questions (Classes 1–6 / Ages 4–11)
+          <i class="fa-solid fa-child" style="margin-right: 6px;"></i> Junior Diagnostic (Classes 1–6 / Ages 4–11)
         </button>
       </div>
 
@@ -157,13 +163,49 @@
 
         <div class="quiz-action-row">
           <button id="quizPrevBtn" class="btn btn-secondary" style="background:#e2e8f0; color:#334155; border:none; padding:10px 20px;">
-            <i class="fa-solid fa-chevron-left"></i> Previous
+            <i class="fa-solid fa-chevron-left"></i> Previous Step
           </button>
           <button id="quizNextBtn" class="btn btn-primary" style="padding:10px 24px;">
-            Next Question <i class="fa-solid fa-chevron-right"></i>
+            Next Step <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>
       </div>
+      {% else %}
+      <!-- Unauthenticated Student Sign-In / Sign-Up Gate -->
+      <div id="assessmentAuthGate" style="max-width: 780px; margin: 0 auto; background: #ffffff; border: 2px solid #bfdbfe; border-radius: 20px; padding: 38px 30px; text-align: center; box-shadow: 0 20px 45px rgba(30, 58, 138, 0.1);">
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#eff6ff; color:var(--royal-blue); border:1px solid #bfdbfe; font-size:0.78rem; font-weight:800; padding:5px 14px; border-radius:999px; margin-bottom:14px; text-transform:uppercase;">
+          <i class="fa-solid fa-user-shield"></i> Student Access
+        </div>
+        <h2 style="font-size: 1.9rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 10px;">
+          Begin Your Personal Psychometric Evaluation
+        </h2>
+        <p style="font-size: 0.98rem; color: var(--text-secondary); max-width: 56ch; margin: 0 auto 24px; line-height: 1.6;">
+          Create your complimentary student account or sign in with Google to take the evaluation, preserve your diagnostic progress, and access your personal Student Portal anytime.
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px;">
+          <a href="/auth/google?next=/assessment" class="btn" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; padding: 13px 24px; font-weight: 800; box-shadow: 0 3px 10px rgba(0,0,0,0.06);">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="margin-right: 4px;">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.37 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            Continue with Google
+          </a>
+          <a href="/student/login?mode=signup&next=/assessment" class="btn btn-primary" style="padding: 13px 26px;">
+            <i class="fa-solid fa-user-plus"></i> Create Student Account
+          </a>
+          <a href="/student/login?next=/assessment" class="btn btn-secondary" style="border: 1.5px solid var(--royal-blue); color: var(--royal-blue); padding: 13px 22px;">
+            <i class="fa-solid fa-right-to-bracket"></i> Student Sign In
+          </a>
+        </div>
+
+        <div style="font-size: 0.8rem; color: #64748b;">
+          Already signed up? Sign in to resume saved tests or access your Student Portal.
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     <!-- 8-Page Shardul Jadhao Benchmark Report Architecture -->
@@ -220,7 +262,7 @@
         <div style="display: inline-block; background: #eff6ff; color: var(--royal-blue); font-size: 0.8rem; font-weight: 800; padding: 4px 14px; border-radius: var(--radius-full); margin-bottom: 10px; border: 1px solid #bfdbfe;">
           <i class="fa-solid fa-shield-halved"></i> CONFIDENTIAL CLINICAL GOVERNANCE
         </div>
-        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px; max-width: 44ch; margin-left: auto; margin-right: auto;">Official 8-Page Diagnostic Reports are Maintained in the Executive Admin Repository</h3>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px; max-width: 44ch; margin-left: auto; margin-right: auto;">Confidential Diagnostic Reports Are Preserved in Your Student Portal</h3>
         <p style="font-size: 0.92rem; color: var(--text-secondary); max-width: 50ch; margin: 0 auto 20px; line-height: 1.6;">
           To ensure accurate clinical interpretation and prevent subjective anxiety, comprehensive 8-page developmental dossiers are accessed and released exclusively by Mr. Tushar Dodia during scheduled 1-on-1 parent debrief sessions.
         </p>
@@ -234,5 +276,23 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if student or is_admin %}
+<script>
+  window.DODIA_STUDENT = {{ ({
+    "name": student.name,
+    "email": student.email,
+    "student_class": student.get("student_class", ""),
+    "school_name": student.get("school_name", ""),
+    "phone": student.get("phone", ""),
+    "plan_tier": student.get("plan_tier", "free")
+  } if student else None) | tojson }};
+</script>
 <script src="/static/js/assessment.js"></script>
+{% else %}
+<script>
+  window.startAssessment = (tier) => {
+    window.location.href = `/student/login?next=${encodeURIComponent('/assessment?tier=' + (tier === 'junior' ? 'junior' : 'senior'))}`;
+  };
+</script>
+{% endif %}
 {% endblock %}

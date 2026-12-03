@@ -114,11 +114,13 @@ def run_suite(base_url: str):
     test_assert("Contact returns valid Inquiry ID (INQ-2026-...)", bool(test_inquiry_id and test_inquiry_id.startswith("INQ-2026-")))
 
     # -------------------------------------------------------------
-    # 6. PSYCHOMETRIC ASSESSMENT SUBMISSION (SENIOR & JUNIOR)
+    # 6. STUDENT AUTH GATE, FREEMIUM & PSYCHOMETRIC ENGINES
     # -------------------------------------------------------------
-    print("\n--- 6. Testing Psychometric Diagnostic Engines ---")
-    
-    # Senior Assessment
+    print("\n--- 6. Testing Student Login Gate, Freemium & Psychometric Diagnostic Engines ---")
+
+    unauth_q = requests.get(f"{base_url}/api/assessment/questions", timeout=15)
+    test_assert("Unauthenticated GET /api/assessment/questions blocked (401)", unauth_q.status_code == 401, f"Got {unauth_q.status_code}")
+
     sr_payload = {
         "tier": "senior",
         "student_name": "Siddharth Verma",
@@ -133,7 +135,26 @@ def run_suite(base_url: str):
         "completion_score": 34,
         "user_answers": {str(i): (3 if i % 2 == 0 else 5) for i in range(1, 31)}
     }
-    sr_res = requests.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=20)
+    unauth_sub = requests.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=15)
+    test_assert("Unauthenticated POST /api/submit-assessment blocked (401)", unauth_sub.status_code == 401, f"Got {unauth_sub.status_code}")
+
+    stu_sess = requests.Session()
+    test_stu_email = f"e2e_{int(time.time())}@example.com"
+    su_res = stu_sess.post(
+        f"{base_url}/api/student/signup",
+        json={"name": "Siddharth Verma", "email": test_stu_email, "password": "password123", "student_class": "11th Science"},
+        timeout=15,
+    )
+    test_assert("POST /api/student/signup returns 200", su_res.status_code == 200, f"Got {su_res.status_code}")
+    test_assert("Student session cookie established", "dodia_student_auth" in stu_sess.cookies.get_dict())
+
+    auth_q = stu_sess.get(f"{base_url}/api/assessment/questions", timeout=15)
+    test_assert("Authenticated GET /api/assessment/questions returns 200", auth_q.status_code == 200)
+    q_json = auth_q.json()
+    test_assert("Question bank returns 79 Junior & 75 Senior items", q_json.get("junior", {}).get("total_questions") == 79 and q_json.get("senior", {}).get("total_questions") == 75)
+
+    # Senior Assessment (Free tier)
+    sr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=20)
     test_assert("POST /api/submit-assessment (Senior) returns 200", sr_res.status_code == 200, f"Got {sr_res.status_code}")
     sr_json = sr_res.json()
     test_assert("Senior submission success is True", sr_json.get("success") is True)
@@ -141,13 +162,10 @@ def run_suite(base_url: str):
     test_assert("Senior Report ID generated (DA-2026-SR-...)", bool(sr_report_id and sr_report_id.startswith("DA-2026-SR-")), f"Got {sr_report_id}")
     test_assert("Senior scores contains execution gap", "gap" in sr_json.get("scores", {}))
     test_assert("Senior scores contains risk tier", "risk" in sr_json.get("scores", {}))
-    test_assert("Senior submission returns pdf_url", "pdf_url" in sr_json)
-    
-    # Test Public Report Download
-    public_pdf_res = requests.get(f"{base_url}{sr_json['pdf_url']}", timeout=60)
-    test_assert("Public report PDF download returns 200", public_pdf_res.status_code == 200)
-    test_assert("Public report starts with %PDF", public_pdf_res.content[:4] == b"%PDF")
-    test_assert("Public report size > 500KB", len(public_pdf_res.content) > 500000)
+    test_assert("Free tier keeps 8-page PDF locked initially", sr_json.get("is_unlocked") is False)
+
+    locked_pdf_res = stu_sess.get(f"{base_url}/api/reports/{sr_report_id}/pdf", timeout=15)
+    test_assert("Free tier student blocked from locked PDF download (403)", locked_pdf_res.status_code == 403, f"Got {locked_pdf_res.status_code}")
 
     # Junior Assessment
     jr_payload = {
@@ -164,12 +182,44 @@ def run_suite(base_url: str):
         "completion_score": 42,
         "user_answers": {str(i): (1 if i % 2 == 0 else 0) for i in range(1, 31)}
     }
-    jr_res = requests.post(f"{base_url}/api/submit-assessment", json=jr_payload, timeout=20)
+    jr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=jr_payload, timeout=20)
     test_assert("POST /api/submit-assessment (Junior) returns 200", jr_res.status_code == 200, f"Got {jr_res.status_code}")
     jr_json = jr_res.json()
     test_assert("Junior submission success is True", jr_json.get("success") is True)
     jr_report_id = jr_json.get("report_id")
     test_assert("Junior Report ID generated (DA-2026-JR-...)", bool(jr_report_id and jr_report_id.startswith("DA-2026-JR-")), f"Got {jr_report_id}")
+
+    stu_dash = stu_sess.get(f"{base_url}/student/dashboard", timeout=15)
+    test_assert("Authenticated /student/dashboard returns 200", stu_dash.status_code == 200)
+    test_assert("Student dashboard lists submitted report", sr_report_id in stu_dash.text)
+
+    # New Modules: Habits, Careers & V2 + Public Copy Sanity
+    habit_post = stu_sess.post(
+        f"{base_url}/api/student/habits",
+        json={"study_block_done": True, "finish_ritual_done": True, "reflection_note": "E2E Verified"},
+        timeout=15,
+    )
+    test_assert("POST /api/student/habits logs daily habit (200)", habit_post.status_code == 200 and habit_post.json().get("habits", {}).get("streak_days", 0) >= 1)
+
+    careers_page = stu_sess.get(f"{base_url}/careers", timeout=15)
+    test_assert("GET /careers returns 200", careers_page.status_code == 200 and "CAREER &amp; STREAM PATHFINDER" in careers_page.text)
+    careers_api = requests.get(f"{base_url}/api/careers?q=CFA", timeout=15)
+    test_assert("GET /api/careers?q=CFA filters properly", careers_api.status_code == 200 and careers_api.json().get("count", 0) >= 1)
+
+    pub_home = requests.get(f"{base_url}/", timeout=15).text
+    pub_services = requests.get(f"{base_url}/services", timeout=15).text
+    pub_contact = requests.get(f"{base_url}/contact", timeout=15).text
+    pub_ass = requests.get(f"{base_url}/assessment", timeout=15).text
+    pub_log = requests.get(f"{base_url}/student/login", timeout=15).text
+
+    test_assert("V2 preview routes cleanly removed from V1 public pages", "/v2" not in pub_home)
+    footer_part = pub_home.split('<footer class="footer"')[1] if '<footer class="footer"' in pub_home else pub_home
+    test_assert("Footer & Home cards hide upfront prices (₹)", "₹35" not in footer_part and "₹150" not in footer_part and 'class="service-card-price">₹' not in pub_home)
+    test_assert("Contact program dropdown hides upfront prices", "(₹35" not in pub_contact and "(₹150" not in pub_contact)
+    test_assert("Services page has interactive Fee & Inquiry drawers", "toggle-fee-drawer-btn" in pub_services and "feeDrawer-" in pub_services)
+
+    leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER"]
+    test_assert("Public pages free of internal/mechanical phrasing", not any(t in (pub_home + pub_ass + pub_log) for t in leaked_terms))
 
     # -------------------------------------------------------------
     # 7. ADMIN AUTHENTICATION & MANAGEMENT
@@ -206,6 +256,28 @@ def run_suite(base_url: str):
     detail_res = session.get(f"{base_url}/api/admin/reports/{sr_report_id}", timeout=20)
     test_assert("GET single report details returns 200", detail_res.status_code == 200)
     test_assert("Report details has performance scores", "performance" in detail_res.json())
+
+    # Admin API: Student List & Freemium Unlock Toggle
+    students_res = session.get(f"{base_url}/api/admin/students", timeout=20)
+    test_assert("GET /api/admin/students returns 200", students_res.status_code == 200)
+    stu_list = students_res.json().get("students", [])
+    test_assert("Newly signed-up student appears in /api/admin/students", any(s.get("email") == test_stu_email for s in stu_list))
+
+    unlock_res = session.post(f"{base_url}/api/admin/reports/{sr_report_id}/unlock", json={"unlocked": True}, timeout=20)
+    test_assert("POST /api/admin/reports/{id}/unlock returns 200", unlock_res.status_code == 200 and unlock_res.json().get("is_unlocked") is True)
+
+    # Admin API: Institutional Cohort Code Creation -> Student Redemption -> Cleanup
+    cohort_tag = f"E2E{int(time.time()) % 100000}"
+    cohort_create = session.post(
+        f"{base_url}/api/admin/cohort-codes",
+        json={"code": cohort_tag, "institution_name": "E2E Verification Academy", "max_uses": 5},
+        timeout=20,
+    )
+    test_assert("POST /api/admin/cohort-codes creates cohort code (200)", cohort_create.status_code == 200)
+    redeem_res = stu_sess.post(f"{base_url}/api/student/redeem-code", json={"code": cohort_tag}, timeout=20)
+    test_assert("POST /api/student/redeem-code activates Pro access", redeem_res.status_code == 200 and redeem_res.json().get("success") is True)
+    cohort_del = session.delete(f"{base_url}/api/admin/cohort-codes/{cohort_tag}", timeout=20)
+    test_assert("DELETE /api/admin/cohort-codes/{code} removes test code", cohort_del.status_code == 200)
 
     # -------------------------------------------------------------
     # 8. HEADLESS PLAYWRIGHT 8-PAGE PDF GENERATION

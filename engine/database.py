@@ -203,11 +203,54 @@ def _init_pg_schema():
         data_base64 TEXT NOT NULL,
         created_at VARCHAR(64) NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS students (
+        id VARCHAR(64) PRIMARY KEY,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        google_sub VARCHAR(255) DEFAULT '',
+        avatar_url TEXT DEFAULT '',
+        password_hash TEXT DEFAULT '',
+        plan_tier VARCHAR(32) DEFAULT 'free',
+        student_class VARCHAR(128) DEFAULT '',
+        school_name VARCHAR(255) DEFAULT '',
+        phone VARCHAR(64) DEFAULT '',
+        created_at VARCHAR(64) NOT NULL,
+        last_login_at VARCHAR(64) NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS student_sessions (
+        token VARCHAR(255) PRIMARY KEY,
+        student_id VARCHAR(64) NOT NULL,
+        created_at VARCHAR(64) NOT NULL,
+        expires_at VARCHAR(64) NOT NULL,
+        ip_address VARCHAR(64)
+    );
+    CREATE TABLE IF NOT EXISTS cohort_codes (
+        code VARCHAR(64) PRIMARY KEY,
+        institution_name TEXT NOT NULL,
+        max_uses INT DEFAULT 100,
+        used_count INT DEFAULT 0,
+        is_active INT DEFAULT 1,
+        created_at VARCHAR(64) NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS student_habits (
+        id VARCHAR(128) PRIMARY KEY,
+        student_id VARCHAR(64) NOT NULL,
+        habit_date VARCHAR(32) NOT NULL,
+        study_block_done INT DEFAULT 0,
+        finish_ritual_done INT DEFAULT 0,
+        reflection_note TEXT DEFAULT '',
+        created_at VARCHAR(64) NOT NULL
+    );
+    ALTER TABLE submissions ADD COLUMN IF NOT EXISTS student_user_id VARCHAR(64) DEFAULT '';
+    ALTER TABLE submissions ADD COLUMN IF NOT EXISTS is_unlocked INT DEFAULT 0;
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_created ON submissions(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_pg_submissions_student ON submissions(student_user_id);
     CREATE INDEX IF NOT EXISTS idx_pg_inquiries_created ON inquiries(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_videos_order ON videos(order_index ASC, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_photos_order ON photos(order_index ASC, page ASC);
+    CREATE INDEX IF NOT EXISTS idx_pg_students_email ON students(email);
+    CREATE INDEX IF NOT EXISTS idx_pg_habits_student_date ON student_habits(student_id, habit_date DESC);
     """)
     conn.commit()
     conn.close()
@@ -311,12 +354,57 @@ def _init_sqlite_schema():
         data_base64 TEXT NOT NULL,
         created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS students (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        name TEXT NOT NULL,
+        google_sub TEXT DEFAULT '',
+        avatar_url TEXT DEFAULT '',
+        password_hash TEXT DEFAULT '',
+        plan_tier TEXT DEFAULT 'free',
+        student_class TEXT DEFAULT '',
+        school_name TEXT DEFAULT '',
+        phone TEXT DEFAULT '',
+        created_at TEXT NOT NULL,
+        last_login_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS student_sessions (
+        token TEXT PRIMARY KEY,
+        student_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        ip_address TEXT
+    );
+    CREATE TABLE IF NOT EXISTS cohort_codes (
+        code TEXT PRIMARY KEY,
+        institution_name TEXT NOT NULL,
+        max_uses INTEGER DEFAULT 100,
+        used_count INTEGER DEFAULT 0,
+        is_active INTEGER DEFAULT 1,
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS student_habits (
+        id TEXT PRIMARY KEY,
+        student_id TEXT NOT NULL,
+        habit_date TEXT NOT NULL,
+        study_block_done INTEGER DEFAULT 0,
+        finish_ritual_done INTEGER DEFAULT 0,
+        reflection_note TEXT DEFAULT '',
+        created_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_inquiries_created ON inquiries(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_videos_order ON videos(order_index ASC, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_index ASC, page ASC);
+    CREATE INDEX IF NOT EXISTS idx_students_email ON students(email);
+    CREATE INDEX IF NOT EXISTS idx_habits_student_date ON student_habits(student_id, habit_date DESC);
     """)
+    existing_cols = {row[1] for row in cursor.execute("PRAGMA table_info(submissions);").fetchall()}
+    if "student_user_id" not in existing_cols:
+        cursor.execute("ALTER TABLE submissions ADD COLUMN student_user_id TEXT DEFAULT '';")
+    if "is_unlocked" not in existing_cols:
+        cursor.execute("ALTER TABLE submissions ADD COLUMN is_unlocked INTEGER DEFAULT 0;")
     conn.commit()
     conn.close()
     logger.info("Initialized SQLite database tables successfully.")
@@ -356,7 +444,9 @@ def _row_to_submission(row: Any) -> Dict[str, Any]:
         "behaviour": safe_json(row["behaviour_json"], {}),
         "strengths": safe_json(row["strengths_json"], []),
         "risks": safe_json(row["risks_json"], []),
-        "user_answers": safe_json(row["user_answers_json"], {})
+        "user_answers": safe_json(row["user_answers_json"], {}),
+        "student_user_id": (row["student_user_id"] if "student_user_id" in row.keys() else "") or "",
+        "is_unlocked": bool(row["is_unlocked"]) if "is_unlocked" in row.keys() else False,
     }
 
 def _row_to_inquiry(row: Any) -> Dict[str, Any]:
@@ -466,7 +556,9 @@ def save_new_submission(data: Dict[str, Any]) -> Dict[str, Any]:
         json.dumps(data.get("strengths", [])),
         json.dumps(data.get("risks", [])),
         json.dumps(data.get("user_answers", {})),
-        now_str
+        now_str,
+        data.get("student_user_id", "") or "",
+        1 if data.get("is_unlocked") else 0,
     )
 
     if is_postgres_configured():
@@ -482,7 +574,7 @@ def save_new_submission(data: Dict[str, Any]) -> Dict[str, Any]:
                 execution_gap, consistency_risk, status, notes,
                 pdf_filename, pdf_generated,
                 performance_json, behaviour_json, strengths_json, risks_json,
-                user_answers_json, updated_at
+                user_answers_json, updated_at, student_user_id, is_unlocked
             ) VALUES (
                 %s, %s, %s, %s, %s,
                 %s, %s, %s, %s,
@@ -490,7 +582,7 @@ def save_new_submission(data: Dict[str, Any]) -> Dict[str, Any]:
                 %s, %s, %s, %s,
                 %s, %s,
                 %s, %s, %s, %s,
-                %s, %s
+                %s, %s, %s, %s
             );
             """, vals)
             conn.commit()
@@ -512,7 +604,7 @@ def save_new_submission(data: Dict[str, Any]) -> Dict[str, Any]:
             execution_gap, consistency_risk, status, notes,
             pdf_filename, pdf_generated,
             performance_json, behaviour_json, strengths_json, risks_json,
-            user_answers_json, updated_at
+            user_answers_json, updated_at, student_user_id, is_unlocked
         ) VALUES (
             ?, ?, ?, ?, ?,
             ?, ?, ?, ?,
@@ -520,7 +612,7 @@ def save_new_submission(data: Dict[str, Any]) -> Dict[str, Any]:
             ?, ?, ?, ?,
             ?, ?,
             ?, ?, ?, ?,
-            ?, ?
+            ?, ?, ?, ?
         );
         """, vals)
         conn.commit()
@@ -2392,6 +2484,403 @@ def seed_photos_if_empty():
             logger.info("Seeded %d photos successfully into SQLite.", len(raw_rows))
     except Exception as e:
         logger.warning("seed_photos_if_empty warning: %s", e)
+
+# ------------------------------------------------------------------------------
+# Multi-Student Accounts, Sessions & Freemium Plan Management
+# ------------------------------------------------------------------------------
+
+def _db_exec(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> bool:
+    """Executes a write query against Postgres (with SQLite fallback)."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute(pg_sql, params)
+            conn.commit()
+            conn.close()
+            return True
+        except Exception as e:
+            logger.error("Postgres write failed: %s", e)
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(sqlite_sql, params)
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error("SQLite write failed: %s", e)
+        return False
+    finally:
+        conn.close()
+
+
+def _db_fetchone(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> Optional[Dict[str, Any]]:
+    """Fetches a single row as dict from Postgres or SQLite."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute(pg_sql, params)
+            row = cur.fetchone()
+            conn.close()
+            return dict(row) if row else None
+        except Exception as e:
+            logger.error("Postgres fetchone failed: %s", e)
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(sqlite_sql, params)
+        row = cur.fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def _db_fetchall(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> List[Dict[str, Any]]:
+    """Fetches all rows as dicts from Postgres or SQLite."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute(pg_sql, params)
+            rows = cur.fetchall()
+            conn.close()
+            return [dict(r) for r in rows]
+        except Exception as e:
+            logger.error("Postgres fetchall failed: %s", e)
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(sqlite_sql, params)
+        rows = cur.fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def get_student_by_email(email: str) -> Optional[Dict[str, Any]]:
+    clean = (email or "").strip().lower()
+    if not clean:
+        return None
+    return _db_fetchone(
+        "SELECT * FROM students WHERE LOWER(email) = %s;",
+        "SELECT * FROM students WHERE LOWER(email) = ?;",
+        (clean,),
+    )
+
+
+def get_student_by_id(student_id: str) -> Optional[Dict[str, Any]]:
+    if not student_id:
+        return None
+    return _db_fetchone(
+        "SELECT * FROM students WHERE id = %s;",
+        "SELECT * FROM students WHERE id = ?;",
+        (student_id,),
+    )
+
+
+def upsert_google_student(email: str, name: str, google_sub: str, avatar_url: str = "") -> Optional[Dict[str, Any]]:
+    """Creates or refreshes a student account authenticated via Google OAuth."""
+    clean_email = (email or "").strip().lower()
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    existing = get_student_by_email(clean_email)
+    if existing:
+        _db_exec(
+            "UPDATE students SET name = %s, google_sub = %s, avatar_url = COALESCE(NULLIF(%s, ''), avatar_url), last_login_at = %s WHERE id = %s;",
+            "UPDATE students SET name = ?, google_sub = ?, avatar_url = CASE WHEN ? != '' THEN ? ELSE avatar_url END, last_login_at = ? WHERE id = ?;",
+            (name or existing["name"], google_sub, avatar_url or "", now_str, existing["id"])
+            if is_postgres_configured()
+            else (name or existing["name"], google_sub, avatar_url or "", avatar_url or "", now_str, existing["id"]),
+        )
+        return get_student_by_id(existing["id"])
+
+    sid = f"STU-{uuid.uuid4().hex[:10].upper()}"
+    _db_exec(
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, created_at, last_login_at)
+           VALUES (%s, %s, %s, %s, %s, '', 'free', %s, %s);""",
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, '', 'free', ?, ?);""",
+        (sid, clean_email, name or clean_email.split("@")[0], google_sub, avatar_url or "", now_str, now_str),
+    )
+    return get_student_by_id(sid)
+
+
+def create_email_student(
+    email: str,
+    name: str,
+    password_hash: str,
+    student_class: str = "",
+    school_name: str = "",
+    phone: str = "",
+) -> Optional[Dict[str, Any]]:
+    """Registers a new student using email & salted password hash on the Free plan."""
+    clean_email = (email or "").strip().lower()
+    if not clean_email or get_student_by_email(clean_email):
+        return None
+    sid = f"STU-{uuid.uuid4().hex[:10].upper()}"
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    ok = _db_exec(
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, created_at, last_login_at)
+           VALUES (%s, %s, %s, '', '', %s, 'free', %s, %s, %s, %s, %s);""",
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, created_at, last_login_at)
+           VALUES (?, ?, ?, '', '', ?, 'free', ?, ?, ?, ?, ?);""",
+        (sid, clean_email, name.strip(), password_hash, student_class.strip(), school_name.strip(), phone.strip(), now_str, now_str),
+    )
+    return get_student_by_id(sid) if ok else None
+
+
+def touch_student_login(student_id: str):
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    _db_exec(
+        "UPDATE students SET last_login_at = %s WHERE id = %s;",
+        "UPDATE students SET last_login_at = ? WHERE id = ?;",
+        (now_str, student_id),
+    )
+
+
+def update_student_plan(student_id: str, plan_tier: str) -> bool:
+    tier = "pro" if str(plan_tier).lower() in ("pro", "premium", "counselled") else "free"
+    return _db_exec(
+        "UPDATE students SET plan_tier = %s WHERE id = %s;",
+        "UPDATE students SET plan_tier = ? WHERE id = ?;",
+        (tier, student_id),
+    )
+
+
+def set_submission_unlocked(report_id: str, unlocked: bool = True) -> bool:
+    val = 1 if unlocked else 0
+    return _db_exec(
+        "UPDATE submissions SET is_unlocked = %s WHERE id = %s;",
+        "UPDATE submissions SET is_unlocked = ? WHERE id = ?;",
+        (val, report_id),
+    )
+
+
+def get_student_submissions(student_id: str, email: str = "") -> List[Dict[str, Any]]:
+    clean_email = (email or "").strip().lower()
+    all_subs = get_all_submissions()
+    return [
+        s for s in all_subs
+        if (s.get("student_user_id") and s["student_user_id"] == student_id)
+        or (clean_email and (s.get("parent_email") or "").strip().lower() == clean_email)
+    ]
+
+
+def get_all_students() -> List[Dict[str, Any]]:
+    rows = _db_fetchall(
+        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, created_at, last_login_at FROM students ORDER BY created_at DESC;",
+        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, created_at, last_login_at FROM students ORDER BY created_at DESC;",
+    )
+    subs = get_all_submissions()
+    counts: Dict[str, int] = {}
+    for s in subs:
+        uid = s.get("student_user_id") or ""
+        if uid:
+            counts[uid] = counts.get(uid, 0) + 1
+    for r in rows:
+        r["assessments_count"] = counts.get(r["id"], 0)
+        r["auth_provider"] = "Google" if r.get("google_sub") else "Email"
+    return rows
+
+
+def create_student_session(token: str, student_id: str, expires_in_hours: int = 168, ip_address: str = ""):
+    now = datetime.now()
+    now_str = now.strftime("%Y-%m-%d %H:%M:%S")
+    exp_str = (now + timedelta(hours=expires_in_hours)).strftime("%Y-%m-%d %H:%M:%S")
+    _db_exec(
+        "INSERT INTO student_sessions (token, student_id, created_at, expires_at, ip_address) VALUES (%s, %s, %s, %s, %s);",
+        "INSERT INTO student_sessions (token, student_id, created_at, expires_at, ip_address) VALUES (?, ?, ?, ?, ?);",
+        (token, student_id, now_str, exp_str, ip_address),
+    )
+
+
+def validate_student_session(token: str) -> Optional[Dict[str, Any]]:
+    if not token:
+        return None
+    row = _db_fetchone(
+        "SELECT student_id, expires_at FROM student_sessions WHERE token = %s;",
+        "SELECT student_id, expires_at FROM student_sessions WHERE token = ?;",
+        (token,),
+    )
+    if not row:
+        return None
+    try:
+        if datetime.now() > datetime.strptime(row["expires_at"], "%Y-%m-%d %H:%M:%S"):
+            delete_student_session(token)
+            return None
+    except Exception:
+        return None
+    return get_student_by_id(row["student_id"])
+
+
+def delete_student_session(token: str):
+    if token:
+        _db_exec(
+            "DELETE FROM student_sessions WHERE token = %s;",
+            "DELETE FROM student_sessions WHERE token = ?;",
+            (token,),
+        )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Institutional Cohort Access Codes & Student Execution Habit Tracker
+# ─────────────────────────────────────────────────────────────────────────────
+
+def create_cohort_code(code: str, institution_name: str, max_uses: int = 100) -> Dict[str, Any]:
+    clean_code = "".join(ch for ch in (code or "").strip().upper() if ch.isalnum() or ch in ("-", "_"))[:32]
+    clean_inst = (institution_name or "").strip()[:140]
+    if len(clean_code) < 3 or not clean_inst:
+        raise ValueError("Access code must be at least 3 alphanumeric characters with an institution name.")
+    limit_uses = max(1, min(int(max_uses or 100), 10000))
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    _db_exec(
+        """
+        INSERT INTO cohort_codes (code, institution_name, max_uses, used_count, is_active, created_at)
+        VALUES (%s, %s, %s, 0, 1, %s)
+        ON CONFLICT (code) DO UPDATE SET institution_name = EXCLUDED.institution_name, max_uses = EXCLUDED.max_uses, is_active = 1;
+        """,
+        """
+        INSERT INTO cohort_codes (code, institution_name, max_uses, used_count, is_active, created_at)
+        VALUES (?, ?, ?, 0, 1, ?)
+        ON CONFLICT(code) DO UPDATE SET institution_name = excluded.institution_name, max_uses = excluded.max_uses, is_active = 1;
+        """,
+        (clean_code, clean_inst, limit_uses, now_str),
+    )
+    return {
+        "code": clean_code,
+        "institution_name": clean_inst,
+        "max_uses": limit_uses,
+        "used_count": 0,
+        "is_active": 1,
+        "created_at": now_str,
+    }
+
+
+def list_cohort_codes() -> List[Dict[str, Any]]:
+    return _db_fetchall(
+        "SELECT code, institution_name, max_uses, used_count, is_active, created_at FROM cohort_codes ORDER BY created_at DESC;",
+        "SELECT code, institution_name, max_uses, used_count, is_active, created_at FROM cohort_codes ORDER BY created_at DESC;",
+    )
+
+
+def delete_cohort_code(code: str) -> bool:
+    clean_code = (code or "").strip().upper()
+    if not clean_code:
+        return False
+    return _db_exec(
+        "DELETE FROM cohort_codes WHERE code = %s;",
+        "DELETE FROM cohort_codes WHERE code = ?;",
+        (clean_code,),
+    )
+
+
+def redeem_cohort_code(code: str, student_id: str) -> Dict[str, Any]:
+    clean_code = (code or "").strip().upper()
+    if not clean_code or not student_id:
+        return {"ok": False, "error": "Please enter a valid institutional access code."}
+    row = _db_fetchone(
+        "SELECT code, institution_name, max_uses, used_count, is_active FROM cohort_codes WHERE code = %s;",
+        "SELECT code, institution_name, max_uses, used_count, is_active FROM cohort_codes WHERE code = ?;",
+        (clean_code,),
+    )
+    if not row or not row.get("is_active"):
+        return {"ok": False, "error": "Access code not found or inactive."}
+    if int(row.get("used_count") or 0) >= int(row.get("max_uses") or 0):
+        return {"ok": False, "error": "This institutional cohort code has reached its redemption limit."}
+
+    student = get_student_by_id(student_id)
+    if not student:
+        return {"ok": False, "error": "Student account not found."}
+
+    _db_exec(
+        "UPDATE cohort_codes SET used_count = used_count + 1 WHERE code = %s;",
+        "UPDATE cohort_codes SET used_count = used_count + 1 WHERE code = ?;",
+        (clean_code,),
+    )
+    update_student_plan(student_id, "pro")
+    _db_exec(
+        "UPDATE students SET school_name = CASE WHEN school_name = '' OR school_name IS NULL THEN %s ELSE school_name END WHERE id = %s;",
+        "UPDATE students SET school_name = CASE WHEN school_name = '' OR school_name IS NULL THEN ? ELSE school_name END WHERE id = ?;",
+        (row["institution_name"], student_id),
+    )
+    _db_exec(
+        "UPDATE submissions SET is_unlocked = 1 WHERE student_user_id = %s;",
+        "UPDATE submissions SET is_unlocked = 1 WHERE student_user_id = ?;",
+        (student_id,),
+    )
+    return {
+        "ok": True,
+        "code": clean_code,
+        "institution_name": row["institution_name"],
+        "message": f"Full dossier access activated for {row['institution_name']}!",
+    }
+
+
+def log_student_habit(
+    student_id: str,
+    study_block_done: bool = True,
+    finish_ritual_done: bool = True,
+    reflection_note: str = "",
+    habit_date: str = "",
+) -> Dict[str, Any]:
+    day_str = (habit_date or datetime.now().strftime("%Y-%m-%d")).strip()[:10]
+    row_id = f"{student_id}__{day_str}"
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    note = (reflection_note or "").strip()[:240]
+    s_done = 1 if study_block_done else 0
+    f_done = 1 if finish_ritual_done else 0
+    _db_exec(
+        """
+        INSERT INTO student_habits (id, student_id, habit_date, study_block_done, finish_ritual_done, reflection_note, created_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        ON CONFLICT (id) DO UPDATE SET
+            study_block_done = EXCLUDED.study_block_done,
+            finish_ritual_done = EXCLUDED.finish_ritual_done,
+            reflection_note = EXCLUDED.reflection_note;
+        """,
+        """
+        INSERT INTO student_habits (id, student_id, habit_date, study_block_done, finish_ritual_done, reflection_note, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            study_block_done = excluded.study_block_done,
+            finish_ritual_done = excluded.finish_ritual_done,
+            reflection_note = excluded.reflection_note;
+        """,
+        (row_id, student_id, day_str, s_done, f_done, note, now_str),
+    )
+    return get_student_habits(student_id)
+
+
+def get_student_habits(student_id: str, days: int = 14) -> Dict[str, Any]:
+    if not student_id:
+        return {"streak_days": 0, "total_completed_days": 0, "checked_in_today": False, "history": []}
+    rows = _db_fetchall(
+        "SELECT habit_date, study_block_done, finish_ritual_done, reflection_note, created_at FROM student_habits WHERE student_id = %s ORDER BY habit_date DESC LIMIT %s;",
+        "SELECT habit_date, study_block_done, finish_ritual_done, reflection_note, created_at FROM student_habits WHERE student_id = ? ORDER BY habit_date DESC LIMIT ?;",
+        (student_id, max(1, min(days, 60))),
+    )
+    completed_dates = {
+        r["habit_date"]
+        for r in rows
+        if (r.get("study_block_done") or r.get("finish_ritual_done"))
+    }
+    today = datetime.now().date()
+    today_str = today.strftime("%Y-%m-%d")
+    checked_in_today = today_str in completed_dates
+
+    streak = 0
+    cursor_day = today if checked_in_today else (today - timedelta(days=1))
+    while cursor_day.strftime("%Y-%m-%d") in completed_dates:
+        streak += 1
+        cursor_day -= timedelta(days=1)
+
+    return {
+        "streak_days": streak,
+        "total_completed_days": len(completed_dates),
+        "checked_in_today": checked_in_today,
+        "history": rows,
+    }
+
 
 # Auto-initialize database schema on startup
 init_db()

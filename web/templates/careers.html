@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Career & Stream Pathfinder | Dodia Academy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="badge-gold" style="margin-bottom: 12px;"><i class="fa-solid fa-compass"></i> CAREER &amp; STREAM PATHFINDER</span>
+    <h1 class="page-hero-title">Align Your Strengths With High-Conviction Careers</h1>
+    <p class="page-hero-subtitle">
+      Explore structured career clusters mapped to analytical aptitude, leadership style, creative intuition, and daily execution habits — curated by Mr. Tushar Dodia.
+    </p>
+    {% if latest_sub %}
+    <div style="display: inline-flex; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; margin-top: 8px;">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      Personalized Priority Order for {{ student.name }}: Aligned to {{ latest_sub.top_career_label or latest_sub.vark_primary or 'Your Diagnostic Profile' }}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section style="padding: 46px 0 84px; background: var(--bg-page);">
+  <div class="container" style="max-width: 1120px;">
+
+    <!-- Interactive Filter Bar -->
+    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 18px 20px; margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm);">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="careerClusterPills">
+        <button type="button" class="career-pill active" data-cluster="all" style="padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--royal-blue); background: var(--royal-blue); color: #ffffff; font-size: 0.8rem; font-weight: 800; cursor: pointer;">All Pathways</button>
+        <button type="button" class="career-pill" data-cluster="Analytical & Tech" style="padding: 7px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 700; cursor: pointer;">Analytical &amp; Tech</button>
+        <button type="button" class="career-pill" data-cluster="Management & Leadership" style="padding: 7px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 700; cursor: pointer;">Management</button>
+        <button type="button" class="career-pill" data-cluster="Design & Creative" style="padding: 7px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 700; cursor: pointer;">Design &amp; Creative</button>
+        <button type="button" class="career-pill" data-cluster="Helping & Teaching" style="padding: 7px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 700; cursor: pointer;">Law &amp; Civil Services</button>
+        <button type="button" class="career-pill" data-cluster="Sports & Athletics" style="padding: 7px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 700; cursor: pointer;">Defence &amp; Sports</button>
+      </div>
+      <div style="flex: 1; min-width: 220px; max-width: 300px;">
+        <input type="text" id="careerSearchInput" class="form-input" placeholder="Search exams, roles (e.g. CFA, NEET, Law)..." style="padding: 8px 14px; font-size: 0.86rem;">
+      </div>
+    </div>
+
+    <!-- Careers Grid -->
+    <div id="careersGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px;">
+      {% for item in careers %}
+      <article class="career-card reveal-card" data-cluster="{{ item.cluster_key }}" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm);">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: {{ item.badge_color }}; background: #f8fafc; border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 999px;">
+              <i class="fa-solid {{ item.icon }}"></i> {{ item.cluster_key }}
+            </span>
+            {% if loop.index0 == 0 and latest_sub %}
+            <span style="background: #dcfce7; color: #166534; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;">TOP MATCH FOR YOU</span>
+            {% endif %}
+          </div>
+
+          <h2 style="font-size: 1.24rem; font-weight: 800; color: var(--royal-navy); line-height: 1.3; margin-bottom: 6px;">{{ item.title }}</h2>
+          <div style="font-size: 0.78rem; font-weight: 700; color: #b45309; margin-bottom: 10px;">
+            Recommended Stream: {{ item.stream_tag }}
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px;">{{ item.summary }}</p>
+
+          <div style="background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 12px;">
+            <div style="font-size: 0.74rem; font-weight: 800; color: var(--royal-navy); text-transform: uppercase; margin-bottom: 6px;">Key Career Roles</div>
+            <ul style="list-style: none; font-size: 0.82rem; color: #334155; display: grid; gap: 4px;">
+              {% for r in item.roles %}
+              <li><i class="fa-solid fa-angle-right" style="color: var(--royal-blue); margin-right: 5px;"></i> {{ r }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Landmark Entrance Exams</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              {% for ex in item.key_exams %}
+              <span style="background: #eff6ff; color: #1d4ed8; font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">{{ ex }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 12px; margin-top: 4px;">
+          <div style="font-size: 0.74rem; font-weight: 800; color: #065f46; margin-bottom: 3px;"><i class="fa-solid fa-fire"></i> 30-Day Starter Execution Habit</div>
+          <div style="font-size: 0.82rem; color: #334155; line-height: 1.45;">{{ item.thirty_day_habit }}</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- Bottom CTA -->
+    <div style="margin-top: 38px; background: linear-gradient(135deg, #1e3a8a, #0f172a); color: #ffffff; border-radius: 18px; padding: 28px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;">
+      <div>
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: #ffffff; margin: 0 0 6px;">Not sure which stream fits best right now?</h3>
+        <p style="font-size: 0.9rem; color: #cbd5e1; margin: 0;">Complete your student diagnostic to discover your strongest learning mode and top aptitude clusters automatically.</p>
+      </div>
+      <a href="/assessment" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800;">
+        <i class="fa-solid fa-compass"></i> Take Psychometric Evaluation
+      </a>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const pills = document.querySelectorAll('.career-pill');
+  const searchInput = document.getElementById('careerSearchInput');
+  const cards = document.querySelectorAll('.career-card');
+  let selectedCluster = 'all';
+
+  function applyFilter() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    cards.forEach(card => {
+      const cluster = (card.getAttribute('data-cluster') || '').toLowerCase();
+      const text = card.textContent.toLowerCase();
+      const clusterMatch = selectedCluster === 'all' || cluster === selectedCluster.toLowerCase();
+      const queryMatch = !q || text.includes(q);
+      card.style.display = (clusterMatch && queryMatch) ? 'flex' : 'none';
+    });
+  }
+
+  pills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      pills.forEach(p => {
+        p.style.background = '#ffffff';
+        p.style.color = '#334155';
+        p.style.borderColor = '#cbd5e1';
+      });
+      btn.style.background = 'var(--royal-blue)';
+      btn.style.color = '#ffffff';
+      btn.style.borderColor = 'var(--royal-blue)';
+      selectedCluster = btn.getAttribute('data-cluster') || 'all';
+      applyFilter();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilter);
+});
+</script>
+{% endblock %}

@@ -18,6 +18,9 @@ from engine.database import (
     create_admin_session,
     validate_admin_session,
     delete_admin_session,
+    create_student_session,
+    validate_student_session,
+    delete_student_session,
     record_login_attempt,
     is_ip_locked
 )
@@ -29,39 +32,96 @@ ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "tushar@dodia2026").strip()
 SECRET_KEY = os.getenv("SECRET_KEY", "dodia_exec_hmac_secret_2026_secure_key").encode("utf-8")
 ADMIN_COOKIE_NAME = "dodia_admin_auth"
+STUDENT_COOKIE_NAME = "dodia_student_auth"
 SESSION_DURATION_HOURS = 4
+STUDENT_SESSION_HOURS = 168  # 7 days
 
-def generate_signed_token(username: str) -> str:
+
+def hash_password(password: str) -> str:
+    """Salted scrypt password hash (no extra dependencies)."""
+    salt = secrets.token_hex(16)
+    digest = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt.encode("utf-8"),
+        n=16384,
+        r=8,
+        p=1,
+    ).hex()
+    return f"scrypt${salt}${digest}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Verifies plaintext password against salted scrypt hash in constant time."""
+    if not stored_hash or "$" not in stored_hash:
+        return False
+    parts = stored_hash.split("$")
+    if len(parts) != 3 or parts[0] != "scrypt":
+        return False
+    _, salt, expected_hex = parts
+    candidate_hex = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt.encode("utf-8"),
+        n=16384,
+        r=8,
+        p=1,
+    ).hex()
+    return secrets.compare_digest(candidate_hex, expected_hex)
+
+
+def generate_signed_token(subject: str) -> str:
     """Generates an HMAC-SHA256 cryptographically signed session token with entropy."""
     nonce = secrets.token_hex(16)
     timestamp = str(int(datetime.now().timestamp()))
-    payload = f"{username}:{timestamp}:{nonce}".encode("utf-8")
+    payload = f"{subject}:{timestamp}:{nonce}".encode("utf-8")
     signature = hmac.new(SECRET_KEY, payload, hashlib.sha256).hexdigest()
-    return f"{username}.{timestamp}.{nonce}.{signature}"
+    return f"{subject}.{timestamp}.{nonce}.{signature}"
 
-def verify_token_signature(token: str) -> bool:
+
+def verify_token_signature(token: str, max_hours: int = SESSION_DURATION_HOURS) -> bool:
     """Verifies HMAC signature and freshness of token."""
     if not token or "." not in token:
         return False
     parts = token.split(".")
     if len(parts) != 4:
         return False
-    username, timestamp_str, nonce, signature = parts
-    payload = f"{username}:{timestamp_str}:{nonce}".encode("utf-8")
+    subject, timestamp_str, nonce, signature = parts
+    payload = f"{subject}:{timestamp_str}:{nonce}".encode("utf-8")
     expected_sig = hmac.new(SECRET_KEY, payload, hashlib.sha256).hexdigest()
     if not secrets.compare_digest(signature, expected_sig):
         return False
-    
-    # Check max lifetime
+
     try:
         ts = int(timestamp_str)
         token_age = datetime.now().timestamp() - ts
-        if token_age > (SESSION_DURATION_HOURS * 3600):
+        if token_age > (max_hours * 3600):
             return False
     except ValueError:
         return False
 
     return True
+
+
+def create_student_auth_session(student_id: str, ip: str = "") -> str:
+    """Issues an HMAC-signed student session token and records it in DB."""
+    token = generate_signed_token(student_id)
+    create_student_session(token=token, student_id=student_id, expires_in_hours=STUDENT_SESSION_HOURS, ip_address=ip)
+    return token
+
+
+def get_authenticated_student(request: Request) -> Optional[dict]:
+    """Returns student dict if request carries a valid active student session cookie."""
+    token = request.cookies.get(STUDENT_COOKIE_NAME)
+    if not token or not verify_token_signature(token, max_hours=STUDENT_SESSION_HOURS):
+        return None
+    return validate_student_session(token)
+
+
+def revoke_student_session(request: Request, response: Response):
+    """Destroys student session in DB and deletes student auth cookie."""
+    token = request.cookies.get(STUDENT_COOKIE_NAME)
+    if token:
+        delete_student_session(token)
+    response.delete_cookie(STUDENT_COOKIE_NAME, path="/")
 
 def create_authenticated_session(username: str, ip: str) -> str:
     """Issues a cryptographically signed token and records it in SQLite."""

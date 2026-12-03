@@ -55,13 +55,13 @@
             <select id="contactProgram" class="form-select">
               {% if cms and cms.programs %}
                 {% for prog in cms.programs if prog.is_active is not sameas false %}
-                <option value="{{ prog.id }}">{{ prog.title }}{% if prog.show_price is not sameas false and prog.fee %} ({{ prog.fee }}){% endif %}</option>
+                <option value="{{ prog.id }}">{{ prog.title }}</option>
                 {% endfor %}
               {% else %}
-                <option value="bank">Cooperative Bank &amp; Branch Leadership (₹35,000)</option>
-                <option value="teachers">Teacher Faculty Development Workshop (₹35,000)</option>
-                <option value="students">Student Personality &amp; Career Vision Workshop (₹30,000)</option>
-                <option value="counselling">1-on-1 Student &amp; Parent Counselling (₹150/hr)</option>
+                <option value="banking">Cooperative Bank &amp; Branch Leadership</option>
+                <option value="teachers">Teacher Faculty Development Workshop</option>
+                <option value="students">Student Personality &amp; Career Vision Workshop</option>
+                <option value="counselling">1-on-1 Student &amp; Parent Counselling</option>
               {% endif %}
               <option value="trekking">Training Through Trekking (Wilderness Immersion)</option>
               <option value="keynote">Keynote / Motivational Speech Engagement</option>

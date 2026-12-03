@@ -14,6 +14,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 
+import secrets
+from urllib.parse import urlencode
 import httpx
 from fastapi import FastAPI, Request, HTTPException, Form, UploadFile, File
 from fastapi.staticfiles import StaticFiles
@@ -64,16 +66,38 @@ from engine.database import (
     delete_photo,
     save_uploaded_asset,
     get_uploaded_asset,
-    PHOTO_CATEGORY_MAP
+    PHOTO_CATEGORY_MAP,
+    get_student_by_email,
+    get_student_by_id,
+    upsert_google_student,
+    create_email_student,
+    touch_student_login,
+    update_student_plan,
+    set_submission_unlocked,
+    get_student_submissions,
+    get_all_students,
+    create_cohort_code,
+    list_cohort_codes,
+    delete_cohort_code,
+    redeem_cohort_code,
+    log_student_habit,
+    get_student_habits,
 )
+from engine.careers_data import CAREER_LIBRARY, filter_careers, recommend_careers_for_submission
 from engine.security import (
     SecurityHeadersMiddleware,
     ADMIN_COOKIE_NAME,
+    STUDENT_COOKIE_NAME,
     is_request_authenticated,
     create_authenticated_session,
     verify_admin_credentials,
     revoke_session,
-    is_ip_locked
+    is_ip_locked,
+    hash_password,
+    verify_password,
+    create_student_auth_session,
+    get_authenticated_student,
+    revoke_student_session,
 )
 from generator.pdf_service import (
     render_report_to_pdf, get_benchmark_shardul_report,
@@ -134,6 +158,33 @@ VIDEOS_JSON = DOSSIER_DIR / "youtube_videos.json"
 def is_admin_authenticated(request: Request) -> bool:
     """Verifies cryptographic session signature and database active session."""
     return is_request_authenticated(request)
+
+
+def _google_oauth_config() -> tuple[str, str]:
+    cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    csec = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    return cid, csec
+
+
+def _safe_next_url(next_url: Optional[str], fallback: str = "/assessment") -> str:
+    if next_url and isinstance(next_url, str) and next_url.startswith("/") and not next_url.startswith("//"):
+        return next_url
+    return fallback
+
+
+def _render_template(request: Request, name: str, active_page: str, extra: Optional[Dict[str, Any]] = None):
+    cms_data = get_all_cms_content()
+    cid, csec = _google_oauth_config()
+    ctx = {
+        "active_page": active_page,
+        "is_admin": is_admin_authenticated(request),
+        "student": get_authenticated_student(request),
+        "google_oauth_enabled": bool(cid and csec),
+        "cms": cms_data,
+    }
+    if extra:
+        ctx.update(extra)
+    return templates.TemplateResponse(request=request, name=name, context=ctx)
 
 def load_photos():
     photos = get_all_photos()
@@ -211,97 +262,327 @@ async def health_check():
 
 @app.get("/")
 async def home_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={
-            "active_page": "home",
-            "photos_count": len(CACHED_PHOTOS),
-            "videos_count": len(CACHED_VIDEOS),
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
+    return _render_template(
+        request,
+        "index.html",
+        "home",
+        {"photos_count": len(CACHED_PHOTOS), "videos_count": len(CACHED_VIDEOS)},
     )
+
+
+@app.get("/careers")
+async def careers_page(request: Request):
+    student = get_authenticated_student(request)
+    my_subs = get_student_submissions(student["id"], student["email"]) if student else []
+    latest_sub = my_subs[0] if my_subs else None
+    recommended = recommend_careers_for_submission(latest_sub)
+    return _render_template(
+        request,
+        "careers.html",
+        "careers",
+        {
+            "careers": recommended,
+            "latest_sub": latest_sub,
+        },
+    )
+
 
 @app.get("/about")
 async def about_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="about.html",
-        context={
-            "active_page": "about",
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
-    )
+    return _render_template(request, "about.html", "about")
+
 
 @app.get("/assessment")
 async def assessment_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="assessment.html",
-        context={
-            "active_page": "assessment",
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
-    )
+    return _render_template(request, "assessment.html", "assessment")
+
 
 @app.get("/services")
 async def services_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="services.html",
-        context={
-            "active_page": "services",
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
-    )
+    return _render_template(request, "services.html", "services")
+
 
 @app.get("/gallery")
 async def gallery_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="gallery.html",
-        context={
-            "active_page": "gallery",
-            "photos": CACHED_PHOTOS,
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
-    )
+    return _render_template(request, "gallery.html", "gallery", {"photos": CACHED_PHOTOS})
+
 
 @app.get("/videos")
 async def videos_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="videos.html",
-        context={
-            "active_page": "videos",
-            "videos": CACHED_VIDEOS,
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
-    )
+    return _render_template(request, "videos.html", "videos", {"videos": CACHED_VIDEOS})
+
 
 @app.get("/contact")
 async def contact_page(request: Request):
-    cms_data = get_all_cms_content()
-    return templates.TemplateResponse(
-        request=request,
-        name="contact.html",
-        context={
-            "active_page": "contact",
-            "is_admin": is_admin_authenticated(request),
-            "cms": cms_data
-        }
+    return _render_template(request, "contact.html", "contact")
+
+
+# ==============================================================================
+# Multi-Student Authentication (Google OAuth 2.0 + Email Signup) & Portal
+# ==============================================================================
+
+def _set_student_cookie(request: Request, response: Response, token: str):
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    response.set_cookie(
+        key=STUDENT_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        max_age=7 * 24 * 3600,
+        samesite="lax",
+        secure=(proto == "https"),
+        path="/",
+    )
+
+
+def _google_redirect_uri(request: Request) -> str:
+    override = os.getenv("GOOGLE_REDIRECT_URI", "").strip()
+    if override:
+        return override
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("x-forwarded-host", request.headers.get("host", request.url.netloc))
+    return f"{proto}://{host}/auth/google/callback"
+
+
+@app.get("/student/login")
+@app.get("/student/signup")
+async def student_login_page(request: Request, next: Optional[str] = "/assessment", mode: Optional[str] = None, google_pending: Optional[str] = None, error: Optional[str] = None):
+    student = get_authenticated_student(request)
+    safe_next = _safe_next_url(next, "/assessment")
+    if student:
+        return RedirectResponse(url=safe_next, status_code=302)
+    default_mode = "signup" if ("signup" in request.url.path or mode == "signup") else "login"
+    return _render_template(
+        request,
+        "student_login.html",
+        "student_login",
+        {
+            "next_url": safe_next,
+            "default_mode": default_mode,
+            "google_pending": bool(google_pending),
+            "oauth_error": error or "",
+        },
+    )
+
+
+@app.get("/auth/google")
+async def auth_google_start(request: Request, next: Optional[str] = "/assessment"):
+    cid, csec = _google_oauth_config()
+    safe_next = _safe_next_url(next, "/assessment")
+    if not cid or not csec:
+        return RedirectResponse(
+            url=f"/student/login?google_pending=1&next={safe_next}",
+            status_code=302,
+        )
+
+    state = secrets.token_urlsafe(24)
+    redirect_uri = _google_redirect_uri(request)
+    params = urlencode({
+        "client_id": cid,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "access_type": "online",
+        "prompt": "select_account",
+    })
+    resp = RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{params}", status_code=302)
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    cookie_payload = json.dumps({"state": state, "next": safe_next})
+    resp.set_cookie(
+        key="dodia_oauth_state",
+        value=cookie_payload,
+        httponly=True,
+        max_age=600,
+        samesite="lax",
+        secure=(proto == "https"),
+        path="/",
+    )
+    return resp
+
+
+@app.get("/auth/google/callback")
+async def auth_google_callback(request: Request, code: Optional[str] = None, state: Optional[str] = None, error: Optional[str] = None):
+    cid, csec = _google_oauth_config()
+    if error:
+        return RedirectResponse(url="/student/login?error=Google+sign-in+was+cancelled", status_code=302)
+    if not cid or not csec or not code or not state:
+        return RedirectResponse(url="/student/login?error=Invalid+Google+OAuth+response", status_code=302)
+
+    raw_cookie = request.cookies.get("dodia_oauth_state", "")
+    try:
+        saved = json.loads(raw_cookie)
+        expected_state = saved.get("state", "")
+        safe_next = _safe_next_url(saved.get("next"), "/assessment")
+    except Exception:
+        expected_state = ""
+        safe_next = "/assessment"
+
+    if not expected_state or not secrets.compare_digest(state, expected_state):
+        return RedirectResponse(url="/student/login?error=Security+check+failed+please+retry", status_code=302)
+
+    redirect_uri = _google_redirect_uri(request)
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            token_resp = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "code": code,
+                    "client_id": cid,
+                    "client_secret": csec,
+                    "redirect_uri": redirect_uri,
+                    "grant_type": "authorization_code",
+                },
+            )
+            token_data = token_resp.json()
+            access_token = token_data.get("access_token")
+            if not access_token:
+                return RedirectResponse(url="/student/login?error=Google+token+exchange+failed", status_code=302)
+
+            user_resp = await client.get(
+                "https://www.googleapis.com/oauth2/v3/userinfo",
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+            profile = user_resp.json()
+    except Exception as e:
+        logger.error("Google OAuth callback error: %s", e)
+        return RedirectResponse(url="/student/login?error=Could+not+reach+Google+servers", status_code=302)
+
+    email = (profile.get("email") or "").strip().lower()
+    if not email or profile.get("email_verified") is False:
+        return RedirectResponse(url="/student/login?error=Verified+Google+email+required", status_code=302)
+
+    student = upsert_google_student(
+        email=email,
+        name=profile.get("name") or email.split("@")[0],
+        google_sub=profile.get("sub") or "",
+        avatar_url=profile.get("picture") or "",
+    )
+    if not student:
+        return RedirectResponse(url="/student/login?error=Account+creation+failed", status_code=302)
+
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "127.0.0.1").split(",")[0].strip()
+    session_token = create_student_auth_session(student["id"], ip=client_ip)
+    resp = RedirectResponse(url=safe_next, status_code=302)
+    resp.delete_cookie("dodia_oauth_state", path="/")
+    _set_student_cookie(request, resp, session_token)
+    return resp
+
+
+class StudentSignupRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    student_class: Optional[str] = ""
+    school_name: Optional[str] = ""
+    phone: Optional[str] = ""
+    next_url: Optional[str] = "/assessment"
+
+
+class StudentLoginRequest(BaseModel):
+    email: str
+    password: str
+    next_url: Optional[str] = "/assessment"
+
+
+@app.post("/api/student/signup")
+async def api_student_signup(data: StudentSignupRequest, request: Request):
+    name = (data.name or "").strip()
+    email = (data.email or "").strip().lower()
+    password = data.password or ""
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="Please enter student full name.")
+    if "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
+    if get_student_by_email(email):
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Please sign in instead.")
+
+    student = create_email_student(
+        email=email,
+        name=name,
+        password_hash=hash_password(password),
+        student_class=data.student_class or "",
+        school_name=data.school_name or "",
+        phone=data.phone or "",
+    )
+    if not student:
+        raise HTTPException(status_code=500, detail="Could not create student account.")
+
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "127.0.0.1").split(",")[0].strip()
+    token = create_student_auth_session(student["id"], ip=client_ip)
+    safe_next = _safe_next_url(data.next_url, "/assessment")
+    resp = JSONResponse({"success": True, "student": {"id": student["id"], "name": student["name"], "email": student["email"], "plan_tier": student["plan_tier"]}, "redirect": safe_next})
+    _set_student_cookie(request, resp, token)
+    return resp
+
+
+@app.post("/api/student/login")
+async def api_student_login(data: StudentLoginRequest, request: Request):
+    email = (data.email or "").strip().lower()
+    password = data.password or ""
+    student = get_student_by_email(email)
+    if not student:
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+    if not student.get("password_hash"):
+        raise HTTPException(status_code=401, detail="This account uses Google Sign-In. Please click Continue with Google.")
+    if not verify_password(password, student["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    touch_student_login(student["id"])
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "127.0.0.1").split(",")[0].strip()
+    token = create_student_auth_session(student["id"], ip=client_ip)
+    safe_next = _safe_next_url(data.next_url, "/assessment")
+    resp = JSONResponse({"success": True, "student": {"id": student["id"], "name": student["name"], "email": student["email"], "plan_tier": student["plan_tier"]}, "redirect": safe_next})
+    _set_student_cookie(request, resp, token)
+    return resp
+
+
+@app.get("/api/student/me")
+async def api_student_me(request: Request):
+    student = get_authenticated_student(request)
+    if not student:
+        return {"authenticated": False, "student": None}
+    return {
+        "authenticated": True,
+        "student": {
+            "id": student["id"],
+            "name": student["name"],
+            "email": student["email"],
+            "avatar_url": student.get("avatar_url", ""),
+            "plan_tier": student.get("plan_tier", "free"),
+            "student_class": student.get("student_class", ""),
+            "school_name": student.get("school_name", ""),
+            "phone": student.get("phone", ""),
+        },
+    }
+
+
+@app.get("/student/logout")
+async def student_logout(request: Request):
+    resp = RedirectResponse(url="/", status_code=302)
+    revoke_student_session(request, resp)
+    return resp
+
+
+@app.get("/student/dashboard")
+async def student_dashboard_page(request: Request):
+    student = get_authenticated_student(request)
+    if not student:
+        return RedirectResponse(url="/student/login?next=/student/dashboard", status_code=302)
+    my_subs = get_student_submissions(student["id"], student["email"])
+    habit_summary = get_student_habits(student["id"])
+    latest_sub = my_subs[0] if my_subs else None
+    recommended_careers = recommend_careers_for_submission(latest_sub)[:3]
+    return _render_template(
+        request,
+        "student_dashboard.html",
+        "student_dashboard",
+        {
+            "my_submissions": my_subs,
+            "habit_summary": habit_summary,
+            "recommended_careers": recommended_careers,
+        },
     )
 
 # ==============================================================================
@@ -321,10 +602,11 @@ async def admin_login_page(request: Request):
         request=request,
         name="admin_login.html",
         context={
-            "active_page": "admin",
+            "active_page": "admin_login",
             "error": "Security lock active: Too many failed login attempts. Please wait 15 minutes." if locked else None,
             "already_authenticated": already_auth,
-            "is_admin": already_auth
+            "is_admin": already_auth,
+            "cms": get_all_cms_content(),
         }
     )
 
@@ -340,10 +622,11 @@ async def admin_login_submit(request: Request):
             request=request,
             name="admin_login.html",
             context={
-                "active_page": "admin",
+                "active_page": "admin_login",
                 "error": "IP temporarily locked due to repeated failed attempts. Please retry after 15 minutes.",
                 "already_authenticated": False,
-                "is_admin": False
+                "is_admin": False,
+                "cms": get_all_cms_content(),
             },
             status_code=429
         )
@@ -372,10 +655,11 @@ async def admin_login_submit(request: Request):
         request=request,
         name="admin_login.html",
         context={
-            "active_page": "admin",
+            "active_page": "admin_login",
             "error": "Invalid Administrative ID or Executive Passkey. Access Denied.",
             "already_authenticated": False,
-            "is_admin": False
+            "is_admin": False,
+            "cms": get_all_cms_content(),
         },
         status_code=401
     )
@@ -527,8 +811,14 @@ class AssessmentSubmission(BaseModel):
 
 
 @app.get("/api/assessment/questions")
-async def api_get_assessment_questions(tier: Optional[str] = None):
-    """Serves the complete Junior (79 Qs) and Senior (75 Qs) psychometric question bank."""
+async def api_get_assessment_questions(request: Request, tier: Optional[str] = None):
+    """Serves the complete Junior (79 Qs) and Senior (75 Qs) psychometric question bank to signed-in students."""
+    student = get_authenticated_student(request)
+    if not student and not is_admin_authenticated(request):
+        raise HTTPException(
+            status_code=401,
+            detail="Student sign-in required. Please sign in with Google or create a free student account to take the assessment.",
+        )
     bank = load_question_bank()
     if tier:
         t = tier.lower().strip()
@@ -539,12 +829,20 @@ async def api_get_assessment_questions(tier: Optional[str] = None):
 
 
 @app.post("/api/submit-assessment")
-async def api_submit_assessment(data: AssessmentSubmission):
+async def api_submit_assessment(data: AssessmentSubmission, request: Request):
     """
     Submits student assessment responses and evaluates all 79 (Junior) or 75 (Senior)
     behavioral items using the unified psychometric scoring engine.
-    The report record and 8-page PDF are generated and stored in the persistent database.
+    Requires authenticated student (or admin) session; enforces Freemium report gating.
     """
+    student = get_authenticated_student(request)
+    is_admin = is_admin_authenticated(request)
+    if not student and not is_admin:
+        raise HTTPException(
+            status_code=401,
+            detail="Please sign in with Google or a student account before submitting your psychometric assessment.",
+        )
+
     tier = data.tier.lower().strip()
     if tier not in ("junior", "senior"):
         tier = "senior"
@@ -617,6 +915,11 @@ async def api_submit_assessment(data: AssessmentSubmission):
             f"Pending clinical debrief review by Mr. Tushar Dodia."
         )
 
+    plan_tier = (student or {}).get("plan_tier", "free") if student else "pro"
+    is_unlocked = bool(is_admin or plan_tier == "pro")
+    student_uid = (student or {}).get("id", "")
+    resolved_email = (data.parent_email or "").strip() or (student or {}).get("email", "")
+
     new_record = {
         "id": report_id,
         "tier": tier,
@@ -625,7 +928,7 @@ async def api_submit_assessment(data: AssessmentSubmission):
         "school_name": data.school_name,
         "parent_name": data.parent_name or data.father_name or f"Parent of {data.student_name}",
         "parent_phone": data.parent_phone,
-        "parent_email": data.parent_email or "",
+        "parent_email": resolved_email,
         "created_at": created_at,
         "academic_score": scores["academic"],
         "consistency_score": scores["consistency"],
@@ -641,6 +944,8 @@ async def api_submit_assessment(data: AssessmentSubmission):
         "strengths": strengths_list,
         "risks": risks_list,
         "user_answers": raw_answers,
+        "student_user_id": student_uid,
+        "is_unlocked": is_unlocked,
     }
 
     # Generate the authentic 8-page Diagnostic PDF immediately
@@ -653,12 +958,18 @@ async def api_submit_assessment(data: AssessmentSubmission):
 
     save_new_submission(new_record)
 
+    all_sections = eval_summary.get("section_scores", [])
+    all_careers = eval_summary.get("career_fit", [])
+
     return {
         "success": True,
         "report_id": report_id,
         "tier": tier,
         "student_name": data.student_name,
-        "pdf_url": f"/api/reports/{report_id}/pdf",
+        "plan_tier": plan_tier,
+        "is_unlocked": is_unlocked,
+        "dashboard_url": "/student/dashboard",
+        "pdf_url": f"/api/reports/{report_id}/pdf" if is_unlocked else None,
         "answered_count": answered_count,
         "total_questions": total_questions,
         "learning_style": eval_report.learning_style,
@@ -666,33 +977,53 @@ async def api_submit_assessment(data: AssessmentSubmission):
         "potential_rating": eval_report.potential_rating,
         "primary_talent": eval_summary.get("primary_talent"),
         "top_career": eval_summary.get("top_career"),
-        "career_fit": eval_summary.get("career_fit", []),
-        "section_scores": eval_summary.get("section_scores", []),
+        "career_fit": all_careers if is_unlocked else all_careers[:1],
+        "section_scores": all_sections if is_unlocked else all_sections[:2],
+        "locked_sections_count": 0 if is_unlocked else max(0, len(all_sections) - 2),
         "scores": scores,
-        "message": f"Official 8-Page Diagnostic Dossier generated ({answered_count}/{total_questions} questions evaluated).",
+        "message": (
+            f"Full 8-Page Dossier unlocked ({answered_count}/{total_questions} questions evaluated)."
+            if is_unlocked
+            else f"Free Clinical Snapshot ready ({answered_count}/{total_questions} questions). Upgrade to Pro to unlock your 8-Page Confidential PDF & full counselling roadmap."
+        ),
     }
 
 @app.get("/api/reports/{report_id}/pdf")
-async def api_download_student_report_pdf(report_id: str):
+async def api_download_student_report_pdf(report_id: str, request: Request):
     """
-    Public direct download and in-browser viewing of the official 8-page
-    psychometric diagnostic dossier PDF for the candidate and parent.
-    Generates dynamically on the fly if not already cached on disk.
+    Authorized download of the 8-page diagnostic dossier PDF.
+    Accessible by Admin anytime, or by the owning Student ONLY when unlocked (Pro plan / Admin unlocked).
     """
     record = get_submission_by_id(report_id)
     if not record:
         raise HTTPException(status_code=404, detail="Diagnostic report ID not found.")
-    
+
+    if not is_admin_authenticated(request):
+        student = get_authenticated_student(request)
+        if not student:
+            raise HTTPException(status_code=401, detail="Please sign in to access your assessment report.")
+        owner_match = (
+            (record.get("student_user_id") and record["student_user_id"] == student["id"])
+            or (record.get("parent_email") or "").strip().lower() == student["email"].strip().lower()
+        )
+        if not owner_match:
+            raise HTTPException(status_code=403, detail="Unauthorized: You can only view your own diagnostic reports.")
+        if not (record.get("is_unlocked") or student.get("plan_tier") == "pro"):
+            raise HTTPException(
+                status_code=403,
+                detail="This 8-Page Confidential PDF is locked on the Free Plan. Upgrade to Pro or ask Mr. Tushar Dodia to unlock it.",
+            )
+
     clean_name = record.get("student_name", "Student").replace(" ", "_")
     custom_pdf_filename = record.get("pdf_filename") or f"{clean_name}_{report_id}.pdf"
     output_pdf = DOSSIER_DIR / "downloads" / custom_pdf_filename
-    
+
     if not output_pdf.exists():
         eval_report = build_evaluation_report_from_record(record)
         await render_report_to_pdf(eval_report, output_filename=custom_pdf_filename)
         record["pdf_filename"] = custom_pdf_filename
         update_submission_pdf(report_id, custom_pdf_filename)
-        
+
     return FileResponse(
         path=str(output_pdf),
         media_type="application/pdf",
@@ -899,6 +1230,47 @@ async def api_admin_delete_report(report_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Report ID not found")
     
     return {"success": True, "message": f"Report {report_id} permanently deleted from database."}
+
+
+@app.post("/api/admin/reports/{report_id}/unlock")
+async def api_admin_unlock_report(report_id: str, request: Request):
+    """Unlocks or locks an individual student's 8-page PDF report under the Freemium model."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    unlocked = bool(payload.get("unlocked", True))
+    ok = set_submission_unlocked(report_id, unlocked=unlocked)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Report ID not found")
+    return {"success": True, "report_id": report_id, "is_unlocked": unlocked}
+
+
+@app.get("/api/admin/students")
+async def api_admin_list_students(request: Request):
+    """Returns all registered student accounts (Google OAuth & Email) for Executive Desk."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return {"success": True, "students": get_all_students()}
+
+
+@app.post("/api/admin/students/{student_id}/plan")
+async def api_admin_update_student_plan(student_id: str, request: Request):
+    """Upgrades or downgrades a student's Freemium tier ('free' <-> 'pro')."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    plan_tier = payload.get("plan_tier", "pro")
+    ok = update_student_plan(student_id, plan_tier)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Student not found")
+    updated = get_student_by_id(student_id)
+    return {"success": True, "student": updated}
 
 @app.post("/api/admin/inquiries/{inquiry_id}/status")
 async def api_admin_update_inquiry_status(inquiry_id: str, request: Request):
@@ -1198,6 +1570,94 @@ async def api_admin_delete_photo(photo_id: str, request: Request):
     CACHED_PHOTOS = get_all_photos()
     logger.info("Admin deleted photo: id=%s", photo_id)
     return JSONResponse(content={"success": True, "deleted_id": photo_id, "message": "Photo removed from archive."})
+
+
+# ==============================================================================
+# Career Pathfinder API, Cohort Access Codes & Daily Habit Tracker
+# ==============================================================================
+
+@app.get("/api/careers")
+async def api_careers_library(cluster: str = "", stream: str = "", q: str = ""):
+    items = filter_careers(cluster_query=cluster, stream_query=stream, search_q=q)
+    return {"success": True, "count": len(items), "careers": items}
+
+
+@app.post("/api/student/redeem-code")
+async def api_student_redeem_code(request: Request):
+    student = get_authenticated_student(request)
+    if not student:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    code = str(payload.get("code") or "")
+    result = redeem_cohort_code(code, student["id"])
+    if not result.get("ok"):
+        raise HTTPException(status_code=400, detail=result.get("error", "Invalid access code"))
+    return {"success": True, **result}
+
+
+@app.get("/api/student/habits")
+async def api_student_get_habits(request: Request):
+    student = get_authenticated_student(request)
+    if not student:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+    return {"success": True, "habits": get_student_habits(student["id"])}
+
+
+@app.post("/api/student/habits")
+async def api_student_log_habit(request: Request):
+    student = get_authenticated_student(request)
+    if not student:
+        raise HTTPException(status_code=401, detail="Please sign in first.")
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    summary = log_student_habit(
+        student_id=student["id"],
+        study_block_done=bool(payload.get("study_block_done", True)),
+        finish_ritual_done=bool(payload.get("finish_ritual_done", True)),
+        reflection_note=str(payload.get("reflection_note") or ""),
+    )
+    return {"success": True, "habits": summary}
+
+
+@app.get("/api/admin/cohort-codes")
+async def api_admin_list_cohort_codes(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return {"success": True, "codes": list_cohort_codes()}
+
+
+@app.post("/api/admin/cohort-codes")
+async def api_admin_create_cohort_code(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    try:
+        created = create_cohort_code(
+            code=str(payload.get("code") or ""),
+            institution_name=str(payload.get("institution_name") or ""),
+            max_uses=int(payload.get("max_uses") or 100),
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    return {"success": True, "cohort": created}
+
+
+@app.delete("/api/admin/cohort-codes/{code}")
+async def api_admin_delete_cohort_code(code: str, request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    ok = delete_cohort_code(code)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Cohort code not found")
+    return {"success": True, "deleted_code": code.upper()}
 
 # 404 Fallback Handler
 @app.exception_handler(404)

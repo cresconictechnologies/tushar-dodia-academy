@@ -218,7 +218,7 @@ def run_suite(base_url: str):
     test_assert("Contact program dropdown hides upfront prices", "(₹35" not in pub_contact and "(₹150" not in pub_contact)
     test_assert("Services page has interactive Fee & Inquiry drawers", "toggle-fee-drawer-btn" in pub_services and "feeDrawer-" in pub_services)
 
-    leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER"]
+    leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER", "Free Psychometric Test"]
     test_assert("Public pages free of internal/mechanical phrasing", not any(t in (pub_home + pub_ass + pub_log) for t in leaked_terms))
 
     # -------------------------------------------------------------

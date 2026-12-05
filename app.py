@@ -106,7 +106,7 @@ from engine.security import (
 )
 from generator.pdf_service import (
     render_report_to_pdf, get_benchmark_shardul_report,
-    build_evaluation_report_from_record
+    build_evaluation_report_from_record, close_pdf_browser
 )
 
 app = FastAPI(
@@ -141,6 +141,50 @@ async def keep_alive_background_daemon():
 @app.on_event("startup")
 async def startup_event():
     asyncio.create_task(keep_alive_background_daemon())
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    await close_pdf_browser()
+
+
+_PENDING_PDF_TASKS: Dict[str, asyncio.Task] = {}
+
+
+async def _background_render_submission_pdf(report_id: str, eval_report: Any, custom_pdf_filename: str):
+    try:
+        await render_report_to_pdf(eval_report, output_filename=custom_pdf_filename)
+        update_submission_pdf(report_id, custom_pdf_filename)
+    except Exception as e:
+        logger.warning("Background PDF pre-render skipped for %s: %s", report_id, e)
+    finally:
+        _PENDING_PDF_TASKS.pop(report_id, None)
+
+
+async def _ensure_report_pdf_file(record: Dict[str, Any]) -> Tuple[Path, str]:
+    """Ensures the 8-page dossier PDF exists on disk, awaiting any in-flight background render."""
+    report_id = record.get("id", "DA-2026-SR-0001")
+    clean_name = record.get("student_name", "Student").replace(" ", "_")
+    custom_pdf_filename = record.get("pdf_filename") or f"{clean_name}_{report_id}.pdf"
+    output_pdf = DOSSIER_DIR / "downloads" / custom_pdf_filename
+
+    pending_task = _PENDING_PDF_TASKS.get(report_id)
+    if pending_task and not pending_task.done():
+        try:
+            await pending_task
+        except Exception:
+            pass
+
+    if not output_pdf.exists():
+        if report_id == "DA-2026-SR-0418":
+            eval_report = get_benchmark_shardul_report()
+        else:
+            eval_report = build_evaluation_report_from_record(record)
+        await render_report_to_pdf(eval_report, output_filename=custom_pdf_filename)
+        record["pdf_filename"] = custom_pdf_filename
+        update_submission_pdf(report_id, custom_pdf_filename)
+
+    return output_pdf, clean_name
 
 # Apply OWASP Top 10 Defensive Security Headers
 app.add_middleware(SecurityHeadersMiddleware)
@@ -965,15 +1009,14 @@ async def api_submit_assessment(data: AssessmentSubmission, request: Request):
         "is_unlocked": is_unlocked,
     }
 
-    # Generate the authentic 8-page Diagnostic PDF immediately
-    try:
-        await render_report_to_pdf(eval_report, output_filename=custom_pdf_filename)
-        new_record["pdf_generated"] = True
-    except Exception as e:
-        print(f"Warning: PDF generation encountered: {e}")
-        new_record["pdf_generated"] = False
-
+    new_record["pdf_generated"] = False
     save_new_submission(new_record)
+
+    # Pre-render 8-page PDF asynchronously only when unlocked (Pro/Admin) so Submit responds instantaneously
+    if is_unlocked:
+        _PENDING_PDF_TASKS[report_id] = asyncio.create_task(
+            _background_render_submission_pdf(report_id, eval_report, custom_pdf_filename)
+        )
 
     all_sections = eval_summary.get("section_scores", [])
     all_careers = eval_summary.get("career_fit", [])
@@ -1031,15 +1074,7 @@ async def api_download_student_report_pdf(report_id: str, request: Request):
                 detail="This 8-Page Confidential PDF is locked on the Free Plan. Upgrade to Pro or ask Mr. Tushar Dodia to unlock it.",
             )
 
-    clean_name = record.get("student_name", "Student").replace(" ", "_")
-    custom_pdf_filename = record.get("pdf_filename") or f"{clean_name}_{report_id}.pdf"
-    output_pdf = DOSSIER_DIR / "downloads" / custom_pdf_filename
-
-    if not output_pdf.exists():
-        eval_report = build_evaluation_report_from_record(record)
-        await render_report_to_pdf(eval_report, output_filename=custom_pdf_filename)
-        record["pdf_filename"] = custom_pdf_filename
-        update_submission_pdf(report_id, custom_pdf_filename)
+    output_pdf, clean_name = await _ensure_report_pdf_file(record)
 
     return FileResponse(
         path=str(output_pdf),
@@ -1365,19 +1400,7 @@ async def api_admin_download_pdf(report_id: str, request: Request):
     if not record:
         raise HTTPException(status_code=404, detail="Report ID not found")
     
-    clean_name = record.get("student_name", "Student").replace(" ", "_")
-    custom_pdf_filename = record.get("pdf_filename") or f"{clean_name}_{report_id}.pdf"
-    output_pdf = DOSSIER_DIR / "downloads" / custom_pdf_filename
-    
-    # Generate on the fly if not yet created!
-    if not output_pdf.exists():
-        if record.get("id") == "DA-2026-SR-0418":
-            report = get_benchmark_shardul_report()
-        else:
-            report = build_evaluation_report_from_record(record)
-        await render_report_to_pdf(report, output_filename=custom_pdf_filename)
-        record["pdf_filename"] = custom_pdf_filename
-        update_submission_pdf(report_id, custom_pdf_filename)
+    output_pdf, clean_name = await _ensure_report_pdf_file(record)
     
     return FileResponse(
         path=str(output_pdf),

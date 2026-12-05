@@ -6,6 +6,7 @@ import os
 import sys
 import asyncio
 import base64
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Any, Optional
 
@@ -29,8 +30,10 @@ LOGO_PATH = BASE_DIR / "web" / "static" / "img" / "logo.png"
 
 env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)))
 
+
+@lru_cache(maxsize=1)
 def get_logo_base64() -> str:
-    """Returns base64 encoded string of the official Dodia Academy emblem."""
+    """Returns cached base64 encoded string of the official Dodia Academy emblem."""
     if LOGO_PATH.exists():
         try:
             with open(LOGO_PATH, "rb") as f:
@@ -38,6 +41,51 @@ def get_logo_base64() -> str:
         except Exception:
             return ""
     return ""
+
+
+@lru_cache(maxsize=2)
+def _get_report_template(template_name: str = "report_senior.html"):
+    return env.get_template(template_name)
+
+
+_PDF_RENDER_LOCK = asyncio.Lock()
+_PLAYWRIGHT_INSTANCE = None
+_CHROMIUM_BROWSER = None
+
+
+async def _get_shared_browser():
+    """Returns a warm persistent Chromium browser instance to eliminate cold startup lag."""
+    global _PLAYWRIGHT_INSTANCE, _CHROMIUM_BROWSER
+    from playwright.async_api import async_playwright
+
+    if _CHROMIUM_BROWSER is not None and _CHROMIUM_BROWSER.is_connected():
+        return _CHROMIUM_BROWSER
+
+    if _PLAYWRIGHT_INSTANCE is None:
+        _PLAYWRIGHT_INSTANCE = await async_playwright().start()
+
+    _CHROMIUM_BROWSER = await _PLAYWRIGHT_INSTANCE.chromium.launch(
+        headless=True,
+        args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+    )
+    return _CHROMIUM_BROWSER
+
+
+async def close_pdf_browser():
+    """Closes the warm Chromium browser gracefully on server shutdown."""
+    global _PLAYWRIGHT_INSTANCE, _CHROMIUM_BROWSER
+    try:
+        if _CHROMIUM_BROWSER is not None:
+            await _CHROMIUM_BROWSER.close()
+    except Exception:
+        pass
+    _CHROMIUM_BROWSER = None
+    try:
+        if _PLAYWRIGHT_INSTANCE is not None:
+            await _PLAYWRIGHT_INSTANCE.stop()
+    except Exception:
+        pass
+    _PLAYWRIGHT_INSTANCE = None
 
 def get_benchmark_shardul_report() -> EvaluationReport:
     """Returns the calibrated benchmark report for Shardul Jadhao."""
@@ -182,30 +230,34 @@ def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationRep
     return report
 
 async def render_report_to_pdf(report: EvaluationReport, output_filename: str = "Shardul_Jadhao_Psychometric_Report.pdf") -> str:
-    """Renders report Jinja2 template and generates A4 PDF via Playwright."""
-    from playwright.async_api import async_playwright
-
+    """Renders report Jinja2 template and generates A4 PDF via warm Playwright Chromium."""
     output_path = OUTPUT_DIR / output_filename
-    
-    # 1. Render HTML with base64 logo
-    template = env.get_template("report_senior.html")
+
+    # 1. Render HTML with cached template & cached base64 logo
+    template = _get_report_template("report_senior.html")
     rendered_html = template.render(
         report=report,
         logo_base64=get_logo_base64()
     )
 
-    # 2. Convert to PDF using Playwright
-    async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+    # 2. Render to A4 PDF using shared warm Chromium browser (prevents OOM & cold boot delay)
+    async with _PDF_RENDER_LOCK:
+        browser = await _get_shared_browser()
         page = await browser.new_page()
-        await page.set_content(rendered_html, wait_until="networkidle")
-        await page.pdf(
-            path=str(output_path),
-            format="A4",
-            print_background=True,
-            margin={"top": "0", "bottom": "0", "left": "0", "right": "0"}
-        )
-        await browser.close()
+        try:
+            await page.set_content(rendered_html, wait_until="load")
+            try:
+                await asyncio.wait_for(page.evaluate("() => document.fonts ? document.fonts.ready : Promise.resolve()"), timeout=2.5)
+            except Exception:
+                pass
+            await page.pdf(
+                path=str(output_path),
+                format="A4",
+                print_background=True,
+                margin={"top": "0", "bottom": "0", "left": "0", "right": "0"},
+            )
+        finally:
+            await page.close()
 
     return str(output_path)
 

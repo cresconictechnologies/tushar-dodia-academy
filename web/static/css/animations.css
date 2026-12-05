@@ -84,7 +84,7 @@
   display: flex;
   gap: 16px;
   width: max-content;
-  animation: trustMarqueeScroll 34s linear infinite;
+  animation: trustMarqueeScroll 85s linear infinite;
 }
 
 .trust-marquee-viewport:hover .trust-marquee-track {

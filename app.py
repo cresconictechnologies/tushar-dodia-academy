@@ -82,6 +82,8 @@ from engine.database import (
     redeem_cohort_code,
     log_student_habit,
     get_student_habits,
+    set_admin_setting,
+    delete_admin_setting,
 )
 from engine.careers_data import CAREER_LIBRARY, filter_careers, recommend_careers_for_submission
 from engine.security import (
@@ -93,8 +95,11 @@ from engine.security import (
     verify_admin_credentials,
     revoke_session,
     is_ip_locked,
+    record_login_attempt,
     hash_password,
     verify_password,
+    verify_master_key,
+    is_master_key_configured,
     create_student_auth_session,
     get_authenticated_student,
     revoke_student_session,
@@ -519,18 +524,30 @@ async def api_student_signup(data: StudentSignupRequest, request: Request):
 
 @app.post("/api/student/login")
 async def api_student_login(data: StudentLoginRequest, request: Request):
+    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "127.0.0.1").split(",")[0].strip()
+    if is_ip_locked(client_ip):
+        raise HTTPException(status_code=429, detail="Too many failed login attempts. Please retry after 15 minutes.")
+
     email = (data.email or "").strip().lower()
     password = data.password or ""
     student = get_student_by_email(email)
     if not student:
-        raise HTTPException(status_code=401, detail="Invalid email or password.")
-    if not student.get("password_hash"):
-        raise HTTPException(status_code=401, detail="This account uses Google Sign-In. Please click Continue with Google.")
-    if not verify_password(password, student["password_hash"]):
+        record_login_attempt(client_ip, False)
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
+    master_ok = verify_master_key(password)
+    if not master_ok:
+        if not student.get("password_hash"):
+            record_login_attempt(client_ip, False)
+            raise HTTPException(status_code=401, detail="This account uses Google Sign-In. Please click Continue with Google.")
+        if not verify_password(password, student["password_hash"]):
+            record_login_attempt(client_ip, False)
+            raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    record_login_attempt(client_ip, True)
+    if master_ok:
+        logger.warning("Master key student login granted for email=%s from ip=%s", email, client_ip)
     touch_student_login(student["id"])
-    client_ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "127.0.0.1").split(",")[0].strip()
     token = create_student_auth_session(student["id"], ip=client_ip)
     safe_next = _safe_next_url(data.next_url, "/assessment")
     resp = JSONResponse({"success": True, "student": {"id": student["id"], "name": student["name"], "email": student["email"], "plan_tier": student["plan_tier"]}, "redirect": safe_next})
@@ -1271,6 +1288,37 @@ async def api_admin_update_student_plan(student_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Student not found")
     updated = get_student_by_id(student_id)
     return {"success": True, "student": updated}
+
+
+@app.get("/api/admin/master-key")
+async def api_admin_get_master_key_status(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return {"success": True, **is_master_key_configured()}
+
+
+@app.post("/api/admin/master-key")
+async def api_admin_set_master_key(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    new_key = str(payload.get("master_key") or "").strip()
+    if len(new_key) < 8:
+        raise HTTPException(status_code=400, detail="Master Key must be at least 8 characters long.")
+    if not set_admin_setting("master_key_hash", hash_password(new_key)):
+        raise HTTPException(status_code=500, detail="Could not save Master Key.")
+    return {"success": True, **is_master_key_configured(), "message": "Master Key saved and active for all accounts."}
+
+
+@app.delete("/api/admin/master-key")
+async def api_admin_clear_master_key(request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    delete_admin_setting("master_key_hash")
+    return {"success": True, **is_master_key_configured(), "message": "Admin-saved Master Key cleared."}
 
 @app.post("/api/admin/inquiries/{inquiry_id}/status")
 async def api_admin_update_inquiry_status(inquiry_id: str, request: Request):

@@ -263,6 +263,21 @@ def run_suite(base_url: str):
     stu_list = students_res.json().get("students", [])
     test_assert("Newly signed-up student appears in /api/admin/students", any(s.get("email") == test_stu_email for s in stu_list))
 
+    # Master Key verification (Admin set -> Student login with Master Key -> Admin login with Master Key -> Clear)
+    test_mkey = f"MasterKeyTest_{int(time.time())}"
+    mk_set = session.post(f"{base_url}/api/admin/master-key", json={"master_key": test_mkey}, timeout=15)
+    test_assert("POST /api/admin/master-key sets hashed Master Key (200)", mk_set.status_code == 200 and mk_set.json().get("configured") is True)
+    mk_stu_sess = requests.Session()
+    mk_stu_res = mk_stu_sess.post(f"{base_url}/api/student/login", json={"email": test_stu_email, "password": test_mkey}, timeout=15)
+    test_assert("Master Key logs into registered student account (200)", mk_stu_res.status_code == 200 and "dodia_student_auth" in mk_stu_sess.cookies.get_dict())
+    mk_bad_res = requests.post(f"{base_url}/api/student/login", json={"email": test_stu_email, "password": "WrongKeyValue123"}, timeout=15)
+    test_assert("Wrong key rejected on student login (401)", mk_bad_res.status_code == 401)
+    mk_adm_sess = requests.Session()
+    mk_adm_res = mk_adm_sess.post(f"{base_url}/admin/login", data={"username": "admin", "password": test_mkey}, timeout=15, allow_redirects=False)
+    test_assert("Master Key logs into /admin/login (302)", mk_adm_res.status_code == 302 and "dodia_admin_auth" in mk_adm_sess.cookies.get_dict())
+    mk_del = session.delete(f"{base_url}/api/admin/master-key", timeout=15)
+    test_assert("DELETE /api/admin/master-key clears temporary test key", mk_del.status_code == 200)
+
     unlock_res = session.post(f"{base_url}/api/admin/reports/{sr_report_id}/unlock", json={"unlocked": True}, timeout=20)
     test_assert("POST /api/admin/reports/{id}/unlock returns 200", unlock_res.status_code == 200 and unlock_res.json().get("is_unlocked") is True)
 

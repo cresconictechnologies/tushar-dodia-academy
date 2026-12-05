@@ -241,6 +241,11 @@ def _init_pg_schema():
         reflection_note TEXT DEFAULT '',
         created_at VARCHAR(64) NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS admin_settings (
+        setting_key VARCHAR(100) PRIMARY KEY,
+        setting_value TEXT NOT NULL,
+        updated_at VARCHAR(64) NOT NULL
+    );
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS student_user_id VARCHAR(64) DEFAULT '';
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS is_unlocked INT DEFAULT 0;
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
@@ -391,6 +396,11 @@ def _init_sqlite_schema():
         finish_ritual_done INTEGER DEFAULT 0,
         reflection_note TEXT DEFAULT '',
         created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS admin_settings (
+        setting_key TEXT PRIMARY KEY,
+        setting_value TEXT NOT NULL,
+        updated_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
@@ -2880,6 +2890,46 @@ def get_student_habits(student_id: str, days: int = 14) -> Dict[str, Any]:
         "checked_in_today": checked_in_today,
         "history": rows,
     }
+
+
+def get_admin_setting(setting_key: str) -> str:
+    if not setting_key:
+        return ""
+    row = _db_fetchone(
+        "SELECT setting_value FROM admin_settings WHERE setting_key = %s;",
+        "SELECT setting_value FROM admin_settings WHERE setting_key = ?;",
+        (setting_key,),
+    )
+    return str(row.get("setting_value") or "") if row else ""
+
+
+def set_admin_setting(setting_key: str, setting_value: str) -> bool:
+    if not setting_key:
+        return False
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    return _db_exec(
+        """
+        INSERT INTO admin_settings (setting_key, setting_value, updated_at)
+        VALUES (%s, %s, %s)
+        ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = EXCLUDED.updated_at;
+        """,
+        """
+        INSERT INTO admin_settings (setting_key, setting_value, updated_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = excluded.updated_at;
+        """,
+        (setting_key, setting_value, now_str),
+    )
+
+
+def delete_admin_setting(setting_key: str) -> bool:
+    if not setting_key:
+        return False
+    return _db_exec(
+        "DELETE FROM admin_settings WHERE setting_key = %s;",
+        "DELETE FROM admin_settings WHERE setting_key = ?;",
+        (setting_key,),
+    )
 
 
 # Auto-initialize database schema on startup

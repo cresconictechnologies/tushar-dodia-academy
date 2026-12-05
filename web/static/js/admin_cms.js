@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tabStudentsBtn.style.boxShadow = '0 4px 10px rgba(37,99,235,0.2)';
       loadAdminStudents();
       loadCohortCodes();
+      loadMasterKeyStatus();
     } else if (activeTab === 'cms' && cmsView && tabCmsBtn) {
       cmsView.style.display = 'block';
       tabCmsBtn.style.background = 'linear-gradient(135deg, #1e3a8a, #d97706)';
@@ -145,6 +146,58 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('refreshStudentsListBtn')?.addEventListener('click', () => {
     loadAdminStudents();
     loadCohortCodes();
+    loadMasterKeyStatus();
+  });
+
+  async function loadMasterKeyStatus() {
+    const pill = document.getElementById('masterKeyStatusPill');
+    if (!pill) return;
+    try {
+      const res = await fetch('/api/admin/master-key');
+      if (!res.ok) throw new Error('Failed');
+      const data = await res.json();
+      if (data.configured) {
+        pill.style.background = '#dcfce7';
+        pill.style.color = '#166534';
+        pill.textContent = `ACTIVE (${(data.source || 'admin').toUpperCase()})`;
+      } else {
+        pill.style.background = '#fef3c7';
+        pill.style.color = '#92400e';
+        pill.textContent = 'NOT SET';
+      }
+    } catch (_) {
+      pill.textContent = 'Unavailable';
+    }
+  }
+
+  document.getElementById('saveMasterKeyBtn')?.addEventListener('click', async () => {
+    const inp = document.getElementById('newMasterKeyInput');
+    const val = (inp?.value || '').trim();
+    if (val.length < 8) {
+      showCmsToast('Master Key must be at least 8 characters.', 'error');
+      return;
+    }
+    const res = await fetch('/api/admin/master-key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ master_key: val })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      if (inp) inp.value = '';
+      showCmsToast('Master Account Key saved cleanly!', 'success');
+      loadMasterKeyStatus();
+    } else {
+      showCmsToast(data.detail || 'Could not save Master Key', 'error');
+    }
+  });
+
+  document.getElementById('clearMasterKeyBtn')?.addEventListener('click', async () => {
+    const res = await fetch('/api/admin/master-key', { method: 'DELETE' });
+    if (res.ok) {
+      showCmsToast('Admin-saved Master Key cleared.', 'success');
+      loadMasterKeyStatus();
+    }
   });
 
   async function loadCohortCodes() {

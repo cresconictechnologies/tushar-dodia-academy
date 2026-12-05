@@ -22,7 +22,8 @@ from engine.database import (
     validate_student_session,
     delete_student_session,
     record_login_attempt,
-    is_ip_locked
+    is_ip_locked,
+    get_admin_setting,
 )
 
 logger = logging.getLogger("dodia.security")
@@ -144,10 +145,36 @@ def is_request_authenticated(request: Request) -> bool:
     
     return validate_admin_session(token)
 
+def is_master_key_configured() -> dict:
+    """Reports Master Key configuration status without exposing any secret or hash."""
+    env_key = os.getenv("MASTER_KEY", "").strip()
+    has_env = len(env_key) >= 8
+    has_db = bool(get_admin_setting("master_key_hash"))
+    source = "both" if (has_env and has_db) else ("env" if has_env else ("admin" if has_db else "none"))
+    return {"configured": has_env or has_db, "source": source}
+
+
+def verify_master_key(password: str) -> bool:
+    """
+    Verifies a candidate Master Key against Render env MASTER_KEY or Admin-stored scrypt hash.
+    Requires minimum 8 characters and uses constant-time comparison.
+    """
+    candidate = (password or "").strip()
+    if len(candidate) < 8:
+        return False
+    env_key = os.getenv("MASTER_KEY", "").strip()
+    if len(env_key) >= 8 and secrets.compare_digest(candidate, env_key):
+        return True
+    stored_hash = get_admin_setting("master_key_hash")
+    if stored_hash and verify_password(candidate, stored_hash):
+        return True
+    return False
+
+
 def verify_admin_credentials(username: str, password: str, client_ip: str) -> bool:
-    """Timing-safe credential comparison with IP brute-force tracking."""
+    """Timing-safe credential comparison supporting Admin password or configured Master Key."""
     is_valid_user = secrets.compare_digest(username.strip(), ADMIN_USERNAME)
-    is_valid_pass = secrets.compare_digest(password.strip(), ADMIN_PASSWORD)
+    is_valid_pass = secrets.compare_digest(password.strip(), ADMIN_PASSWORD) or verify_master_key(password)
     success = is_valid_user and is_valid_pass
     record_login_attempt(client_ip, success)
     return success

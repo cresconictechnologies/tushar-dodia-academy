@@ -13,6 +13,7 @@ import sqlite3
 import json
 import copy
 import logging
+import threading
 from pathlib import Path
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional, Tuple
@@ -1440,48 +1441,25 @@ def _normalize_homepage_sections(sections: Any) -> List[Dict[str, Any]]:
     return sorted(cleaned, key=lambda x: x.get("order_index", 999))
 
 
+_CMS_CACHE_LOCK = threading.Lock()
+_CMS_CACHE: Optional[Dict[str, Any]] = None
+
+
+def invalidate_cms_cache():
+    """Clears the in-memory CMS snapshot after Admin updates or resets."""
+    global _CMS_CACHE
+    with _CMS_CACHE_LOCK:
+        _CMS_CACHE = None
+
+
 def get_cms_section(section_key: str) -> Any:
     """
-    Fetches a specific CMS section by its key.
-    Returns official default if not found or if database query fails.
+    Fetches a specific CMS section from the cached CMS snapshot (merged with official defaults).
     """
-    default_val = copy.deepcopy(DEFAULT_CMS_DATA.get(section_key, {}))
-
-    def _merge(parsed_val: Any) -> Any:
-        if section_key == "homepage_sections":
-            return _normalize_homepage_sections(parsed_val)
-        if isinstance(default_val, dict) and isinstance(parsed_val, dict):
-            merged = copy.deepcopy(default_val)
-            merged.update(parsed_val)
-            return merged
-        return parsed_val
-
-    if is_postgres_configured():
-        try:
-            conn = get_pg_connection()
-            cur = conn.cursor()
-            cur.execute("SELECT content_json FROM cms_content WHERE section_key = %s;", (section_key,))
-            row = cur.fetchone()
-            conn.close()
-            if row and row.get("content_json"):
-                return _merge(json.loads(row["content_json"]))
-            return default_val
-        except Exception as e:
-            logger.error("Postgres get_cms_section failed for '%s': %s", section_key, e)
-
-    conn = get_sqlite_connection()
-    try:
-        cur = conn.cursor()
-        cur.execute("SELECT content_json FROM cms_content WHERE section_key = ?;", (section_key,))
-        row = cur.fetchone()
-        if row and row["content_json"]:
-            return _merge(json.loads(row["content_json"]))
-        return default_val
-    except Exception as e:
-        logger.error("SQLite get_cms_section failed for '%s': %s", section_key, e)
-        return default_val
-    finally:
-        conn.close()
+    all_cms = get_all_cms_content()
+    if section_key in all_cms:
+        return copy.deepcopy(all_cms[section_key])
+    return copy.deepcopy(DEFAULT_CMS_DATA.get(section_key, {}))
 
 def save_cms_section(section_key: str, data: Any) -> bool:
     """
@@ -1527,6 +1505,7 @@ def save_cms_section(section_key: str, data: Any) -> bool:
             conn.close()
 
     if success:
+        invalidate_cms_cache()
         try:
             all_content = get_all_cms_content()
             with open(CMS_CONTENT_JSON, "w", encoding="utf-8") as f:
@@ -1538,9 +1517,14 @@ def save_cms_section(section_key: str, data: Any) -> bool:
 
 def get_all_cms_content() -> Dict[str, Any]:
     """
-    Returns all CMS sections merged with official defaults.
-    Ensures complete resilience against missing keys.
+    Returns all CMS sections merged with official defaults from thread-safe in-memory cache.
+    Automatically reloads from DB whenever invalidated by a CMS write/reset.
     """
+    global _CMS_CACHE
+    with _CMS_CACHE_LOCK:
+        if _CMS_CACHE is not None:
+            return _CMS_CACHE
+
     result = copy.deepcopy(DEFAULT_CMS_DATA)
 
     rows = []
@@ -1578,7 +1562,9 @@ def get_all_cms_content() -> Dict[str, Any]:
         except Exception as e:
             logger.warning("Failed parsing content_json for section '%s': %s", key, e)
 
-    return result
+    with _CMS_CACHE_LOCK:
+        _CMS_CACHE = result
+        return _CMS_CACHE
 
 def reorder_homepage_sections(sections_order: List[Dict[str, Any]]) -> bool:
     """Updates the order and visibility of homepage sections."""
@@ -1696,6 +1682,8 @@ def seed_cms_defaults_if_empty():
                     conn.close()
 
         # Always ensure dossier/cms_content.json exists and is populated
+        if missing_keys:
+            invalidate_cms_cache()
         if not CMS_CONTENT_JSON.exists():
             with open(CMS_CONTENT_JSON, "w", encoding="utf-8") as f:
                 json.dump(get_all_cms_content(), f, indent=2, ensure_ascii=False)

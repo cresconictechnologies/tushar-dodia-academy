@@ -328,6 +328,7 @@
     "plan_tier": student.get("plan_tier", "free"),
     "account_type": student.get("account_type", "student")
   } if student else None) | tojson }};
+  window.DODIA_QUESTION_BANK = {{ (initial_question_bank or None) | tojson }};
 </script>
-<script src="/static/js/assessment.js"></script>
+<script src="/static/js/assessment.js?v=20261208c"></script>
 {% endblock %}

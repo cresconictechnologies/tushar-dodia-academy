@@ -352,7 +352,23 @@ async def about_page(request: Request):
 
 @app.get("/assessment")
 async def assessment_page(request: Request):
-    return _render_template(request, "assessment.html", "assessment")
+    student = get_authenticated_student(request)
+    is_admin = is_admin_authenticated(request)
+    allowed = _allowed_tiers_for_session(student, is_admin)
+    initial_bank = None
+    if allowed:
+        full_bank = load_question_bank()
+        initial_bank = {
+            t_key: full_bank.get(t_key)
+            for t_key in ("swot5", "junior", "senior", "college", "business")
+            if t_key in allowed and full_bank.get(t_key)
+        }
+    return _render_template(
+        request,
+        "assessment.html",
+        "assessment",
+        {"initial_question_bank": initial_bank},
+    )
 
 
 @app.get("/services")

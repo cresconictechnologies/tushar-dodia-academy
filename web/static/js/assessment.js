@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded", () => {
     : (isBizAccount ? ["business"] : (window.DODIA_STUDENT ? ["swot5", "junior", "senior", "college"] : []));
 
   let bank = { ...DEFAULT_TIERS };
+  let isBankLoading = false;
+  let bankLoadPromise = null;
   let activeTier = isBizAccount ? "business" : "senior";
   let draftState = loadDraft();
   let currentPage = 0;
@@ -202,7 +204,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderPage() {
+    if (!document.getElementById("quizTitle") || !document.getElementById("quizOptions")) {
+      restoreQuizScaffold();
+    }
     syncTierButtons();
+    if (!getTierData().questions?.length) {
+      const fallbackTier = ALLOWED_TIERS.find((t) => bank[t]?.questions?.length);
+      if (fallbackTier) {
+        activeTier = fallbackTier;
+        saveDraft();
+        syncTierButtons();
+      }
+    }
     const { questions = [] } = getTierData();
     const categoryEl = document.getElementById("quizCategory");
     const stepEl = document.getElementById("quizStepLabel");
@@ -213,6 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextBtn = document.getElementById("quizNextBtn");
 
     if (!questions.length) {
+      if (isBankLoading) {
+        if (titleEl) titleEl.textContent = "Loading Psychometric Question Bank...";
+        return;
+      }
       if (titleEl) titleEl.textContent = "Unable to load question bank. Please refresh the page.";
       return;
     }
@@ -900,10 +917,17 @@ document.addEventListener("DOMContentLoaded", () => {
     currentPage = (draftState.pages && draftState.pages[targetTier]) || 0;
     saveDraft();
     restoreQuizScaffold();
-    if (!bank[targetTier]) {
-      initQuestionBank(targetTier);
-    } else {
+    if (bank[targetTier]?.questions?.length) {
       renderPage();
+    } else if (bankLoadPromise) {
+      const titleEl = document.getElementById("quizTitle");
+      if (titleEl) titleEl.textContent = "Loading Psychometric Question Bank...";
+      bankLoadPromise.then(() => {
+        if (bank[activeTier]?.questions?.length) renderPage();
+        else initQuestionBank(targetTier);
+      });
+    } else {
+      initQuestionBank(targetTier);
     }
     quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -912,6 +936,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = tierButtons[tKey];
     if (btn) btn.addEventListener("click", () => window.startAssessment(tKey));
   });
+
+  function applyLoadedBankData(data) {
+    if (!data || typeof data !== "object") return;
+    if (data.tier && Array.isArray(data.questions)) {
+      bank[data.tier] = data;
+    } else {
+      ALL_TIERS.forEach((tKey) => {
+        if (data[tKey] && Array.isArray(data[tKey].questions)) {
+          bank[tKey] = data[tKey];
+        }
+      });
+    }
+    if (!bank[activeTier]?.questions?.length) {
+      activeTier = ALLOWED_TIERS.find((t) => Boolean(bank[t]?.questions?.length)) || activeTier;
+    }
+  }
 
   async function initQuestionBank(specificTier = null) {
     const signedIn = Boolean(window.DODIA_STUDENT || window.DODIA_IS_ADMIN);
@@ -934,28 +974,50 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
       return;
     }
-    try {
-      const url = !specificTier ? "/api/assessment/questions" : `/api/assessment/questions?tier=${specificTier}`;
-      const resp = await fetch(url);
-      if (resp.status === 401) {
-        window.location.href = `/student/login?next=${encodeURIComponent("/assessment?tier=" + activeTier)}`;
-        return;
-      }
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
-      if (data.tier) {
-        bank[data.tier] = data;
-      } else {
-        ALL_TIERS.forEach((tKey) => {
-          if (data[tKey]) bank[tKey] = data[tKey];
-        });
-      }
-      if (!bank[activeTier]) {
-        activeTier = ALLOWED_TIERS.find((t) => Boolean(bank[t])) || "senior";
-      }
+
+    if (!specificTier && window.DODIA_QUESTION_BANK) {
+      applyLoadedBankData(window.DODIA_QUESTION_BANK);
+    }
+
+    const neededTier = specificTier || activeTier;
+    if (bank[neededTier]?.questions?.length) {
       currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
       if (needsOnboardingProfile()) {
-        renderPreExamProfileForm(() => renderPage());
+        renderPreExamProfileForm(() => {
+          restoreQuizScaffold();
+          renderPage();
+        });
+        return;
+      }
+      renderPage();
+      return;
+    }
+
+    isBankLoading = true;
+    bankLoadPromise = (async () => {
+      try {
+        const url = !specificTier ? "/api/assessment/questions" : `/api/assessment/questions?tier=${specificTier}`;
+        const resp = await fetch(url);
+        if (resp.status === 401) {
+          window.location.href = `/student/login?next=${encodeURIComponent("/assessment?tier=" + activeTier)}`;
+          return;
+        }
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        applyLoadedBankData(data);
+      } finally {
+        isBankLoading = false;
+      }
+    })();
+
+    try {
+      await bankLoadPromise;
+      currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
+      if (needsOnboardingProfile()) {
+        renderPreExamProfileForm(() => {
+          restoreQuizScaffold();
+          renderPage();
+        });
         return;
       }
       renderPage();

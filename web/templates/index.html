@@ -248,13 +248,13 @@
         <p style="font-size: 0.92rem; color: #cbd5e1; margin: 0;">{{ hp.diagnosis_desc or 'Dedicated diagnostic assessments for School Juniors, Seniors, and Junior/Senior College youth — sign in to unlock your evaluation & Top 5+ matched career pathways.' }}</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        {% if student or is_admin %}
+        {% if is_admin %}
         <a href="/assessment?tier=swot5" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 13px 20px;">
           <i class="fa-solid fa-bolt"></i> 5-Q Quick SWOT (10% Preview)
         </a>
         {% endif %}
-        <a href="{{ '/assessment' if (student or is_admin) else '/student/login?next=/assessment' }}" class="btn btn-secondary" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45);">
-          <i class="fa-solid fa-compass"></i> {{ hp.diagnosis_cta_label or 'Open Student Diagnosis Center' }} &rarr;
+        <a href="{{ '/student/dashboard' if (student and (student.account_type or 'student') != 'business') else ('/business/dashboard' if student else '/student/login') }}" class="btn btn-secondary" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45);">
+          <i class="fa-solid fa-compass"></i> {{ hp.diagnosis_cta_label or 'Open Student Portal & Diagnostic' }} &rarr;
         </a>
       </div>
     </div>

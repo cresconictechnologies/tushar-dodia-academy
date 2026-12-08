@@ -6,9 +6,13 @@
 {% set tc = cms.tests_config if cms and cms.tests_config else {} %}
 {% set br = cms.brand if cms and cms.brand else {} %}
 {% set is_biz_user = (student and (student.get('account_type', 'student') == 'business')) %}
-{% set show_student_tracks = is_admin or (not student) or (not is_biz_user) %}
-{% set show_swot5 = is_admin or (student and not is_biz_user) %}
+{% set stu_tier = student_tier if (student and not is_biz_user and not is_admin) else None %}
+{% set show_swot5 = is_admin %}
+{% set show_junior = is_admin or (not student) or (not is_biz_user and stu_tier == 'junior') %}
+{% set show_senior = is_admin or (not student) or (not is_biz_user and stu_tier == 'senior') %}
+{% set show_college = is_admin or (not student) or (not is_biz_user and stu_tier == 'college') %}
 {% set show_business = is_admin or is_biz_user %}
+{% set show_student_tracks = show_junior or show_senior or show_college %}
 <!-- Page Hero Banner -->
 <section class="page-hero">
   <div class="container">
@@ -20,6 +24,8 @@
     <p class="page-hero-subtitle">
       {% if is_biz_user and not is_admin %}
       A universal diagnostic uncovering leadership agility, business health, delegation bottlenecks, and Top 6 aligned sectors &amp; career paths for founders and working professionals.
+      {% elif stu_tier == 'junior' %}
+      An encouraging Classes 1–6 school diagnostic uncovering learning styles, attention habits, creative curiosity, and age-appropriate school enrichment focus areas.
       {% else %}
       {{ tc.hero_subtitle or 'A diagnostic framework uncovering cognitive strengths, behavioural patterns, execution gaps, and minimum 5 tailored career pathways for school & college students.' }}
       {% endif %}
@@ -67,7 +73,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; margin-bottom: 52px;">
       {% set default_cards = [
         {"id": "swot5", "title": "Quick 5-Question SWOT Snapshot", "badge": "10% SWOT ONLINE PREVIEW", "duration": "5 Questions · No PDF", "description": "Fast 5-question check revealing a 10% online SWOT glimpse of focus & execution style without any downloadable PDF.", "is_active": True},
-        {"id": "junior", "title": "Junior Psychometric Assessment", "badge": "CLASSES 1–6 (AGE 4–11)", "duration": "79 Diagnostic Items", "description": "Evaluates VARK learning preference, frustration tolerance, attention span & Top 5+ early direction tracks.", "is_active": True},
+        {"id": "junior", "title": "Junior Psychometric Assessment", "badge": "CLASSES 1–6 (AGE 4–11)", "duration": "79 Diagnostic Items", "description": "Evaluates VARK learning preference, frustration tolerance, attention span & school-age holistic enrichment habits.", "is_active": True},
         {"id": "senior", "title": "Senior Psychometric Assessment", "badge": "CLASSES 7–10 (AGE 12–16)", "duration": "75 Diagnostic Items", "description": "High-school diagnostic measuring academic grit, screen focus, Starter-vs-Finisher execution gap & Top 5+ careers.", "is_active": True},
         {"id": "college", "title": "Junior & Senior College Diagnostic", "badge": "11TH–12TH & COLLEGE", "duration": "College & Career Mastery", "description": "Designed for Junior College (11th–12th) & Senior College students to align entrance clarity & Top 5+ career paths.", "is_active": True},
         {"id": "business", "title": "Business, Job & Executive Psychometric", "badge": "BUSINESS & PROFESSIONALS", "duration": "75 Universal Questions", "description": "Universal diagnostic for Business Owners, Job Switchers & Aspiring Founders covering cashflow health, delegation risk, mindset & Top 6 sector/career paths.", "is_active": True}
@@ -77,7 +83,9 @@
       {% set allow_card = (
         (card.id == 'business' and show_business)
         or (card.id == 'swot5' and show_swot5)
-        or (card.id in ['junior', 'senior', 'college'] and show_student_tracks)
+        or (card.id == 'junior' and show_junior)
+        or (card.id == 'senior' and show_senior)
+        or (card.id == 'college' and show_college)
       ) %}
       {% if allow_card %}
       <div style="background: {{ '#ecfdf5' if card.id == 'business' else ('#fffbeb' if card.id == 'swot5' else 'var(--bg-page)') }}; border: 2px solid {{ '#059669' if card.id == 'business' else ('#fcd34d' if card.id == 'swot5' else ('var(--border-gold)' if card.id in ['senior', 'college'] else 'var(--border-light)')) }}; border-radius: var(--radius-lg); padding: 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm);">
@@ -141,15 +149,19 @@
           <i class="fa-solid fa-bolt" style="margin-right: 5px;"></i> 5-Q Quick Insight
         </button>
         {% endif %}
-        {% if show_student_tracks %}
+        {% if show_junior %}
+        <button id="juniorTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: {{ 'var(--royal-blue)' if stu_tier == 'junior' else '#ffffff' }}; color: {{ '#ffffff' if stu_tier == 'junior' else 'var(--text-secondary)' }}; border: 2px solid {{ 'var(--royal-blue)' if stu_tier == 'junior' else 'var(--border-light)' }};">
+          <i class="fa-solid fa-child" style="margin-right: 5px;"></i> Junior (Classes 1–6)
+        </button>
+        {% endif %}
+        {% if show_senior %}
         <button id="seniorTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: var(--royal-blue); color: #ffffff; border: 2px solid var(--royal-blue);">
           <i class="fa-solid fa-graduation-cap" style="margin-right: 5px;"></i> Senior (Classes 7–10)
         </button>
-        <button id="juniorTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: #ffffff; color: var(--text-secondary); border: 2px solid var(--border-light);">
-          <i class="fa-solid fa-child" style="margin-right: 5px;"></i> Junior (Classes 1–6)
-        </button>
-        <button id="collegeTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: #ffffff; color: var(--text-secondary); border: 2px solid var(--border-light);">
-          <i class="fa-solid fa-building-columns" style="margin-right: 5px;"></i> Jr / Sr College
+        {% endif %}
+        {% if show_college %}
+        <button id="collegeTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: {{ 'var(--royal-blue)' if stu_tier == 'college' else '#ffffff' }}; color: {{ '#ffffff' if stu_tier == 'college' else 'var(--text-secondary)' }}; border: 2px solid {{ 'var(--royal-blue)' if stu_tier == 'college' else 'var(--border-light)' }};">
+          <i class="fa-solid fa-building-columns" style="margin-right: 5px;"></i> Classes 11–12 &amp; College
         </button>
         {% endif %}
         {% if show_business %}
@@ -326,9 +338,10 @@
     "city": student.get("city", ""),
     "auth_provider": "google" if student.get("google_sub") else "email",
     "plan_tier": student.get("plan_tier", "free"),
-    "account_type": student.get("account_type", "student")
+    "account_type": student.get("account_type", "student"),
+    "student_tier": student_tier or ""
   } if student else None) | tojson }};
   window.DODIA_QUESTION_BANK = {{ (initial_question_bank or None) | tojson }};
 </script>
-<script src="/static/js/assessment.js?v=20261208c"></script>
+<script src="/static/js/assessment.js?v=20261208d"></script>
 {% endblock %}

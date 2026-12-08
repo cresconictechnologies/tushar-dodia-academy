@@ -135,14 +135,10 @@ def is_request_authenticated(request: Request) -> bool:
     token = request.cookies.get(ADMIN_COOKIE_NAME)
     if not token:
         return False
-    
-    # Fast path: Legacy fallback for active migration or cryptographically signed token
-    if token == "authenticated_tushar_executive":
-        return True
-    
+
     if not verify_token_signature(token):
         return False
-    
+
     return validate_admin_session(token)
 
 def is_master_key_configured() -> dict:

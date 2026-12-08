@@ -903,6 +903,7 @@
 
 {% set is_biz = (report.student.assessment_type == 'business') %}
 {% set is_college = (report.student.assessment_type == 'college') %}
+{% set is_junior = (report.student.assessment_type == 'junior') %}
   <!-- ==================== PAGE 1: DYNAMIC STITCH EDITORIAL COVER ==================== -->
   <div class="page">
     <div class="cover-sheet">
@@ -918,7 +919,7 @@
             </div>
             <div>
               <div class="cover-inst-name">{{ (brand.institution_name if brand and brand.institution_name else 'DODIA ACADEMY OF EDUCATION') | upper }}</div>
-              <div class="cover-inst-sub">{{ report.student.cover_subtitle or ('Universal Psychometric & Executive Diagnostic' if is_biz else 'Psychometric Behavioural & Career Diagnostic') }}</div>
+              <div class="cover-inst-sub">{{ report.student.cover_subtitle or ('Universal Psychometric & Executive Diagnostic' if is_biz else ('Junior School Learning Style & Habit Foundation' if is_junior else 'Psychometric Behavioural & Career Diagnostic')) }}</div>
             </div>
           </div>
           <div class="cover-gold-bar"></div>
@@ -938,6 +939,8 @@
             Universal Behavioural, Career &amp; Business Analysis
             {% elif is_college %}
             College Readiness, Stream &amp; Career Pathway Analysis
+            {% elif is_junior %}
+            Junior Learning Style, Habits &amp; Holistic Foundation
             {% else %}
             Students Personality, Behaviour &amp; Career Analysis
             {% endif %}
@@ -947,6 +950,8 @@
             <p>
               {% if is_biz %}
               "Delivering decisive clarity on core executive strengths, operational blind-spots, cashflow and delegation habits, and the top 6 recommended business sectors and career paths aligned for sustained leadership."
+              {% elif is_junior %}
+              "This foundation report provides an encouraging scientific view of your child's learning style, daily finishing habits, curiosity strengths, and school-level enrichment activities for Classes 1–6."
               {% else %}
               "This report provides a clear scientific analysis of personality, study execution habits, blind-spot risks, and top 5+ matched career pathways with practical 30-day implementation milestones."
               {% endif %}
@@ -1344,7 +1349,7 @@
         </div>
 
         <div>
-          <div class="section-banner-navy" style="margin-top: 0; margin-bottom: 9px;">{{ '08 / 10 Top Recommended Business Sectors & Career Paths (Min 5)' if is_biz else '08 / 10 Top Recommended Career Paths (Minimum 5 Matched Options)' }}</div>
+          <div class="section-banner-navy" style="margin-top: 0; margin-bottom: 9px;">{{ '08 / 10 Top Recommended Business Sectors & Career Paths (Min 5)' if is_biz else ('08 / 10 School Learning & Habit Enrichment Focus Areas (Classes 1–6)' if is_junior else '08 / 10 Top Recommended Career Paths (Minimum 5 Matched Options)') }}</div>
           <div class="quote-box-blue" style="margin-bottom: 10px; padding: 9px 12px;">
             <div style="font-size: 9pt; color: #1b2d6b; font-weight: 700;">
               {{ report.career_inclination_summary }}
@@ -1366,7 +1371,7 @@
 
         <div class="career-fit-card" style="height: auto; border-color: #f5b7b1; background: #fff9f9; padding: 11px 13px; margin-bottom: 0;">
           <div style="font-size: 9.4pt; font-weight: 800; color: #c0392b; margin-bottom: 5px;">
-            CAREER &amp; SECTOR PATHS TO APPROACH CAUTIOUSLY (LOWER ALIGNMENT)
+            {{ 'STUDY HABITS & ENVIRONMENT FRICTION TO AVOID' if is_junior else 'CAREER & SECTOR PATHS TO APPROACH CAUTIOUSLY (LOWER ALIGNMENT)' }}
           </div>
           <ul class="custom-bullets" style="margin-top: 0; margin-bottom: 0; font-size: 8.5pt;">
             {% for ns in report.not_suitable_careers %}

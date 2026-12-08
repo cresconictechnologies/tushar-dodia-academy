@@ -125,7 +125,7 @@ def run_suite(base_url: str):
     sr_payload = {
         "tier": "senior",
         "student_name": "Siddharth Verma",
-        "student_class": "11th Science",
+        "student_class": "Class 9",
         "school_name": "Bishop's High School Pune",
         "parent_name": "Anil Verma",
         "parent_email": "anil.verma@example.com",
@@ -143,25 +143,36 @@ def run_suite(base_url: str):
     test_stu_email = f"e2e_{int(time.time())}@example.com"
     su_res = stu_sess.post(
         f"{base_url}/api/student/signup",
-        json={"name": "Siddharth Verma", "email": test_stu_email, "password": "password123", "student_class": "11th Science"},
+        json={"name": "Siddharth Verma", "email": test_stu_email, "password": "password123", "student_class": "Class 9", "next_url": "/assessment"},
         timeout=15,
     )
     test_assert("POST /api/student/signup returns 200", su_res.status_code == 200, f"Got {su_res.status_code}")
+    test_assert("Student signup redirects to /student/dashboard first", su_res.json().get("redirect") == "/student/dashboard")
     test_assert("Student session cookie established", "dodia_student_auth" in stu_sess.cookies.get_dict())
+
+    pre_dash = stu_sess.get(f"{base_url}/student/dashboard", timeout=15)
+    test_assert(
+        "Pre-exam Student Dashboard shows 0 career paths, Give Senior Test CTA, Focus & Brain Puzzles, and hides Executive Login",
+        pre_dash.status_code == 200
+        and "Recommended Career Paths" not in pre_dash.text
+        and "80% Match" not in pre_dash.text
+        and "Give Senior Test (Classes 7–10)" in pre_dash.text
+        and "Focus &amp; Brain Puzzles" in pre_dash.text
+        and "Daily Execution Streak" not in pre_dash.text
+        and "Executive Login" not in pre_dash.text,
+    )
 
     auth_q = stu_sess.get(f"{base_url}/api/assessment/questions", timeout=15)
     test_assert("Authenticated GET /api/assessment/questions returns 200", auth_q.status_code == 200)
     q_json = auth_q.json()
     test_assert(
-        "Student question bank returns Student tiers (79 Junior, 75 Senior, 20 College, 5 SWOT5) & excludes Business",
-        q_json.get("junior", {}).get("total_questions") == 79
-        and q_json.get("senior", {}).get("total_questions") == 75
-        and q_json.get("college", {}).get("total_questions") == 20
-        and q_json.get("swot5", {}).get("total_questions") == 5
-        and "business" not in q_json,
+        "Senior student (Class 9) question bank returns ONLY Senior tier (75 Qs)",
+        q_json.get("senior", {}).get("total_questions") == 75
+        and all(t not in q_json for t in ("junior", "college", "swot5", "business")),
     )
-    stu_biz_q = stu_sess.get(f"{base_url}/api/assessment/questions?tier=business", timeout=15)
-    test_assert("Student account blocked from Business questions API (403)", stu_biz_q.status_code == 403)
+    for blocked_stu_t in ("junior", "college", "swot5", "business"):
+        r_sblk = stu_sess.get(f"{base_url}/api/assessment/questions?tier={blocked_stu_t}", timeout=15)
+        test_assert(f"Class 9 Senior student blocked from {blocked_stu_t} questions API (403)", r_sblk.status_code == 403)
     stu_biz_sub = stu_sess.post(
         f"{base_url}/api/submit-assessment",
         json={"tier": "business", "student_name": "Siddharth Verma", "student_class": "Founder", "school_name": "Org", "parent_phone": "+91 98000 00001"},
@@ -184,14 +195,38 @@ def run_suite(base_url: str):
     locked_pdf_res = stu_sess.get(f"{base_url}/api/reports/{sr_report_id}/pdf", timeout=15)
     test_assert("Free tier student blocked from locked PDF download (403)", locked_pdf_res.status_code == 403, f"Got {locked_pdf_res.status_code}")
 
-    # Junior Assessment
+    # Junior Student (Class 4 -> strict Junior isolation + NON-career school enrichment recommendations)
+    jr_sess = requests.Session()
+    jr_email = f"jr_{int(time.time())}@example.com"
+    jr_su = jr_sess.post(
+        f"{base_url}/api/student/signup",
+        json={"name": "Rhea Kulkarni", "email": jr_email, "password": "password123", "student_class": "Class 4"},
+        timeout=15,
+    )
+    test_assert("Class 4 Junior student signup succeeds & redirects to /student/dashboard", jr_su.status_code == 200 and jr_su.json().get("redirect") == "/student/dashboard")
+    jr_q = jr_sess.get(f"{base_url}/api/assessment/questions", timeout=15).json()
+    test_assert(
+        "Junior student (Class 4) question bank returns ONLY Junior tier (79 Qs)",
+        jr_q.get("junior", {}).get("total_questions") == 79
+        and all(t not in jr_q for t in ("senior", "college", "swot5", "business")),
+    )
+    jr_sr_blk = jr_sess.get(f"{base_url}/api/assessment/questions?tier=senior", timeout=15)
+    test_assert("Class 4 Junior student blocked from Senior questions (403)", jr_sr_blk.status_code == 403)
+    jr_ass = jr_sess.get(f"{base_url}/assessment", timeout=15).text
+    test_assert(
+        "Class 4 /assessment shows ONLY Junior card and hides Senior/College/Business/SWOT",
+        "Junior Psychometric Assessment" in jr_ass
+        and "Senior Psychometric Assessment" not in jr_ass
+        and "College Diagnostic" not in jr_ass
+        and "Business, Job &amp; Executive Psychometric" not in jr_ass,
+    )
     jr_payload = {
         "tier": "junior",
         "student_name": "Rhea Kulkarni",
-        "student_class": "Class 4th",
+        "student_class": "Class 4",
         "school_name": "Vibgyor High School",
         "parent_name": "Pooja Kulkarni",
-        "parent_email": "pooja.k@example.com",
+        "parent_email": jr_email,
         "parent_phone": "+91 98230 44556",
         "academic_score": 88,
         "consistency_score": 48,
@@ -199,34 +234,65 @@ def run_suite(base_url: str):
         "completion_score": 42,
         "user_answers": {str(i): (1 if i % 2 == 0 else 0) for i in range(1, 31)}
     }
-    jr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=jr_payload, timeout=65)
+    jr_res = jr_sess.post(f"{base_url}/api/submit-assessment", json=jr_payload, timeout=65)
     test_assert("POST /api/submit-assessment (Junior) returns 200", jr_res.status_code == 200, f"Got {jr_res.status_code}")
     jr_json = jr_res.json()
     test_assert("Junior submission success is True", jr_json.get("success") is True)
     jr_report_id = jr_json.get("report_id")
     test_assert("Junior Report ID generated (DA-2026-JR-...)", bool(jr_report_id and jr_report_id.startswith("DA-2026-JR-")), f"Got {jr_report_id}")
+    jr_titles = " ".join(c.get("title", "") for c in jr_json.get("career_fit", []))
+    test_assert(
+        "Junior (1-6) evaluation returns School Learning & Habit Enrichment Focuses (NO adult career titles)",
+        len(jr_json.get("career_fit", [])) >= 5
+        and "Engineering" not in jr_titles
+        and "Chartered" not in jr_titles
+        and "Medicine" not in jr_titles,
+    )
+    jr_dash = jr_sess.get(f"{base_url}/student/dashboard", timeout=15).text
+    test_assert(
+        "Junior dashboard renders School Learning & Holistic Habit Focus Areas (Classes 1-6) instead of Career Paths",
+        "School Learning &amp; Holistic Habit Focus Areas (Classes 1–6)" in jr_dash
+        and "Give Junior Test (Classes 1–6)" in jr_dash
+        and "Recommended Career Paths" not in jr_dash,
+    )
+
+    # Class 11-12 Student (strict College-tier isolation)
+    col_sess = requests.Session()
+    col_email = f"col_{int(time.time())}@example.com"
+    col_su = col_sess.post(
+        f"{base_url}/api/student/signup",
+        json={"name": "Aarav Joshi", "email": col_email, "password": "password123", "student_class": "Class 12"},
+        timeout=15,
+    )
+    test_assert("Class 12 student signup succeeds (200)", col_su.status_code == 200)
+    col_q = col_sess.get(f"{base_url}/api/assessment/questions", timeout=15).json()
+    test_assert(
+        "Class 12 student question bank returns ONLY College tier (20 Qs)",
+        col_q.get("college", {}).get("total_questions") == 20
+        and all(t not in col_q for t in ("junior", "senior", "swot5", "business")),
+    )
+    col_ass = col_sess.get(f"{base_url}/assessment", timeout=15).text
+    test_assert(
+        "Class 12 /assessment shows ONLY College card and hides Junior/Senior/Business",
+        "Junior &amp; Senior College Diagnostic" in col_ass
+        and "Junior Psychometric Assessment" not in col_ass
+        and "Senior Psychometric Assessment" not in col_ass
+        and "Business, Job &amp; Executive Psychometric" not in col_ass,
+    )
 
     stu_dash = stu_sess.get(f"{base_url}/student/dashboard", timeout=15)
     test_assert("Authenticated /student/dashboard returns 200", stu_dash.status_code == 200)
     test_assert("Student dashboard lists submitted report", sr_report_id in stu_dash.text)
-
-    # New Modules: Habits, Careers & V2 + Public Copy Sanity
-    habit_post = stu_sess.post(
-        f"{base_url}/api/student/habits",
-        json={"study_block_done": True, "finish_ritual_done": True, "reflection_note": "E2E Verified"},
-        timeout=15,
-    )
-    test_assert("POST /api/student/habits logs daily habit (200)", habit_post.status_code == 200 and habit_post.json().get("habits", {}).get("streak_days", 0) >= 1)
+    test_assert("Student dashboard displays >= 5 matched career options AFTER exam", "Recommended Career Paths" in stu_dash.text and "Top" in stu_dash.text)
 
     careers_redir = requests.get(f"{base_url}/careers", timeout=15, allow_redirects=False)
     test_assert("GET /careers removed from public tabs and redirects (302)", careers_redir.status_code == 302)
-    test_assert("Student dashboard displays >= 5 matched career options", "Top" in stu_dash.text and "Career" in stu_dash.text)
 
-    # 5-Q SWOT Snapshot (Strictly after login, 10% online preview ONLY, NO PDF)
+    # Guest blocked on SWOT5 too
     sw_payload = {
         "tier": "swot5",
         "student_name": "Guest Snapshot",
-        "student_class": "Class X",
+        "student_class": "Class 9",
         "school_name": "Demo School",
         "parent_name": "Demo Parent",
         "parent_phone": "+91 98000 00001",
@@ -236,12 +302,6 @@ def run_suite(base_url: str):
     test_assert("Guest GET /api/assessment/questions?tier=swot5 blocked (401)", sw_unauth_q.status_code == 401)
     sw_unauth = requests.post(f"{base_url}/api/submit-assessment", json=sw_payload, timeout=15)
     test_assert("Guest POST /api/submit-assessment (swot5) blocked (401)", sw_unauth.status_code == 401)
-
-    sw_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sw_payload, timeout=20)
-    sw_json = sw_res.json() if sw_res.status_code == 200 else {}
-    test_assert("Authenticated 5-Q SWOT Snapshot succeeds without PDF (no_pdf=True)", sw_res.status_code == 200 and sw_json.get("no_pdf") is True and sw_json.get("is_swot_preview") is True)
-    sw_pdf = stu_sess.get(f"{base_url}/api/reports/{sw_json.get('report_id')}/pdf", timeout=15)
-    test_assert("5-Q SWOT PDF endpoint blocked (403)", sw_pdf.status_code == 403)
 
     # Business Login & 75-Q Universal Diagnostic
     biz_sess = requests.Session()
@@ -319,7 +379,30 @@ def run_suite(base_url: str):
     test_assert("Assessment page removes 'free of cost' and ₹3,000 fee", "free of cost" not in pub_ass.lower() and "3,000" not in pub_ass)
     test_assert("Business & Free SWOT cards hidden on /assessment before login", "Business, Job &amp; Executive Psychometric" not in pub_ass and "Quick 5-Question SWOT Snapshot" not in pub_ass and "startAssessment('business')" not in pub_ass and "startAssessment('swot5')" not in pub_ass)
     stu_ass = stu_sess.get(f"{base_url}/assessment", timeout=15).text
-    test_assert("Student /assessment shows SWOT & Student cards and hides Business card", "Quick 5-Question SWOT Snapshot" in stu_ass and "Senior Psychometric Assessment" in stu_ass and "Business, Job &amp; Executive Psychometric" not in stu_ass)
+    test_assert(
+        "Class 9 Senior /assessment shows ONLY Senior card and hides Junior/College/Business/SWOT",
+        "Senior Psychometric Assessment" in stu_ass
+        and "Junior Psychometric Assessment" not in stu_ass
+        and "College Diagnostic" not in stu_ass
+        and "Quick 5-Question SWOT Snapshot" not in stu_ass
+        and "Business, Job &amp; Executive Psychometric" not in stu_ass,
+    )
+
+    # Role Isolation Security Audit: Students & Business Persons CANNOT access Admin Panel or spoof legacy token
+    stu_admin_page = stu_sess.get(f"{base_url}/admin", timeout=15, allow_redirects=False)
+    stu_admin_login = stu_sess.get(f"{base_url}/admin/login", timeout=15, allow_redirects=False)
+    stu_admin_api = stu_sess.get(f"{base_url}/api/admin/students", timeout=15)
+    biz_admin_page = biz_sess.get(f"{base_url}/admin", timeout=15, allow_redirects=False)
+    biz_admin_login = biz_sess.get(f"{base_url}/admin/login", timeout=15, allow_redirects=False)
+    biz_admin_api = biz_sess.get(f"{base_url}/api/admin/submissions", timeout=15)
+    spoof_res = requests.get(f"{base_url}/api/admin/students", cookies={"dodia_admin_auth": "authenticated_tushar_executive"}, timeout=15)
+    cross_stu_on_biz = requests.post(f"{base_url}/api/business/login", json={"email": test_stu_email, "password": "password123"}, timeout=15)
+    cross_biz_on_stu = requests.post(f"{base_url}/api/student/login", json={"email": biz_email, "password": "password123"}, timeout=15)
+    test_assert("Student redirected to /student/dashboard from /admin & /admin/login (302)", stu_admin_page.status_code == 302 and "/student/dashboard" in stu_admin_page.headers.get("location", "") and stu_admin_login.status_code == 302 and "/student/dashboard" in stu_admin_login.headers.get("location", ""))
+    test_assert("Business redirected to /business/dashboard from /admin & /admin/login (302)", biz_admin_page.status_code == 302 and "/business/dashboard" in biz_admin_page.headers.get("location", "") and biz_admin_login.status_code == 302 and "/business/dashboard" in biz_admin_login.headers.get("location", ""))
+    test_assert("Student & Business blocked from /api/admin/* (403)", stu_admin_api.status_code == 403 and biz_admin_api.status_code == 403)
+    test_assert("Legacy hardcoded admin cookie token rejected (403)", spoof_res.status_code == 403)
+    test_assert("Cross-portal email login rejected (403)", cross_stu_on_biz.status_code == 403 and cross_biz_on_stu.status_code == 403)
     auth_ass = biz_sess.get(f"{base_url}/assessment", timeout=15).text
     test_assert(
         "Business /assessment shows ONLY Business view & completely hides Parent/Student/Shardul sections",

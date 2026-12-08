@@ -400,18 +400,17 @@ def _build_junior_report(
         risks.append(RiskItem(code="JR–01", title="Over-Reliance on Routine Comfort", description="आदतें मजबूत हैं; अब धीरे-धीरे नई अनजानी चुनौतियों (stretch puzzles/stage speaking) में भेजना उपयोगी रहेगा।", severity="MEDIUM"))
 
     career_map_junior = {
-        "Analytical": CareerFitItem(title="STEM, Robotics & Quantitative Engineering", subtext="Puzzles, math logic & structured coding curiosity", fit_level="HIGH FIT"),
-        "Creative": CareerFitItem(title="Visual Arts, Architecture & Design Thinking", subtext="Creative imagination & spatial expression", fit_level="HIGH FIT"),
-        "Social": CareerFitItem(title="Leadership, Public Speaking & Civil Studies", subtext="Communication, persuasion & empathy quotient", fit_level="HIGH FIT"),
-        "Physical": CareerFitItem(title="Defence Readiness, Sports Science & Athletics", subtext="Kinesthetic stamina & team action command", fit_level="HIGH FIT"),
+        "Analytical": CareerFitItem(title="Logic Puzzles, Mental Maths & Curiosity Lab", subtext="Number riddles, tangram blocks & everyday science discoveries", fit_level="HIGH FOCUS"),
+        "Creative": CareerFitItem(title="Creative Drawing, Storytelling & Model Making", subtext="Imagination sketching, origami craft & visual story expression", fit_level="HIGH FOCUS"),
+        "Social": CareerFitItem(title="Reading Circle, Stage Confidence & Team Play", subtext="10-min daily aloud reading, show-and-tell & friendly teamwork", fit_level="HIGH FOCUS"),
+        "Physical": CareerFitItem(title="Outdoor Sports, Balance & Active Movement Rhythm", subtext="45-min daily outdoor games for motor strength & focus calm", fit_level="HIGH FOCUS"),
     }
     best_fit = [career_map_junior.get(primary_talent), career_map_junior.get(secondary_talent)]
     for k, item in career_map_junior.items():
         if k not in (primary_talent, secondary_talent):
-            best_fit.append(CareerFitItem(title=item.title, subtext=item.subtext, fit_level="GOOD FIT"))
-    # Ensure at least 5 distinct career paths in every student report
-    best_fit.append(CareerFitItem(title="Finance, Commerce & Entrepreneurship Foundations", subtext="Decision reasoning & structured goal execution", fit_level="GOOD FIT"))
-    best_fit.append(CareerFitItem(title="Medicine, Life Sciences & Helping Professions", subtext="Observation precision & disciplined recall", fit_level="PROMISING FIT"))
+            best_fit.append(CareerFitItem(title=item.title, subtext=item.subtext, fit_level="GOOD FOCUS"))
+    best_fit.append(CareerFitItem(title="25-Min 'Finish What You Start' Study Ritual", subtext="Complete one small homework task neatly before moving to play", fit_level="HABIT PRIORITY"))
+    best_fit.append(CareerFitItem(title="Mistake-Friendly Confidence & Bedtime Praise", subtext="Replace fear of scolding with curious try-again reflection", fit_level="FOUNDATION"))
     dedup_fit: List[CareerFitItem] = []
     seen_titles = set()
     for bf in best_fit:

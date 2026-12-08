@@ -180,13 +180,83 @@ def filter_careers(cluster_query: str = "", stream_query: str = "", search_q: st
     return results
 
 
-def recommend_careers_for_submission(submission: Optional[Dict], min_count: int = 5) -> List[Dict]:
+JUNIOR_ENRICHMENT_LIBRARY: List[Dict] = [
+    {
+        "slug": "junior-logic-curiosity",
+        "cluster_key": "Cognitive Play",
+        "title": "Logic Puzzles, Mental Maths & Everyday Science Lab",
+        "stream_tag": "Classes 1–6 School Enrichment",
+        "badge_color": "#1d4ed8",
+        "icon": "fa-puzzle-piece",
+        "summary": "Nurtures curiosity and structured reasoning through number riddles, Lego/tangram challenges, and fun hands-on science experiments at home.",
+        "key_exams": ["15-Min Daily Puzzle Play", "Activity-Based Math Games"],
+    },
+    {
+        "slug": "junior-creative-studio",
+        "cluster_key": "Creative Expression",
+        "title": "Drawing, Storytelling & Hands-On Craft Studio",
+        "stream_tag": "Classes 1–6 Creative Play",
+        "badge_color": "#7c3aed",
+        "icon": "fa-palette",
+        "summary": "Encourages visual imagination and original thinking through daily sketching, clay/origami craft, and narrating stories in their own words.",
+        "key_exams": ["Weekend Sketch & Craft", "Picture-Book Storytelling"],
+    },
+    {
+        "slug": "junior-reading-confidence",
+        "cluster_key": "Confidence & Communication",
+        "title": "Reading Circle, Vocabulary & Stage Confidence",
+        "stream_tag": "Classes 1–6 Language & Social",
+        "badge_color": "#be123c",
+        "icon": "fa-book-open-reader",
+        "summary": "Builds expressive speaking and reading stamina via 10 minutes of aloud reading each evening and sharing ideas warmly in school groups.",
+        "key_exams": ["10-Min Aloud Reading", "Show & Tell Speaking"],
+    },
+    {
+        "slug": "junior-outdoor-rhythm",
+        "cluster_key": "Physical Vitality",
+        "title": "Outdoor Sports, Motor Balance & Active Play Rhythm",
+        "stream_tag": "Classes 1–6 Physical Wellness",
+        "badge_color": "#0f766e",
+        "icon": "fa-person-running",
+        "summary": "Channels high energy constructively via 45 minutes of daily outdoor play (running, cycling, skating, or team games) before screen entertainment.",
+        "key_exams": ["45-Min Outdoor Play", "Zero-Screen Evening Block"],
+    },
+    {
+        "slug": "junior-finish-ritual",
+        "cluster_key": "Study Foundation",
+        "title": "25-Minute 'Finish What You Start' Study Ritual",
+        "stream_tag": "Classes 1–6 Habit Builder",
+        "badge_color": "#b45309",
+        "icon": "fa-list-check",
+        "summary": "Closes the early execution gap gently by completing one small school worksheet from start to finish on a neat desk before moving to play.",
+        "key_exams": ["One-Task Completion Table", "Neat Bag Check at Night"],
+    },
+    {
+        "slug": "junior-calm-resilience",
+        "cluster_key": "Emotional Confidence",
+        "title": "Mistake-Friendly Learning & Bedtime Praise Reflection",
+        "stream_tag": "Classes 1–6 Emotional Security",
+        "badge_color": "#047857",
+        "icon": "fa-heart",
+        "summary": "Replaces fear of mistakes with curiosity by celebrating effort at bedtime and gently trying one tricky question again after a calm breath.",
+        "key_exams": ["Bedtime Effort Praise", "Calm Deep-Breath Pause"],
+    },
+]
+
+
+def recommend_careers_for_submission(submission: Optional[Dict], min_count: int = 5, tier: Optional[str] = None) -> List[Dict]:
     """
-    Prioritizes a minimum of 5 matched career pathways based directly on the student's
-    psychometric scores, strengths, cluster, and learning tendencies.
+    Returns matched post-test recommendations:
+    - Returns [] (empty) when no completed assessment submission exists yet.
+    - Returns Class 1-6 School Learning & Holistic Habit Enrichments (never adult careers) for 'junior'.
+    - Returns Top 5+ matched career pathways for 'senior', 'college', and 'swot5' full diagnostic results.
     """
     if not submission:
-        return CAREER_LIBRARY[:max(min_count, 5)]
+        return []
+
+    eff_tier = (tier or submission.get("tier") or "").strip().lower()
+    if eff_tier == "business":
+        return []
 
     perf = submission.get("performance") or {}
     if isinstance(perf, str):
@@ -196,6 +266,32 @@ def recommend_careers_for_submission(submission: Optional[Dict], min_count: int 
     leadership = int(perf.get("leadership_potential") or 65)
     consistency = int(submission.get("consistency_score") or 60)
     emo = int(perf.get("emotional_control") or 65)
+
+    if eff_tier == "junior":
+        scored_jr = []
+        for idx, item in enumerate(JUNIOR_ENRICHMENT_LIBRARY):
+            slug = item["slug"]
+            score = 68
+            if slug == "junior-logic-curiosity":
+                score += round((analytical - 55) * 0.3)
+            elif slug == "junior-creative-studio":
+                score += round((creativity - 55) * 0.3)
+            elif slug == "junior-reading-confidence":
+                score += round((leadership - 55) * 0.28)
+            elif slug == "junior-outdoor-rhythm":
+                score += round((consistency - 50) * 0.22)
+            elif slug == "junior-finish-ritual":
+                score += round((90 - consistency) * 0.25 if consistency < 70 else 18)
+            elif slug == "junior-calm-resilience":
+                score += round((emo - 55) * 0.24 if emo >= 55 else 20)
+            match_pct = max(62, min(96, score))
+            enriched = dict(item)
+            enriched["match_pct"] = match_pct
+            enriched["fit_level"] = "HIGH FOCUS" if match_pct >= 80 else "RECOMMENDED"
+            enriched["is_junior_enrichment"] = True
+            scored_jr.append((match_pct, -idx, enriched))
+        scored_jr.sort(reverse=True)
+        return [x[2] for x in scored_jr][:max(min_count, 5)]
 
     top_text = " ".join([
         str(submission.get("career_cluster") or ""),

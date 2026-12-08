@@ -66,7 +66,7 @@
         {% endif %}
 
         <!-- Google OAuth Button -->
-        <a href="/auth/google?next={{ next_url | default('/assessment') }}" id="googleSignInBtn"
+        <a href="/auth/google?next=/student/dashboard" id="googleSignInBtn"
            style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px 18px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 800; font-size: 0.96rem; text-decoration: none; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); margin-bottom: 16px;">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
@@ -106,7 +106,7 @@
             <input type="password" id="loginPassword" required placeholder="••••••••" class="form-input" style="padding: 10px 12px;">
           </div>
           <button type="submit" id="studentLoginSubmit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; font-size: 0.96rem;">
-            Sign In &amp; Open Test <i class="fa-solid fa-arrow-right"></i>
+            Sign In &amp; Open Student Portal <i class="fa-solid fa-arrow-right"></i>
           </button>
         </form>
 
@@ -122,8 +122,29 @@
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <div>
-              <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Class / Grade</label>
-              <input type="text" id="signupClass" placeholder="e.g. Class 10th" class="form-input" style="padding: 9px 12px;">
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Class / Grade *</label>
+              <select id="signupClass" required class="form-input" style="padding: 9px 12px; background:#ffffff;">
+                <option value="">Select Your Class</option>
+                <optgroup label="Junior Wing (Classes 1–6)">
+                  <option value="Class 1">Class 1</option>
+                  <option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                </optgroup>
+                <optgroup label="Senior Wing (Classes 7–10)">
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
+                </optgroup>
+                <optgroup label="Classes 11–12 &amp; Jr/Sr College">
+                  <option value="Class 11">Class 11</option>
+                  <option value="Class 12">Class 12</option>
+                  <option value="Jr / Sr College">Jr / Sr College</option>
+                </optgroup>
+              </select>
             </div>
             <div>
               <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">WhatsApp Phone</label>
@@ -147,7 +168,7 @@
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const nextUrl = {{ (next_url or '/assessment') | tojson }};
+  const nextUrl = '/student/dashboard';
   const loginTab = document.getElementById("tabStudentLogin");
   const signupTab = document.getElementById("tabStudentSignup");
   const loginForm = document.getElementById("studentLoginForm");

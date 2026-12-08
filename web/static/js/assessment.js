@@ -23,15 +23,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const isAdmin = Boolean(window.DODIA_IS_ADMIN);
   const stuAcctType = (window.DODIA_STUDENT && window.DODIA_STUDENT.account_type) ? window.DODIA_STUDENT.account_type : "";
+  const stuAssignedTier = (window.DODIA_STUDENT && window.DODIA_STUDENT.student_tier) ? window.DODIA_STUDENT.student_tier : "";
   const isBizAccount = !isAdmin && stuAcctType === "business";
   const ALLOWED_TIERS = isAdmin
     ? ["swot5", "junior", "senior", "college", "business"]
-    : (isBizAccount ? ["business"] : (window.DODIA_STUDENT ? ["swot5", "junior", "senior", "college"] : []));
+    : (isBizAccount ? ["business"] : (window.DODIA_STUDENT ? (stuAssignedTier ? [stuAssignedTier] : []) : []));
 
   let bank = { ...DEFAULT_TIERS };
   let isBankLoading = false;
   let bankLoadPromise = null;
-  let activeTier = isBizAccount ? "business" : "senior";
+  let activeTier = isBizAccount ? "business" : (stuAssignedTier || "senior");
   let draftState = loadDraft();
   let currentPage = 0;
 
@@ -714,7 +715,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ${
         careerList.length
           ? `<div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px; margin-bottom:14px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#065f46; margin-bottom:8px; text-transform:uppercase;">${activeTier === "business" ? `Top ${careerList.length} Aligned Business Sectors &amp; Career Paths` : `Top ${careerList.length} Recommended Career Paths Based on Your Report`}</div>
+              <div style="font-size:0.8rem; font-weight:800; color:#065f46; margin-bottom:8px; text-transform:uppercase;">${activeTier === "business" ? `Top ${careerList.length} Aligned Business Sectors &amp; Career Paths` : (activeTier === "junior" ? `School Learning &amp; Habit Focus Areas (Classes 1–6)` : `Top ${careerList.length} Recommended Career Paths Based on Your Report`)}</div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
                 ${careerList
                   .slice(0, 6)
@@ -777,11 +778,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isBizAccount) {
       return !(stu.designation || "").trim() || !(stu.company_name || "").trim() || !(stu.city || "").trim();
     }
-    return !(stu.student_class || "").trim() || !(stu.school_name || "").trim() || !(stu.city || "").trim();
+    return !(stu.student_tier || "").trim() || !(stu.student_class || "").trim() || !(stu.school_name || "").trim() || !(stu.city || "").trim();
   }
 
   function renderPreExamProfileForm(onComplete) {
     const stu = window.DODIA_STUDENT || {};
+    const classOptions = ["Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Jr / Sr College"];
+    const curCls = (stu.student_class || "").trim();
+    const classOptHtml = [
+      '<option value="">Select Your Class / Grade *</option>',
+      ...classOptions.map((c) => `<option value="${esc(c)}" ${curCls === c ? "selected" : ""}>${esc(c)}</option>`),
+      ...(curCls && !classOptions.includes(curCls) ? [`<option value="${esc(curCls)}" selected>${esc(curCls)}</option>`] : [])
+    ].join("");
     quizContainer.innerHTML = `
       <div style="text-align:center; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0; margin-bottom: 18px;">
         <span style="display:inline-block; background:${isBizAccount ? "#ecfdf5" : "#eff6ff"}; color:${isBizAccount ? "#065f46" : "#1d4ed8"}; padding:5px 14px; border-radius:30px; font-weight:800; font-size:0.78rem; margin-bottom:10px;">
@@ -821,8 +829,10 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>`
             : `<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                 <div>
-                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Current Class / College Year *</label>
-                  <input type="text" id="onbClass" required value="${esc(stu.student_class || "")}" placeholder="e.g. Class 9th / 12th / SY B.Com" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Current Class / Grade *</label>
+                  <select id="onbClass" required style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem; background:#ffffff;">
+                    ${classOptHtml}
+                  </select>
                 </div>
                 <div>
                   <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">School / College Name *</label>
@@ -881,7 +891,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         const data = await res.json();
         if (res.ok && data.success && data.student) {
+          const prevTier = stuAssignedTier;
           window.DODIA_STUDENT = { ...window.DODIA_STUDENT, ...data.student };
+          if (!isAdmin && !isBizAccount && data.student.student_tier && data.student.student_tier !== prevTier) {
+            window.location.href = `/assessment?tier=${encodeURIComponent(data.student.student_tier)}`;
+            return;
+          }
           restoreQuizScaffold();
           onComplete();
         } else {
@@ -904,8 +919,13 @@ document.addEventListener("DOMContentLoaded", () => {
       window.location.href = `${loginBase}?next=${encodeURIComponent("/assessment?tier=" + targetTier)}`;
       return;
     }
+    if (!isAdmin && !isBizAccount && !stuAssignedTier) {
+      renderPreExamProfileForm(() => window.location.reload());
+      quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     if (ALLOWED_TIERS.length && !ALLOWED_TIERS.includes(targetTier)) {
-      alert(isBizAccount ? "Business accounts can only access Business & Executive assessments." : "Student accounts cannot access Business assessments. Please use Business Login.");
+      alert(isBizAccount ? "Business accounts can only access Business & Executive assessments." : "You can only access the psychometric assessment matching your registered Class/Grade.");
       return;
     }
     if (needsOnboardingProfile()) {
@@ -977,6 +997,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!specificTier && window.DODIA_QUESTION_BANK) {
       applyLoadedBankData(window.DODIA_QUESTION_BANK);
+    }
+
+    if (!isAdmin && !isBizAccount && !stuAssignedTier) {
+      renderPreExamProfileForm(() => window.location.reload());
+      return;
     }
 
     const neededTier = specificTier || activeTier;

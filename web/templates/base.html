@@ -222,7 +222,7 @@
         {% if is_admin %}
         <a href="/admin" style="color: var(--royal-blue); font-weight: 700; text-decoration: none;"><i class="fa-solid fa-gauge-high" style="font-size: 0.72rem;"></i> Executive Desk</a> 
         (<a href="/admin/logout" style="color: #dc2626; text-decoration: none; font-size: 0.78rem; font-weight: 700;">Logout</a>)
-        {% else %}
+        {% elif not student %}
         <a href="/admin/login" style="color: var(--royal-blue); font-weight: 700; text-decoration: none;"><i class="fa-solid fa-lock" style="font-size: 0.72rem;"></i> Executive Login</a>
         {% endif %}
       </div>

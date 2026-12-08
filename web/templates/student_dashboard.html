@@ -36,18 +36,23 @@
       </div>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a href="/assessment?tier=swot5" class="btn btn-primary" style="background: #f59e0b; border-color: #f59e0b; color: #0f172a; padding: 10px 14px; font-size: 0.84rem; font-weight: 800;">
-          <i class="fa-solid fa-bolt"></i> 5-Q SWOT
+        {% if student_tier == 'junior' %}
+        <a href="/assessment?tier=junior" class="btn btn-primary" style="padding: 11px 20px; font-size: 0.9rem; font-weight: 800;">
+          <i class="fa-solid fa-child"></i> Give Junior Test (Classes 1–6) &rarr;
         </a>
-        <a href="/assessment?tier=junior" class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.84rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
-          <i class="fa-solid fa-child"></i> Junior
+        {% elif student_tier == 'senior' %}
+        <a href="/assessment?tier=senior" class="btn btn-primary" style="padding: 11px 20px; font-size: 0.9rem; font-weight: 800;">
+          <i class="fa-solid fa-graduation-cap"></i> Give Senior Test (Classes 7–10) &rarr;
         </a>
-        <a href="/assessment?tier=senior" class="btn btn-primary" style="padding: 10px 14px; font-size: 0.84rem;">
-          <i class="fa-solid fa-graduation-cap"></i> Senior
+        {% elif student_tier == 'college' %}
+        <a href="/assessment?tier=college" class="btn btn-primary" style="padding: 11px 20px; font-size: 0.9rem; font-weight: 800;">
+          <i class="fa-solid fa-building-columns"></i> Give Class 11–12 Test &rarr;
         </a>
-        <a href="/assessment?tier=college" class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.84rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
-          <i class="fa-solid fa-building-columns"></i> Jr/Sr College
+        {% else %}
+        <a href="#studentProfileForm" class="btn btn-primary" style="background: #d97706; border-color: #d97706; padding: 11px 20px; font-size: 0.9rem; font-weight: 800;">
+          <i class="fa-solid fa-circle-exclamation"></i> Select Class Below to Give Test
         </a>
+        {% endif %}
       </div>
     </div>
 
@@ -65,8 +70,16 @@
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             <div>
-              <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Class / College</label>
-              <input type="text" id="stuProfClass" value="{{ student.student_class or '' }}" placeholder="e.g. Class 10th / 12th" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
+              <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Class / Grade</label>
+              <select id="stuProfClass" class="form-input" style="padding: 7px 10px; font-size: 0.83rem; background:#ffffff;">
+                <option value="">Select Class</option>
+                {% for opt_c in ['Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10','Class 11','Class 12','Jr / Sr College'] %}
+                <option value="{{ opt_c }}" {% if (student.student_class or '') == opt_c %}selected{% endif %}>{{ opt_c }}</option>
+                {% endfor %}
+                {% if student.student_class and student.student_class not in ['Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10','Class 11','Class 12','Jr / Sr College'] %}
+                <option value="{{ student.student_class }}" selected>{{ student.student_class }}</option>
+                {% endif %}
+              </select>
             </div>
             <div>
               <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Phone / WhatsApp</label>
@@ -83,35 +96,25 @@
           </div>
         </form>
       </div>
-      <!-- Daily Execution Habit Tracker -->
-      <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm);">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-          <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
-            <i class="fa-solid fa-fire" style="color: #ea580c; margin-right: 6px;"></i> Daily Execution Streak
-          </h2>
-          <span id="habitStreakBadge" style="background: #ffedd5; color: #9a3412; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;">
-            {{ habit_summary.streak_days | default(0) }} Day Streak · {{ habit_summary.total_completed_days | default(0) }} Total
-          </span>
+      <!-- Daily Brain & Logic Puzzles -->
+      <div id="studentPuzzleCard" style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+              <i class="fa-solid fa-puzzle-piece" style="color: #7c3aed; margin-right: 6px;"></i> Focus &amp; Brain Puzzles
+            </h2>
+            <span id="puzzleScoreBadge" style="background: #ede9fe; color: #5b21b6; font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;">
+              Puzzle 1 of 5
+            </span>
+          </div>
+          <p id="puzzlePromptText" style="font-size: 0.88rem; font-weight: 700; color: #1e293b; margin: 0 0 10px; line-height: 1.45;"></p>
+          <div id="puzzleChoicesBox" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;"></div>
         </div>
-        <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0 0 12px;">
-          Close the Execution Gap by completing your daily 25-min Zero-Screen Study Block and finishing one task end-to-end.
-        </p>
-        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #334155; cursor: pointer;">
-            <input type="checkbox" id="habitStudyChk" checked style="width: 16px; height: 16px; accent-color: var(--royal-blue);">
-            Completed 25-min Zero-Screen Focus Block
-          </label>
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; color: #334155; cursor: pointer;">
-            <input type="checkbox" id="habitFinishChk" checked style="width: 16px; height: 16px; accent-color: var(--royal-blue);">
-            Finished What I Started Today ("Finish Ritual")
-          </label>
-          <input type="text" id="habitReflectionInput" class="form-input" placeholder="1-line win today (e.g., Solved 15 Physics MCQs)" style="padding: 8px 12px; font-size: 0.82rem;">
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <button type="button" id="logHabitBtn" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.82rem;">
-            <i class="fa-solid fa-check-double"></i> {{ 'Update Today Check-In' if habit_summary.checked_in_today else 'Check In Today' }}
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
+          <span id="puzzleFeedbackMsg" style="font-size: 0.8rem; font-weight: 700; color: #475569;">Pick an answer above</span>
+          <button type="button" id="nextPuzzleBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; border: 1px solid #cbd5e1; color: var(--royal-navy);">
+            Next Puzzle <i class="fa-solid fa-arrow-right"></i>
           </button>
-          <span id="habitStatusMsg" style="font-size: 0.78rem; font-weight: 700; color: #059669;"></span>
         </div>
       </div>
 
@@ -188,14 +191,19 @@
     </div>
     {% endif %}
 
-    <!-- Top 5+ Matched Career Pathways (Students-Only Post-Test Recommendations) -->
+    <!-- Post-Exam Personalized Recommendations (Shown ONLY After Completing Exam; School Enrichments for Junior 1-6) -->
+    {% if recommended_careers %}
+    {% set is_junior_view = (student_tier == 'junior') %}
     <div id="career-recommendations" style="margin-bottom: 30px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div>
           <h2 style="font-size: 1.32rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
-            <i class="fa-solid fa-compass" style="color: var(--royal-blue); margin-right: 6px;"></i> Recommended Career Paths (Top {{ recommended_careers | length }} Based on Your Report)
+            <i class="fa-solid {{ 'fa-seedling' if is_junior_view else 'fa-compass' }}" style="color: var(--royal-blue); margin-right: 6px;"></i>
+            {{ 'School Learning & Holistic Habit Focus Areas (Classes 1–6)' if is_junior_view else ('Recommended Career Paths (Top ' ~ (recommended_careers | length) ~ ' Based on Your Report)') }}
           </h2>
-          <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 4px 0 0;">Tailored directly from your psychometric test scores, analytical inclination &amp; execution consistency.</p>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 4px 0 0;">
+            {{ 'Tailored school-age learning habits, creative play, and curiosity tracks based on your Junior psychometric evaluation.' if is_junior_view else 'Tailored directly from your psychometric test scores, analytical inclination & execution consistency.' }}
+          </p>
         </div>
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;">
@@ -207,11 +215,12 @@
           </div>
           <h3 style="font-size:0.98rem; font-weight:800; color:var(--royal-navy); margin:0 0 6px;">{{ car.title }}</h3>
           <p style="font-size:0.82rem; color:var(--text-secondary); line-height:1.45; margin:0 0 8px;">{{ car.summary }}</p>
-          <div style="font-size:0.76rem; color:#334155;"><strong>Key Exams / Track:</strong> {{ (car.key_exams or []) | join(', ') }}</div>
+          <div style="font-size:0.76rem; color:#334155;"><strong>{{ 'School & Daily Activity:' if is_junior_view else 'Key Exams / Track:' }}</strong> {{ (car.key_exams or []) | join(', ') }}</div>
         </div>
         {% endfor %}
       </div>
     </div>
+    {% endif %}
 
     <!-- Assessments History -->
     <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 16px;">
@@ -294,7 +303,7 @@
         <!-- Counselled Dossier Locked Preview -->
         <div class="freemium-lock-box">
           <div class="freemium-blur-preview">
-            <div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">Full 7-Dimension Psychometric Profile, Career Alignment &amp; 30-Day Execution Plan</div>
+            <div style="font-weight: 800; color: #0f172a; margin-bottom: 6px;">Full 7-Dimension Psychometric Profile, {{ 'School Learning Habits' if sub.tier == 'junior' else 'Career Alignment' }} &amp; 30-Day Execution Plan</div>
             <p style="font-size: 0.85rem; color: #475569; margin: 0;">Unlock hidden strengths, distraction risk index breakdown, personalized Hindi &amp; English clinical letter from Mr. Tushar Dodia, and official 8-page downloadable PDF report.</p>
           </div>
           <div class="freemium-lock-cta">
@@ -318,10 +327,10 @@
       <div style="font-size: 2.5rem; color: var(--royal-blue); margin-bottom: 12px;"><i class="fa-solid fa-clipboard-list"></i></div>
       <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px;">No Assessments Completed Yet</h3>
       <p style="font-size: 0.95rem; color: var(--text-secondary); max-width: 48ch; margin: 0 auto 20px;">
-        Start your Junior or Senior psychometric assessment to see your live clinical profile and personalized recommendations here.
+        Take your class-specific psychometric assessment to unlock your clinical scores and tailored post-test recommendations.
       </p>
-      <a href="/assessment" class="btn btn-primary" style="padding: 12px 26px;">
-        <i class="fa-solid fa-bolt"></i> Start Psychometric Test Now
+      <a href="{{ '/assessment?tier=' ~ student_tier if student_tier else '#studentProfileForm' }}" class="btn btn-primary" style="padding: 12px 26px;">
+        <i class="fa-solid fa-bolt"></i> {{ 'Give Psychometric Test Now' if student_tier else 'Select Class Above to Unlock Test' }}
       </a>
     </div>
     {% endif %}
@@ -352,37 +361,55 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Update failed');
         if (msg) { msg.style.color = '#059669'; msg.textContent = 'Profile updated!'; }
+        setTimeout(() => window.location.reload(), 450);
       } catch (err) {
         if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
       }
     });
   }
 
-  const logBtn = document.getElementById('logHabitBtn');
-  if (logBtn) {
-    logBtn.addEventListener('click', async () => {
-      const msg = document.getElementById('habitStatusMsg');
-      const badge = document.getElementById('habitStreakBadge');
-      try {
-        const res = await fetch('/api/student/habits', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            study_block_done: document.getElementById('habitStudyChk')?.checked ?? true,
-            finish_ritual_done: document.getElementById('habitFinishChk')?.checked ?? true,
-            reflection_note: document.getElementById('habitReflectionInput')?.value || ''
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Save failed');
-        const h = data.habits || {};
-        if (badge) badge.textContent = `${h.streak_days || 0} Day Streak · ${h.total_completed_days || 0} Total`;
-        if (msg) { msg.style.color = '#059669'; msg.textContent = 'Checked in!'; }
-      } catch (err) {
-        if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
-      }
+  const puzzles = [
+    { q: "Pattern: 2, 6, 12, 20, 30, __ ?", opts: ["36", "40", "42", "44"], ans: 2 },
+    { q: "A clock shows 3:15. Which direction is nearer when rotated 90° clockwise from North?", opts: ["East", "South", "West", "North-West"], ans: 0 },
+    { q: "If BOOK = 43 and PEN = 35, what helps speed accuracy fastest before an exam?", opts: ["Cramming Late", "Timed 25-Min Practice", "Phone Breaks", "Skipping Sleep"], ans: 1 },
+    { q: "Find the odd one out: Triangle, Square, Cube, Circle", opts: ["Triangle", "Square", "Cube", "Circle"], ans: 2 },
+    { q: "Meera is 5th from left and 7th from right in a row. How many students are in the row?", opts: ["10", "11", "12", "13"], ans: 1 }
+  ];
+  let pIdx = 0;
+  let solvedCount = 0;
+  function renderPuzzle() {
+    const promptEl = document.getElementById('puzzlePromptText');
+    const choicesBox = document.getElementById('puzzleChoicesBox');
+    const badgeEl = document.getElementById('puzzleScoreBadge');
+    const fbEl = document.getElementById('puzzleFeedbackMsg');
+    if (!promptEl || !choicesBox) return;
+    const item = puzzles[pIdx % puzzles.length];
+    if (badgeEl) badgeEl.textContent = `Puzzle ${(pIdx % puzzles.length) + 1} of ${puzzles.length} · Solved ${solvedCount}`;
+    promptEl.textContent = item.q;
+    if (fbEl) { fbEl.style.color = '#475569'; fbEl.textContent = 'Pick an answer above'; }
+    choicesBox.innerHTML = item.opts.map((opt, idx) =>
+      `<button type="button" class="puz-opt-btn" data-idx="${idx}" style="padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; background:#f8fafc; font-size:0.8rem; font-weight:700; color:#1e293b; cursor:pointer; text-align:left;">${opt}</button>`
+    ).join('');
+    choicesBox.querySelectorAll('.puz-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosen = Number(btn.dataset.idx);
+        const ok = chosen === item.ans;
+        if (ok) solvedCount += 1;
+        btn.style.background = ok ? '#dcfce7' : '#fee2e2';
+        btn.style.borderColor = ok ? '#16a34a' : '#dc2626';
+        if (fbEl) {
+          fbEl.style.color = ok ? '#15803d' : '#b91c1c';
+          fbEl.textContent = ok ? 'Correct! Great focus.' : `Try again — Hint: ${item.opts[item.ans]}`;
+        }
+        if (badgeEl) badgeEl.textContent = `Puzzle ${(pIdx % puzzles.length) + 1} of ${puzzles.length} · Solved ${solvedCount}`;
+      });
     });
   }
+  renderPuzzle();
+  document.getElementById('nextPuzzleBtn')?.addEventListener('click', () => {
+    pIdx = (pIdx + 1) % puzzles.length;
+    renderPuzzle();
+  });
 
   const redeemBtn = document.getElementById('redeemCohortBtn');
   if (redeemBtn) {

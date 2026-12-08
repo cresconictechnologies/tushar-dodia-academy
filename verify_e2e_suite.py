@@ -295,7 +295,16 @@ def run_suite(base_url: str):
     stu_ass = stu_sess.get(f"{base_url}/assessment", timeout=15).text
     test_assert("Student /assessment shows SWOT & Student cards and hides Business card", "Quick 5-Question SWOT Snapshot" in stu_ass and "Senior Psychometric Assessment" in stu_ass and "Business, Job &amp; Executive Psychometric" not in stu_ass)
     auth_ass = biz_sess.get(f"{base_url}/assessment", timeout=15).text
-    test_assert("Business /assessment shows ONLY Business card & hides Junior/Senior/SWOT", "Business, Job &amp; Executive Psychometric" in auth_ass and "Junior Psychometric Assessment" not in auth_ass and "Senior Psychometric Assessment" not in auth_ass and "Quick 5-Question SWOT Snapshot" not in auth_ass)
+    test_assert(
+        "Business /assessment shows ONLY Business view & completely hides Parent/Student/Shardul sections",
+        "Business, Job &amp; Executive Psychometric" in auth_ass
+        and "What Every Executive &amp; Professional Receives" in auth_ass
+        and "What Every Parent Receives" not in auth_ass
+        and "Shardul Jadhao" not in auth_ass
+        and "Junior Psychometric Assessment" not in auth_ass
+        and "Senior Psychometric Assessment" not in auth_ass
+        and "Quick 5-Question SWOT Snapshot" not in auth_ass,
+    )
     test_assert("Services page shows discounted & crossed-out original fees + Inquiry drawers", "feeDrawer-" in pub_services and "line-through" in pub_services)
 
     leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER", "Free Psychometric Test"]

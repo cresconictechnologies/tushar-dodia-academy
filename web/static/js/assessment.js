@@ -623,7 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:18px 0; text-align:center;">
         <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
-          <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Analytical / Learning</div>
+          <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">${activeTier === "business" ? "Strategic Clarity" : "Analytical / Learning"}</div>
           <div style="font-size:1.4rem; font-weight:900; color:#2563eb;">${sc.academic ?? 0}%</div>
         </div>
         <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
@@ -665,7 +665,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ${
         careerList.length
           ? `<div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px; margin-bottom:14px;">
-              <div style="font-size:0.8rem; font-weight:800; color:#065f46; margin-bottom:8px; text-transform:uppercase;">Top ${careerList.length} Recommended Career Paths Based on Your Report</div>
+              <div style="font-size:0.8rem; font-weight:800; color:#065f46; margin-bottom:8px; text-transform:uppercase;">${activeTier === "business" ? `Top ${careerList.length} Aligned Business Sectors &amp; Career Paths` : `Top ${careerList.length} Recommended Career Paths Based on Your Report`}</div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
                 ${careerList
                   .slice(0, 6)
@@ -688,7 +688,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ${
             resData.is_unlocked
               ? `<strong>Full Confidential Dossier Unlocked (${esc(resData.report_id)}):</strong> Your complete report PDF is ready for download below and in your Portal.`
-              : `<strong>Clinical Snapshot Complete (${esc(resData.report_id)}):</strong> Your headline metrics &amp; Top ${careerList.length} matched career paths are ready! Upgrade to PRO to unlock full PDF dossier downloads.`
+              : `<strong>Diagnostic Snapshot Complete (${esc(resData.report_id)}):</strong> Your headline metrics &amp; Top ${careerList.length} matched options are ready! Unlock Pro access for full PDF dossier downloads.`
           }
         </div>
       </div>
@@ -704,8 +704,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 <i class="fa-brands fa-whatsapp"></i> Unlock Full Report PDF with Tushar Sir
               </a>`
         }
-        <a href="${esc(resData.dashboard_url || "/student/dashboard")}" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--royal-blue); color:var(--royal-blue);">
-          <i class="fa-solid fa-user-graduate"></i> My Portal
+        <a href="${esc(resData.dashboard_url || (activeTier === "business" ? "/business/dashboard" : "/student/dashboard"))}" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--royal-blue); color:var(--royal-blue);">
+          <i class="fa-solid ${activeTier === "business" ? "fa-briefcase" : "fa-user-graduate"}"></i> ${activeTier === "business" ? "Business Portal" : "My Portal"}
         </a>
         <button type="button" id="quizRestartFullBtn" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--border-light);">
           <i class="fa-solid fa-rotate"></i> Retake

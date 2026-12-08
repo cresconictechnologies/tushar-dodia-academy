@@ -301,6 +301,14 @@ def _init_pg_schema():
     CREATE INDEX IF NOT EXISTS idx_pg_habits_student_date ON student_habits(student_id, habit_date DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_portal_items_target ON portal_items(target_type, target_user_id);
     """)
+    if "supabase" in DATABASE_URL.lower():
+        for tbl in (
+            "submissions", "inquiries", "admin_sessions", "login_attempts",
+            "cms_content", "videos", "photos", "uploaded_assets",
+            "students", "student_sessions", "cohort_codes",
+            "student_habits", "admin_settings", "portal_items",
+        ):
+            cur.execute(f"ALTER TABLE {tbl} ENABLE ROW LEVEL SECURITY;")
     conn.commit()
     conn.close()
     logger.info("Initialized Cloud PostgreSQL database tables successfully.")

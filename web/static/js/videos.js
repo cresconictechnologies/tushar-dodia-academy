@@ -78,7 +78,9 @@ function renderVideos() {
   if (!grid) return;
 
   if (countBadge) {
-    countBadge.textContent = `Showing ${filteredVideos.length} of ${allVideos.length} Episodes`;
+    const qInput = document.getElementById('videoSearchInput');
+    const isFiltered = (qInput && qInput.value.trim()) || activeVideoCategory !== 'all';
+    countBadge.textContent = isFiltered ? `${filteredVideos.length} Matching Lectures` : 'Curated Video Wisdom Series';
   }
 
   if (filteredVideos.length === 0) {

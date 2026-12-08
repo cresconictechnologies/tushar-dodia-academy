@@ -5203,5 +5203,4536 @@
         ]
       }
     ]
+  },
+  "swot5": {
+    "title": "Quick 5-Question SWOT Snapshot",
+    "total_questions": 5,
+    "is_preview_only": true,
+    "sections": [
+      {
+        "id": "swot_quick_scan",
+        "title": "QUICK 5-QUESTION SWOT SNAPSHOT",
+        "count": 5,
+        "start_index": 0,
+        "end_index": 4
+      }
+    ],
+    "questions": [
+      {
+        "id": "w1",
+        "number": 1,
+        "section_id": "swot_quick_scan",
+        "section": "QUICK 5-QUESTION SWOT SNAPSHOT",
+        "domain": "execution_habits",
+        "question": "When you start an important chapter, project, or goal, what usually happens after 10 days?",
+        "options": [
+          {
+            "text": "A. I maintain a daily checklist and finish on time",
+            "score": 92,
+            "idea": 86,
+            "comp": 90
+          },
+          {
+            "text": "B. I finish most of it, though focus dips midway",
+            "score": 68,
+            "idea": 84,
+            "comp": 64
+          },
+          {
+            "text": "C. I start with high excitement but stall or switch halfway",
+            "score": 38,
+            "idea": 92,
+            "comp": 34
+          },
+          {
+            "text": "D. I keep postponing until exam/deadline pressure arrives",
+            "score": 24,
+            "idea": 72,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "number": 2,
+        "section_id": "swot_quick_scan",
+        "section": "QUICK 5-QUESTION SWOT SNAPSHOT",
+        "domain": "logical_intelligence",
+        "question": "When facing a tough analytical problem or concept, what is your natural reaction?",
+        "options": [
+          {
+            "text": "A. Break it step-by-step and look for root patterns",
+            "score": 92,
+            "idea": 88,
+            "comp": 88
+          },
+          {
+            "text": "B. Understand examples first, then try solving",
+            "score": 72,
+            "idea": 80,
+            "comp": 68
+          },
+          {
+            "text": "C. Feel stuck if there is no direct memorized formula",
+            "score": 42,
+            "idea": 66,
+            "comp": 40
+          },
+          {
+            "text": "D. Skip difficult parts and stick to easy topics",
+            "score": 24,
+            "idea": 58,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "number": 3,
+        "section_id": "swot_quick_scan",
+        "section": "QUICK 5-QUESTION SWOT SNAPSHOT",
+        "domain": "execution_habits",
+        "question": "How often does your smartphone or digital entertainment interrupt planned study/work?",
+        "options": [
+          {
+            "text": "A. Rarely — phone stays away during focus blocks",
+            "score": 90,
+            "idea": 82,
+            "comp": 90
+          },
+          {
+            "text": "B. Sometimes after 30–40 minutes of focus",
+            "score": 64,
+            "idea": 78,
+            "comp": 60
+          },
+          {
+            "text": "C. Frequently — notifications pull me off track every 15 mins",
+            "score": 36,
+            "idea": 80,
+            "comp": 32
+          },
+          {
+            "text": "D. Almost always — scrolling eats up hours daily",
+            "score": 20,
+            "idea": 75,
+            "comp": 18
+          }
+        ]
+      },
+      {
+        "id": "w4",
+        "number": 4,
+        "section_id": "swot_quick_scan",
+        "section": "QUICK 5-QUESTION SWOT SNAPSHOT",
+        "domain": "emotional_intelligence",
+        "question": "When someone criticizes your work or you score lower than expected:",
+        "options": [
+          {
+            "text": "A. I review mistakes calmly and rebuild my plan",
+            "score": 90,
+            "idea": 84,
+            "comp": 88
+          },
+          {
+            "text": "B. I feel bad briefly, then try to improve",
+            "score": 68,
+            "idea": 78,
+            "comp": 64
+          },
+          {
+            "text": "C. I feel defensive or compare myself anxiously with others",
+            "score": 40,
+            "idea": 68,
+            "comp": 38
+          },
+          {
+            "text": "D. I lose motivation and avoid looking at feedback",
+            "score": 22,
+            "idea": 55,
+            "comp": 20
+          }
+        ]
+      },
+      {
+        "id": "w5",
+        "number": 5,
+        "section_id": "swot_quick_scan",
+        "section": "QUICK 5-QUESTION SWOT SNAPSHOT",
+        "domain": "career_drive",
+        "question": "Which type of real-world challenge energizes you the most?",
+        "options": [
+          {
+            "text": "A. Solving complex puzzles, coding, numbers, or finance models",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Leading people, launching initiatives, or negotiating business deals",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Creating visual designs, stories, products, or media",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Teaching, mentoring, healthcare, law, or public impact",
+            "career": "Helping & Teaching"
+          }
+        ]
+      }
+    ]
+  },
+  "college": {
+    "title": "Junior & Senior College Diagnostic (11th–12th & Undergraduate)",
+    "total_questions": 20,
+    "sections": [
+      {
+        "id": "academic_career_focus",
+        "title": "ACADEMIC & COMPETITIVE CLARITY",
+        "count": 4,
+        "start_index": 0,
+        "end_index": 3
+      },
+      {
+        "id": "execution_consistency",
+        "title": "EXECUTION & FOCUS DISCIPLINE",
+        "count": 4,
+        "start_index": 4,
+        "end_index": 7
+      },
+      {
+        "id": "career_stream_inclination",
+        "title": "CAREER & STREAM INCLINATION",
+        "count": 4,
+        "start_index": 8,
+        "end_index": 11
+      },
+      {
+        "id": "leadership_risk_eq",
+        "title": "EMOTIONAL MATURITY & DECISION RISK",
+        "count": 4,
+        "start_index": 12,
+        "end_index": 15
+      },
+      {
+        "id": "industry_skill_readiness",
+        "title": "SKILL GAP & INDUSTRY READINESS",
+        "count": 4,
+        "start_index": 16,
+        "end_index": 19
+      }
+    ],
+    "questions": [
+      {
+        "id": "c1",
+        "number": 1,
+        "section_id": "academic_career_focus",
+        "section": "ACADEMIC & COMPETITIVE CLARITY",
+        "domain": "logical_intelligence",
+        "question": "How clearly have you defined your target exam, degree specialization, or professional milestone for the next 24 months?",
+        "options": [
+          {
+            "text": "A. Crystal clear goal with milestone calendar mapped quarterly",
+            "score": 94,
+            "idea": 90,
+            "comp": 90
+          },
+          {
+            "text": "B. Clear broad stream (Engineering/Medicine/Finance/Law), building specifics",
+            "score": 74,
+            "idea": 84,
+            "comp": 70
+          },
+          {
+            "text": "C. Confused between 2-3 unrelated options",
+            "score": 44,
+            "idea": 72,
+            "comp": 40
+          },
+          {
+            "text": "D. Following peers/crowd without personal clarity",
+            "score": 24,
+            "idea": 58,
+            "comp": 24
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "number": 2,
+        "section_id": "academic_career_focus",
+        "section": "ACADEMIC & COMPETITIVE CLARITY",
+        "domain": "logical_intelligence",
+        "question": "When preparing difficult college subjects or competitive mock tests, you prefer:",
+        "options": [
+          {
+            "text": "A. First-principles understanding and root-cause error logs",
+            "score": 92,
+            "idea": 86,
+            "comp": 88
+          },
+          {
+            "text": "B. Solving solved examples and then practicing questions",
+            "score": 72,
+            "idea": 78,
+            "comp": 68
+          },
+          {
+            "text": "C. Selective cramming of high-probability exam topics",
+            "score": 42,
+            "idea": 64,
+            "comp": 42
+          },
+          {
+            "text": "D. Waiting until final 2 weeks before exams",
+            "score": 22,
+            "idea": 55,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "number": 3,
+        "section_id": "academic_career_focus",
+        "section": "ACADEMIC & COMPETITIVE CLARITY",
+        "domain": "vark",
+        "question": "Your strongest retention happens during independent learning when you:",
+        "options": [
+          {
+            "text": "A. Draw system diagrams, charts, and visual mind maps",
+            "style": "Visual"
+          },
+          {
+            "text": "B. Build real code, labs, case simulations, or tactile notes",
+            "style": "Kinesthetic"
+          },
+          {
+            "text": "C. Discuss concepts aloud, debate, or teach peers",
+            "style": "Auditory"
+          },
+          {
+            "text": "D. Synthesize structured written summaries and flashcards",
+            "style": "Read/Write"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "number": 4,
+        "section_id": "academic_career_focus",
+        "section": "ACADEMIC & COMPETITIVE CLARITY",
+        "domain": "family_influence",
+        "question": "How aligned are your own career aspirations with your parents' expectations?",
+        "options": [
+          {
+            "text": "A. Fully aligned through open, data-backed conversation",
+            "score": 92
+          },
+          {
+            "text": "B. Broadly supportive, though they worry about risk",
+            "score": 70
+          },
+          {
+            "text": "C. Silent pressure toward a safer/traditional path I don't enjoy",
+            "score": 40
+          },
+          {
+            "text": "D. Frequent conflict or lack of honest communication",
+            "score": 22
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "number": 5,
+        "section_id": "execution_consistency",
+        "section": "EXECUTION & FOCUS DISCIPLINE",
+        "domain": "execution_habits",
+        "question": "Between high initial motivation (Week 1) and tedious revision (Week 6), your completion rate is:",
+        "options": [
+          {
+            "text": "A. Above 85% — I follow through even when excitement fades",
+            "score": 94,
+            "idea": 88,
+            "comp": 92
+          },
+          {
+            "text": "B. 60–75% — need external deadlines or peer accountability",
+            "score": 70,
+            "idea": 84,
+            "comp": 66
+          },
+          {
+            "text": "C. Below 40% — I collect new courses/books but leave old ones unfinished",
+            "score": 38,
+            "idea": 92,
+            "comp": 34
+          },
+          {
+            "text": "D. Barely 20% — struggle severely with sustained effort",
+            "score": 20,
+            "idea": 78,
+            "comp": 18
+          }
+        ]
+      },
+      {
+        "id": "c6",
+        "number": 6,
+        "section_id": "execution_consistency",
+        "section": "EXECUTION & FOCUS DISCIPLINE",
+        "domain": "execution_habits",
+        "question": "How long can you work deeply on a challenging assignment with zero social media or messaging?",
+        "options": [
+          {
+            "text": "A. 60–90+ minutes uninterrupted deep focus blocks daily",
+            "score": 92,
+            "idea": 84,
+            "comp": 90
+          },
+          {
+            "text": "B. Around 35–45 minutes before checking phone",
+            "score": 68,
+            "idea": 78,
+            "comp": 64
+          },
+          {
+            "text": "C. 15–20 minutes — constant multitasking",
+            "score": 38,
+            "idea": 76,
+            "comp": 34
+          },
+          {
+            "text": "D. Under 10 minutes — frequent FOMO and reels/shorts scrolling",
+            "score": 20,
+            "idea": 70,
+            "comp": 18
+          }
+        ]
+      },
+      {
+        "id": "c7",
+        "number": 7,
+        "section_id": "execution_consistency",
+        "section": "EXECUTION & FOCUS DISCIPLINE",
+        "domain": "execution_habits",
+        "question": "When a competitive mock exam or semester test goes poorly:",
+        "options": [
+          {
+            "text": "A. Audit exact conceptual vs silly mistakes within 24 hours",
+            "score": 92,
+            "idea": 84,
+            "comp": 90
+          },
+          {
+            "text": "B. Feel upset for a day, then resume normal schedule",
+            "score": 68,
+            "idea": 76,
+            "comp": 64
+          },
+          {
+            "text": "C. Avoid analyzing the paper and promise to study harder next time",
+            "score": 40,
+            "idea": 72,
+            "comp": 36
+          },
+          {
+            "text": "D. Spiral into self-doubt and lose a whole week",
+            "score": 22,
+            "idea": 60,
+            "comp": 20
+          }
+        ]
+      },
+      {
+        "id": "c8",
+        "number": 8,
+        "section_id": "execution_consistency",
+        "section": "EXECUTION & FOCUS DISCIPLINE",
+        "domain": "execution_habits",
+        "question": "How consistent is your sleep, physical routine, and morning study/work start?",
+        "options": [
+          {
+            "text": "A. Disciplined schedule 6+ days a week",
+            "score": 90,
+            "idea": 82,
+            "comp": 90
+          },
+          {
+            "text": "B. Steady on weekdays, slips on weekends",
+            "score": 68,
+            "idea": 78,
+            "comp": 65
+          },
+          {
+            "text": "C. Irregular late nights driven by screen time",
+            "score": 38,
+            "idea": 72,
+            "comp": 36
+          },
+          {
+            "text": "D. Completely chaotic routine affecting energy",
+            "score": 20,
+            "idea": 62,
+            "comp": 18
+          }
+        ]
+      },
+      {
+        "id": "c9",
+        "number": 9,
+        "section_id": "career_stream_inclination",
+        "section": "CAREER & STREAM INCLINATION",
+        "domain": "career_drive",
+        "question": "In a 4-member college hackathon or startup competition, which role would you volunteer for immediately?",
+        "options": [
+          {
+            "text": "A. Quantitative modeler, core software/engineering architect, or analyst",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Team captain, strategy pitch lead, or P&L/business head",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. UI/UX product designer, brand narrative, or visual creator",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Policy researcher, user psychology interviewer, or mentor",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "c10",
+        "number": 10,
+        "section_id": "career_stream_inclination",
+        "section": "CAREER & STREAM INCLINATION",
+        "domain": "career_drive",
+        "question": "Which real-world impact feels most fulfilling to build over a 10-year career?",
+        "options": [
+          {
+            "text": "A. High-precision technology, AI, engineering systems, or global finance (CFA/FRM)",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Scaling profitable companies, banking governance, or management consulting",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Designing iconic digital products, architecture, or creative studios",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Public policy (UPSC/Law), medicine/psychology, or institutional education",
+            "career": "Helping & Teaching"
+          },
+          {
+            "text": "E. National defence leadership, sports science, or operational command",
+            "career": "Sports & Athletics"
+          }
+        ]
+      },
+      {
+        "id": "c11",
+        "number": 11,
+        "section_id": "career_stream_inclination",
+        "section": "CAREER & STREAM INCLINATION",
+        "domain": "career_drive",
+        "question": "Which afternoon elective would you pick purely out of genuine curiosity?",
+        "options": [
+          {
+            "text": "A. Quantitative Valuation, Data Modeling & Algorithms",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Negotiation, Venture Strategy & Cooperative Leadership",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Design Thinking, Spatial Architecture & Storytelling",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Constitutional Law, Clinical Psychology & Ethics",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "c12",
+        "number": 12,
+        "section_id": "career_stream_inclination",
+        "section": "CAREER & STREAM INCLINATION",
+        "domain": "career_drive",
+        "question": "What kind of recognition motivates you most at graduation?",
+        "options": [
+          {
+            "text": "A. Technical gold medal / top rank in national quantitative test",
+            "career": "Analytical & Tech"
+          },
+          {
+            "text": "B. Best Startup / Student Council Leadership Award",
+            "career": "Management & Leadership"
+          },
+          {
+            "text": "C. Best Innovation / Design Portfolio Honor",
+            "career": "Design & Creative"
+          },
+          {
+            "text": "D. Outstanding Social Impact / Debater / Educator Medal",
+            "career": "Helping & Teaching"
+          }
+        ]
+      },
+      {
+        "id": "c13",
+        "number": 13,
+        "section_id": "leadership_risk_eq",
+        "section": "EMOTIONAL MATURITY & DECISION RISK",
+        "domain": "risk_decision",
+        "question": "When choosing between a risky high-growth opportunity and a safe predictable path:",
+        "options": [
+          {
+            "text": "A. Evaluate downside risk objectively and take calculated action",
+            "score": 92,
+            "idea": 86,
+            "comp": 88
+          },
+          {
+            "text": "B. Research carefully and ask experienced mentors first",
+            "score": 76,
+            "idea": 78,
+            "comp": 74
+          },
+          {
+            "text": "C. Worry endlessly about failure and delay deciding",
+            "score": 42,
+            "idea": 66,
+            "comp": 38
+          },
+          {
+            "text": "D. Avoid any decision that could make me look wrong",
+            "score": 24,
+            "idea": 52,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "c14",
+        "number": 14,
+        "section_id": "leadership_risk_eq",
+        "section": "EMOTIONAL MATURITY & DECISION RISK",
+        "domain": "emotional_intelligence",
+        "question": "Under intense exam pressure, internship interviews, or stage speaking:",
+        "options": [
+          {
+            "text": "A. Stay calm, breathe steadily, and articulate points clearly",
+            "score": 92
+          },
+          {
+            "text": "B. Feel initial nervousness, then settle into rhythm",
+            "score": 72
+          },
+          {
+            "text": "C. Forget prepared points or rush speech due to anxiety",
+            "score": 40
+          },
+          {
+            "text": "D. Avoid stage/interview spotlights whenever possible",
+            "score": 22
+          }
+        ]
+      },
+      {
+        "id": "c15",
+        "number": 15,
+        "section_id": "leadership_risk_eq",
+        "section": "EMOTIONAL MATURITY & DECISION RISK",
+        "domain": "emotional_intelligence",
+        "question": "When peers on social media showcase flashy placements or marks:",
+        "options": [
+          {
+            "text": "A. Stay anchored to my own 90-day personal execution scorecard",
+            "score": 90
+          },
+          {
+            "text": "B. Feel temporary envy, then refocus quickly",
+            "score": 68
+          },
+          {
+            "text": "C. Feel anxious that I am falling permanently behind",
+            "score": 38
+          },
+          {
+            "text": "D. Frequently change career plans due to FOMO",
+            "score": 20
+          }
+        ]
+      },
+      {
+        "id": "c16",
+        "number": 16,
+        "section_id": "leadership_risk_eq",
+        "section": "EMOTIONAL MATURITY & DECISION RISK",
+        "domain": "risk_decision",
+        "question": "In a heated disagreement within a project team or committee, you:",
+        "options": [
+          {
+            "text": "A. Separate ego from facts and drive a constructive resolution",
+            "score": 92,
+            "idea": 82,
+            "comp": 90
+          },
+          {
+            "text": "B. Listen to both sides and suggest a compromise",
+            "score": 74,
+            "idea": 74,
+            "comp": 72
+          },
+          {
+            "text": "C. Stay silent to avoid friction, even if direction is wrong",
+            "score": 44,
+            "idea": 62,
+            "comp": 42
+          },
+          {
+            "text": "D. Take criticism personally and withdraw cooperation",
+            "score": 22,
+            "idea": 52,
+            "comp": 20
+          }
+        ]
+      },
+      {
+        "id": "c17",
+        "number": 17,
+        "section_id": "industry_skill_readiness",
+        "section": "SKILL GAP & INDUSTRY READINESS",
+        "domain": "skill_gap",
+        "question": "Beyond college syllabus, how actively do you build practical skills (Excel/Python/Finance/Communication/Portfolio)?",
+        "options": [
+          {
+            "text": "A. Weekly dedicated hours building real portfolio projects & certifications",
+            "score": 94,
+            "idea": 90,
+            "comp": 90
+          },
+          {
+            "text": "B. Completed 1–2 workshops or online courses alongside college",
+            "score": 72,
+            "idea": 80,
+            "comp": 68
+          },
+          {
+            "text": "C. Downloaded many courses/PDFs, completed very few",
+            "score": 40,
+            "idea": 86,
+            "comp": 34
+          },
+          {
+            "text": "D. Rely strictly on college textbook/exam notes",
+            "score": 22,
+            "idea": 54,
+            "comp": 22
+          }
+        ]
+      },
+      {
+        "id": "c18",
+        "number": 18,
+        "section_id": "industry_skill_readiness",
+        "section": "SKILL GAP & INDUSTRY READINESS",
+        "domain": "skill_gap",
+        "question": "How confident are you in Group Discussions, Spoken English poise, and Personal Interviews today?",
+        "options": [
+          {
+            "text": "A. Highly confident — structured articulation with real data/examples",
+            "score": 90
+          },
+          {
+            "text": "B. Moderate — strong ideas internally, need polish in delivery",
+            "score": 68
+          },
+          {
+            "text": "C. Hesitant — hesitate to speak up in front of sharp peers",
+            "score": 40
+          },
+          {
+            "text": "D. Very uncomfortable — avoid interviews and English presentations",
+            "score": 22
+          }
+        ]
+      },
+      {
+        "id": "c19",
+        "number": 19,
+        "section_id": "industry_skill_readiness",
+        "section": "SKILL GAP & INDUSTRY READINESS",
+        "domain": "skill_gap",
+        "question": "How well do you understand personal finance, compounding, budgeting, and career ROI?",
+        "options": [
+          {
+            "text": "A. Strong — track habits/expenses and evaluate career skills by long-term compounding",
+            "score": 92
+          },
+          {
+            "text": "B. Basic awareness — learning gradually",
+            "score": 68
+          },
+          {
+            "text": "C. Low awareness — rarely think about ROI of time or money",
+            "score": 38
+          },
+          {
+            "text": "D. Zero planning — impulse spending and impulse decisions",
+            "score": 20
+          }
+        ]
+      },
+      {
+        "id": "c20",
+        "number": 20,
+        "section_id": "industry_skill_readiness",
+        "section": "SKILL GAP & INDUSTRY READINESS",
+        "domain": "skill_gap",
+        "question": "If your target career demands 6 months of uncomfortable daily skill upgrade starting tomorrow, you:",
+        "options": [
+          {
+            "text": "A. Commit immediately and track daily progress metrics",
+            "score": 94,
+            "idea": 90,
+            "comp": 92
+          },
+          {
+            "text": "B. Try sincerely with guidance from a structured mentor",
+            "score": 74,
+            "idea": 82,
+            "comp": 70
+          },
+          {
+            "text": "C. Doubt whether you can keep pace past week 2",
+            "score": 40,
+            "idea": 72,
+            "comp": 36
+          },
+          {
+            "text": "D. Prefer lowering ambition instead of uncomfortable effort",
+            "score": 20,
+            "idea": 52,
+            "comp": 18
+          }
+        ]
+      }
+    ]
+  },
+  "business": {
+    "title": "Universal Business, Career & Professional Aptitude Diagnostic",
+    "total_questions": 75,
+    "form_url": "https://forms.gle/YkBasZ8HqDzS1Zt16",
+    "sections": [
+      {
+        "id": "about_you",
+        "title": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "count": 10,
+        "start_index": 0,
+        "end_index": 9
+      },
+      {
+        "id": "current_business",
+        "title": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "count": 10,
+        "start_index": 10,
+        "end_index": 19
+      },
+      {
+        "id": "personality",
+        "title": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "count": 15,
+        "start_index": 20,
+        "end_index": 34
+      },
+      {
+        "id": "sector_interests",
+        "title": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "count": 24,
+        "start_index": 35,
+        "end_index": 58
+      },
+      {
+        "id": "work_style",
+        "title": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "count": 8,
+        "start_index": 59,
+        "end_index": 66
+      },
+      {
+        "id": "resources",
+        "title": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "count": 8,
+        "start_index": 67,
+        "end_index": 74
+      }
+    ],
+    "questions": [
+      {
+        "id": "b1",
+        "form_id": "1566772617",
+        "number": 1,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q1. Which best describes your situation right now?",
+        "options": [
+          {
+            "text": "A. I already run a business and want an opinion on it",
+            "raw_value": "I already run a business and want an opinion on it",
+            "score": 70
+          },
+          {
+            "text": "B. I run a business but I am thinking of switching to a different one",
+            "raw_value": "I run a business but I am thinking of switching to a different one",
+            "score": 70
+          },
+          {
+            "text": "C. I do not have a business yet and want to know what suits me",
+            "raw_value": "I do not have a business yet and want to know what suits me",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "form_id": "437629472",
+        "number": 2,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q2. Which sector is your current business in?",
+        "options": [
+          {
+            "text": "A. Trading & Retail",
+            "raw_value": "Trading & Retail",
+            "score": 70
+          },
+          {
+            "text": "B. Manufacturing & Processing",
+            "raw_value": "Manufacturing & Processing",
+            "score": 70
+          },
+          {
+            "text": "C. Professional & Business Services",
+            "raw_value": "Professional & Business Services",
+            "score": 70
+          },
+          {
+            "text": "D. Technology & Digital",
+            "raw_value": "Technology & Digital",
+            "score": 70
+          },
+          {
+            "text": "E. Food, Hospitality & Experiences",
+            "raw_value": "Food, Hospitality & Experiences",
+            "score": 70
+          },
+          {
+            "text": "F. Education & Training",
+            "raw_value": "Education & Training",
+            "score": 70
+          },
+          {
+            "text": "G. Finance & Advisory",
+            "raw_value": "Finance & Advisory",
+            "score": 70
+          },
+          {
+            "text": "H. Agri, Rural & Green Business",
+            "raw_value": "Agri, Rural & Green Business",
+            "score": 70
+          },
+          {
+            "text": "I. Other sector",
+            "raw_value": "Other sector",
+            "score": 70
+          },
+          {
+            "text": "J. Not applicable (no business yet)",
+            "raw_value": "Not applicable (no business yet)",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "form_id": "11913476",
+        "number": 3,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q3. Your age group",
+        "options": [
+          {
+            "text": "A. Under 21",
+            "raw_value": "Under 21",
+            "score": 70
+          },
+          {
+            "text": "B. 21-25",
+            "raw_value": "21-25",
+            "score": 70
+          },
+          {
+            "text": "C. 26-35",
+            "raw_value": "26-35",
+            "score": 70
+          },
+          {
+            "text": "D. 36-45",
+            "raw_value": "36-45",
+            "score": 70
+          },
+          {
+            "text": "E. 46-55",
+            "raw_value": "46-55",
+            "score": 70
+          },
+          {
+            "text": "F. 56+",
+            "raw_value": "56+",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "form_id": "864358332",
+        "number": 4,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q4. Highest education completed",
+        "options": [
+          {
+            "text": "A. 10th / 12th",
+            "raw_value": "10th / 12th",
+            "score": 70
+          },
+          {
+            "text": "B. Diploma / ITI",
+            "raw_value": "Diploma / ITI",
+            "score": 70
+          },
+          {
+            "text": "C. Graduate",
+            "raw_value": "Graduate",
+            "score": 70
+          },
+          {
+            "text": "D. Post-graduate",
+            "raw_value": "Post-graduate",
+            "score": 70
+          },
+          {
+            "text": "E. Professional qualification (CA / CS / CMA / CFA / MBBS / LLB etc.)",
+            "raw_value": "Professional qualification (CA / CS / CMA / CFA / MBBS / LLB etc.)",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b5",
+        "form_id": "361826911",
+        "number": 5,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q5. Total years of work or business experience",
+        "options": [
+          {
+            "text": "A. None",
+            "raw_value": "None",
+            "score": 70
+          },
+          {
+            "text": "B. Less than 2 years",
+            "raw_value": "Less than 2 years",
+            "score": 70
+          },
+          {
+            "text": "C. 2-5 years",
+            "raw_value": "2-5 years",
+            "score": 70
+          },
+          {
+            "text": "D. 5-10 years",
+            "raw_value": "5-10 years",
+            "score": 70
+          },
+          {
+            "text": "E. More than 10 years",
+            "raw_value": "More than 10 years",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b6",
+        "form_id": "1451439997",
+        "number": 6,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q6. Where do you live / plan to operate?",
+        "options": [
+          {
+            "text": "A. Village",
+            "raw_value": "Village",
+            "score": 70
+          },
+          {
+            "text": "B. Small town",
+            "raw_value": "Small town",
+            "score": 70
+          },
+          {
+            "text": "C. Tier-2 city",
+            "raw_value": "Tier-2 city",
+            "score": 70
+          },
+          {
+            "text": "D. Metro city",
+            "raw_value": "Metro city",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b7",
+        "form_id": "2061707069",
+        "number": 7,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q7. Current business turnover per year (if any)",
+        "options": [
+          {
+            "text": "A. No business yet",
+            "raw_value": "No business yet",
+            "score": 70
+          },
+          {
+            "text": "B. Under 5 lakh",
+            "raw_value": "Under 5 lakh",
+            "score": 70
+          },
+          {
+            "text": "C. 5-25 lakh",
+            "raw_value": "5-25 lakh",
+            "score": 70
+          },
+          {
+            "text": "D. 25 lakh - 1 crore",
+            "raw_value": "25 lakh - 1 crore",
+            "score": 70
+          },
+          {
+            "text": "E. Above 1 crore",
+            "raw_value": "Above 1 crore",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b8",
+        "form_id": "1558143436",
+        "number": 8,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q8. Number of people currently working in your business (including you)",
+        "options": [
+          {
+            "text": "A. Not applicable",
+            "raw_value": "Not applicable",
+            "score": 70
+          },
+          {
+            "text": "B. Just me",
+            "raw_value": "Just me",
+            "score": 70
+          },
+          {
+            "text": "C. 2-5",
+            "raw_value": "2-5",
+            "score": 70
+          },
+          {
+            "text": "D. 6-20",
+            "raw_value": "6-20",
+            "score": 70
+          },
+          {
+            "text": "E. More than 20",
+            "raw_value": "More than 20",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b9",
+        "form_id": "753537711",
+        "number": 9,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q9. What is your main goal for the next 3 years?",
+        "options": [
+          {
+            "text": "A. Stable income",
+            "raw_value": "Stable income",
+            "score": 70
+          },
+          {
+            "text": "B. Fast growth / scale",
+            "raw_value": "Fast growth / scale",
+            "score": 70
+          },
+          {
+            "text": "C. Build a brand or legacy",
+            "raw_value": "Build a brand or legacy",
+            "score": 70
+          },
+          {
+            "text": "D. Social impact",
+            "raw_value": "Social impact",
+            "score": 70
+          },
+          {
+            "text": "E. Work-life balance / freedom",
+            "raw_value": "Work-life balance / freedom",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b10",
+        "form_id": "1607639367",
+        "number": 10,
+        "section_id": "about_you",
+        "section": "SECTION A: ABOUT YOU (SITUATION & GOALS)",
+        "domain": "about_you",
+        "question": "Q10. What is your biggest challenge right now?",
+        "options": [
+          {
+            "text": "A. Lack of capital",
+            "raw_value": "Lack of capital",
+            "score": 70
+          },
+          {
+            "text": "B. Lack of clarity on what to do",
+            "raw_value": "Lack of clarity on what to do",
+            "score": 70
+          },
+          {
+            "text": "C. Finding customers",
+            "raw_value": "Finding customers",
+            "score": 70
+          },
+          {
+            "text": "D. Managing people / operations",
+            "raw_value": "Managing people / operations",
+            "score": 70
+          },
+          {
+            "text": "E. Lack of skills / knowledge",
+            "raw_value": "Lack of skills / knowledge",
+            "score": 70
+          },
+          {
+            "text": "F. Fear of failure",
+            "raw_value": "Fear of failure",
+            "score": 70
+          }
+        ]
+      },
+      {
+        "id": "b11",
+        "form_id": "285217918",
+        "number": 11,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q11. My business has been profitable in most of the last 12 months.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b12",
+        "form_id": "1357509326",
+        "number": 12,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q12. I have a steady base of repeat customers.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b13",
+        "form_id": "61154914",
+        "number": 13,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q13. I know my monthly income, expenses and profit without guessing.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b14",
+        "form_id": "598394729",
+        "number": 14,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q14. My business can run for a week without me and not suffer.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b15",
+        "form_id": "330089116",
+        "number": 15,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q15. Demand for my product or service is growing or stable.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b16",
+        "form_id": "1791516785",
+        "number": 16,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q16. I mostly compete on price, and it hurts my margins.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 92,
+            "idea": 65,
+            "comp": 92
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 75,
+            "idea": 65,
+            "comp": 75
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 55,
+            "idea": 65,
+            "comp": 55
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 35,
+            "idea": 43,
+            "comp": 35
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 20,
+            "idea": 28,
+            "comp": 20
+          }
+        ]
+      },
+      {
+        "id": "b17",
+        "form_id": "1980086859",
+        "number": 17,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q17. I have defined processes for my key tasks.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b18",
+        "form_id": "249593741",
+        "number": 18,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q18. I enjoy my business work on most days.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b19",
+        "form_id": "1920057271",
+        "number": 19,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q19. My cash flow is comfortable; payments rarely get stuck.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b20",
+        "form_id": "1594279600",
+        "number": 20,
+        "section_id": "current_business",
+        "section": "SECTION B: YOUR CURRENT BUSINESS / WORK HEALTH",
+        "domain": "business_health",
+        "question": "Q20. I can see a clear way to grow this business in the next 2 years.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b21",
+        "form_id": "1810330232",
+        "number": 21,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q21. I am comfortable making decisions even when the outcome is uncertain.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b22",
+        "form_id": "1087017343",
+        "number": 22,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q22. I start tasks on my own without waiting to be told.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b23",
+        "form_id": "162441379",
+        "number": 23,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q23. After a failure, I bounce back quickly and try again.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b24",
+        "form_id": "131650228",
+        "number": 24,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q24. I can easily persuade or motivate others to follow my idea.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b25",
+        "form_id": "289330703",
+        "number": 25,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q25. I plan with numbers (budgets, targets, timelines) before acting.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b26",
+        "form_id": "1812638361",
+        "number": 26,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q26. I would put a portion of my savings at risk for an opportunity with high potential returns.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b27",
+        "form_id": "966895480",
+        "number": 27,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q27. Once I set a goal, I keep working towards it even when nobody is checking.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b28",
+        "form_id": "1857910864",
+        "number": 28,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q28. I stay calm under financial or work pressure.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b29",
+        "form_id": "604861243",
+        "number": 29,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q29. I enjoy building relationships and meeting new people.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b30",
+        "form_id": "1825565623",
+        "number": 30,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q30. I like analysing data or patterns before making a decision.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b31",
+        "form_id": "1295798538",
+        "number": 31,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q31. Fear of losing money rarely stops me from trying something new.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b32",
+        "form_id": "592923873",
+        "number": 32,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q32. I often notice opportunities that others overlook.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b33",
+        "form_id": "1348310450",
+        "number": 33,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q33. Criticism or rejection does not discourage me for long.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b34",
+        "form_id": "2040706211",
+        "number": 34,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q34. I am comfortable negotiating and asking for what I want.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b35",
+        "form_id": "2119078709",
+        "number": 35,
+        "section_id": "personality",
+        "section": "SECTION C: PERSONALITY, RISK & RESILIENCE",
+        "domain": "personality_risk",
+        "question": "Q35. I pay close attention to detail and accuracy.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b36",
+        "form_id": "837736233",
+        "number": 36,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q36. I would enjoy buying and selling products and finding good deals.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Trading & Retail"
+          }
+        ]
+      },
+      {
+        "id": "b37",
+        "form_id": "2100661213",
+        "number": 37,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q37. I would enjoy making or assembling a physical product from raw material.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Manufacturing & Processing"
+          }
+        ]
+      },
+      {
+        "id": "b38",
+        "form_id": "527732716",
+        "number": 38,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q38. I would enjoy solving clients' problems with my expertise or advice.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Professional & Business Services"
+          }
+        ]
+      },
+      {
+        "id": "b39",
+        "form_id": "511971838",
+        "number": 39,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q39. I would enjoy building apps, websites, software or digital products.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Technology & Digital"
+          }
+        ]
+      },
+      {
+        "id": "b40",
+        "form_id": "1153340845",
+        "number": 40,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q40. I would enjoy running a cafe, restaurant, cloud kitchen or food brand.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Food, Hospitality & Experiences"
+          }
+        ]
+      },
+      {
+        "id": "b41",
+        "form_id": "1444908195",
+        "number": 41,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q41. I would enjoy teaching, coaching or training other people.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Education & Training"
+          }
+        ]
+      },
+      {
+        "id": "b42",
+        "form_id": "1794043429",
+        "number": 42,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q42. I would enjoy helping people with money: investing, insurance, loans, tax or accounting.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Finance & Advisory"
+          }
+        ]
+      },
+      {
+        "id": "b43",
+        "form_id": "885974445",
+        "number": 43,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q43. I would enjoy working with farming, agro-products, dairy or food processing.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Agri, Rural & Green Business"
+          }
+        ]
+      },
+      {
+        "id": "b44",
+        "form_id": "1393015846",
+        "number": 44,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q44. I would enjoy managing a shop, showroom or distribution network.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Trading & Retail"
+          }
+        ]
+      },
+      {
+        "id": "b45",
+        "form_id": "1470923071",
+        "number": 45,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q45. I would enjoy improving production processes, quality and efficiency.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Manufacturing & Processing"
+          }
+        ]
+      },
+      {
+        "id": "b46",
+        "form_id": "1169686582",
+        "number": 46,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q46. I would enjoy becoming the go-to expert in a particular field.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Professional & Business Services"
+          }
+        ]
+      },
+      {
+        "id": "b47",
+        "form_id": "1247605048",
+        "number": 47,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q47. I would enjoy growing a business through social media, e-commerce or digital marketing.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Technology & Digital"
+          }
+        ]
+      },
+      {
+        "id": "b48",
+        "form_id": "1840541979",
+        "number": 48,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q48. I would enjoy creating experiences for customers: events, travel, stays or hospitality.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Food, Hospitality & Experiences"
+          }
+        ]
+      },
+      {
+        "id": "b49",
+        "form_id": "1139280739",
+        "number": 49,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q49. I would enjoy building courses, classes, test series or learning content.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Education & Training"
+          }
+        ]
+      },
+      {
+        "id": "b50",
+        "form_id": "292710727",
+        "number": 50,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q50. I would enjoy analysing financial statements and markets.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Finance & Advisory"
+          }
+        ]
+      },
+      {
+        "id": "b51",
+        "form_id": "2051738705",
+        "number": 51,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q51. I would enjoy building a business linked to rural markets and local communities.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Agri, Rural & Green Business"
+          }
+        ]
+      },
+      {
+        "id": "b52",
+        "form_id": "1637760126",
+        "number": 52,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q52. I would enjoy tracking stock, margins and suppliers every day.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Trading & Retail"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Trading & Retail"
+          }
+        ]
+      },
+      {
+        "id": "b53",
+        "form_id": "876136385",
+        "number": 53,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q53. I would enjoy running a small factory, workshop or processing unit.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Manufacturing & Processing"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Manufacturing & Processing"
+          }
+        ]
+      },
+      {
+        "id": "b54",
+        "form_id": "1335026702",
+        "number": 54,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q54. I would enjoy running an agency or practice that sells my time and skills.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Professional & Business Services"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Professional & Business Services"
+          }
+        ]
+      },
+      {
+        "id": "b55",
+        "form_id": "665402650",
+        "number": 55,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q55. I would enjoy learning new technology tools quickly.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Technology & Digital"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Technology & Digital"
+          }
+        ]
+      },
+      {
+        "id": "b56",
+        "form_id": "181074973",
+        "number": 56,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q56. I would enjoy working in a fast-paced, customer-facing place with long hours.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Food, Hospitality & Experiences"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Food, Hospitality & Experiences"
+          }
+        ]
+      },
+      {
+        "id": "b57",
+        "form_id": "2111222293",
+        "number": 57,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q57. I would enjoy seeing students or clients grow because of my guidance.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Education & Training"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Education & Training"
+          }
+        ]
+      },
+      {
+        "id": "b58",
+        "form_id": "1803224090",
+        "number": 58,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q58. I would enjoy earning trust by handling other people's money responsibly.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Finance & Advisory"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Finance & Advisory"
+          }
+        ]
+      },
+      {
+        "id": "b59",
+        "form_id": "1707513207",
+        "number": 59,
+        "section_id": "sector_interests",
+        "section": "SECTION D: SECTOR & ROLE AFFINITY MATRIX",
+        "domain": "sector_affinity",
+        "question": "Q59. I would enjoy working on sustainable, green or renewable-energy ventures.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78,
+            "sector": "Agri, Rural & Green Business"
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94,
+            "sector": "Agri, Rural & Green Business"
+          }
+        ]
+      },
+      {
+        "id": "b60",
+        "form_id": "1223004245",
+        "number": 60,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q60. I prefer being my own boss over having a stable salary.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b61",
+        "form_id": "733101006",
+        "number": 61,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q61. I like variety and change more than a fixed routine.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b62",
+        "form_id": "298411869",
+        "number": 62,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q62. I am happy to work long hours in the early years to build something.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b63",
+        "form_id": "704384669",
+        "number": 63,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q63. I prefer working with people all day rather than working alone.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b64",
+        "form_id": "1000657458",
+        "number": 64,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q64. I would rather build a scalable business than a small steady one.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b65",
+        "form_id": "347146502",
+        "number": 65,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q65. I am comfortable with irregular income for a while.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b66",
+        "form_id": "155931696",
+        "number": 66,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q66. I prefer hands-on, practical work over desk work.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b67",
+        "form_id": "240077350",
+        "number": 67,
+        "section_id": "work_style",
+        "section": "SECTION E: WORK STYLE (BUSINESS VS JOB PREFERENCE)",
+        "domain": "work_style",
+        "question": "Q67. I like being visible: building a brand, posting online or speaking in public.",
+        "options": [
+          {
+            "text": "A. 1 — Strongly Disagree / Never",
+            "raw_value": "1",
+            "likert": 1,
+            "score": 22,
+            "idea": 65,
+            "comp": 22
+          },
+          {
+            "text": "B. 2 — Disagree / Rarely",
+            "raw_value": "2",
+            "likert": 2,
+            "score": 40,
+            "idea": 65,
+            "comp": 40
+          },
+          {
+            "text": "C. 3 — Neutral / Sometimes",
+            "raw_value": "3",
+            "likert": 3,
+            "score": 60,
+            "idea": 65,
+            "comp": 60
+          },
+          {
+            "text": "D. 4 — Agree / Often",
+            "raw_value": "4",
+            "likert": 4,
+            "score": 78,
+            "idea": 86,
+            "comp": 78
+          },
+          {
+            "text": "E. 5 — Strongly Agree / Always",
+            "raw_value": "5",
+            "likert": 5,
+            "score": 94,
+            "idea": 95,
+            "comp": 94
+          }
+        ]
+      },
+      {
+        "id": "b68",
+        "form_id": "1642371045",
+        "number": 68,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q68. How much can you invest without borrowing?",
+        "options": [
+          {
+            "text": "A. Under 50,000",
+            "raw_value": "Under 50,000",
+            "score": 25
+          },
+          {
+            "text": "B. 50,000 - 5 lakh",
+            "raw_value": "50,000 - 5 lakh",
+            "score": 48
+          },
+          {
+            "text": "C. 5 - 25 lakh",
+            "raw_value": "5 - 25 lakh",
+            "score": 72
+          },
+          {
+            "text": "D. Above 25 lakh",
+            "raw_value": "Above 25 lakh",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b69",
+        "form_id": "1154144918",
+        "number": 69,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q69. Your financial safety net (personal savings) covers:",
+        "options": [
+          {
+            "text": "A. Less than 3 months of expenses",
+            "raw_value": "Less than 3 months of expenses",
+            "score": 25
+          },
+          {
+            "text": "B. 3-6 months",
+            "raw_value": "3-6 months",
+            "score": 48
+          },
+          {
+            "text": "C. 6-12 months",
+            "raw_value": "6-12 months",
+            "score": 72
+          },
+          {
+            "text": "D. More than 12 months",
+            "raw_value": "More than 12 months",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b70",
+        "form_id": "1764416547",
+        "number": 70,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q70. Time you can give to the business per week:",
+        "options": [
+          {
+            "text": "A. Less than 15 hours",
+            "raw_value": "Less than 15 hours",
+            "score": 25
+          },
+          {
+            "text": "B. 15-30 hours",
+            "raw_value": "15-30 hours",
+            "score": 48
+          },
+          {
+            "text": "C. 30-50 hours",
+            "raw_value": "30-50 hours",
+            "score": 72
+          },
+          {
+            "text": "D. Full-time (50+ hours)",
+            "raw_value": "Full-time (50+ hours)",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b71",
+        "form_id": "1295859404",
+        "number": 71,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q71. Support from family / partner for your business plans:",
+        "options": [
+          {
+            "text": "A. They oppose it",
+            "raw_value": "They oppose it",
+            "score": 25
+          },
+          {
+            "text": "B. Neutral",
+            "raw_value": "Neutral",
+            "score": 48
+          },
+          {
+            "text": "C. Supportive",
+            "raw_value": "Supportive",
+            "score": 72
+          },
+          {
+            "text": "D. Strongly supportive and will help",
+            "raw_value": "Strongly supportive and will help",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b72",
+        "form_id": "1966784681",
+        "number": 72,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q72. Your network (customers, suppliers, mentors):",
+        "options": [
+          {
+            "text": "A. Almost none",
+            "raw_value": "Almost none",
+            "score": 25
+          },
+          {
+            "text": "B. Small",
+            "raw_value": "Small",
+            "score": 48
+          },
+          {
+            "text": "C. Decent",
+            "raw_value": "Decent",
+            "score": 72
+          },
+          {
+            "text": "D. Strong",
+            "raw_value": "Strong",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b73",
+        "form_id": "1848394266",
+        "number": 73,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q73. Prior business or sales experience:",
+        "options": [
+          {
+            "text": "A. None",
+            "raw_value": "None",
+            "score": 25
+          },
+          {
+            "text": "B. Some small experience",
+            "raw_value": "Some small experience",
+            "score": 48
+          },
+          {
+            "text": "C. 1-3 years",
+            "raw_value": "1-3 years",
+            "score": 72
+          },
+          {
+            "text": "D. More than 3 years",
+            "raw_value": "More than 3 years",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b74",
+        "form_id": "497743612",
+        "number": 74,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q74. Access to loans, grants or investors:",
+        "options": [
+          {
+            "text": "A. Not at all",
+            "raw_value": "Not at all",
+            "score": 25
+          },
+          {
+            "text": "B. Difficult",
+            "raw_value": "Difficult",
+            "score": 48
+          },
+          {
+            "text": "C. Possible with effort",
+            "raw_value": "Possible with effort",
+            "score": 72
+          },
+          {
+            "text": "D. Easily",
+            "raw_value": "Easily",
+            "score": 95
+          }
+        ]
+      },
+      {
+        "id": "b75",
+        "form_id": "291155764",
+        "number": 75,
+        "section_id": "resources",
+        "section": "SECTION F: CAPITAL, RUNWAY & EXECUTION RESOURCES",
+        "domain": "resources",
+        "question": "Q75. If the business earned nothing for 6 months, your personal expenses would be:",
+        "options": [
+          {
+            "text": "A. Not covered",
+            "raw_value": "Not covered",
+            "score": 25
+          },
+          {
+            "text": "B. Barely covered",
+            "raw_value": "Barely covered",
+            "score": 48
+          },
+          {
+            "text": "C. Mostly covered",
+            "raw_value": "Mostly covered",
+            "score": 72
+          },
+          {
+            "text": "D. Fully covered",
+            "raw_value": "Fully covered",
+            "score": 95
+          }
+        ]
+      }
+    ]
   }
 }

@@ -205,29 +205,39 @@
       </div>
     </div>
 
-    <!-- Verified Credentials & Badges (Clean Flattened Grid) -->
+    <!-- Leadership Credential + Head Office Location Map -->
     <div style="margin-bottom: 70px;">
-      <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 24px; text-align: center;">Verified Credentials &amp; Certifications</h3>
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center;">
-        <div style="background:#fff; padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-light);">
-          <i class="fa-solid fa-graduation-cap" style="font-size:2rem; color:var(--royal-blue); margin-bottom:10px;"></i>
-          <div style="font-weight: 800; font-size: 1rem; color: var(--royal-navy);">BE Computer</div>
-          <div style="font-size: 0.8rem; color: var(--saffron-dark); font-weight: 700;">GOLD MEDALIST</div>
+      <div style="background:#fff; border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:28px; display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:28px; align-items:center;">
+        <div>
+          <span class="badge-blue" style="margin-bottom: 10px; display: inline-block;">
+            <i class="fa-solid fa-location-dot" style="margin-right: 6px;"></i> Head Office Location
+          </span>
+          <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 10px;">
+            {{ cms.contact.head_office_map_title if cms and cms.contact and cms.contact.head_office_map_title else 'Dodia Academy Head Office — Buldhana' }}
+          </h3>
+          <p style="font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
+            {{ cms.contact.address if cms and cms.contact and cms.contact.address else 'Dodia Academy Head Office, Buldhana, Maharashtra 443001, India' }}
+          </p>
+          {% if cms and cms.brand and cms.brand.show_qualification is not sameas false and cms.brand.single_qualification %}
+          <div style="display:inline-flex; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; padding:6px 12px; border-radius:999px; font-size:0.82rem; font-weight:800; color:var(--royal-navy); margin-bottom:14px;">
+            <i class="fa-solid fa-award" style="color:var(--saffron-dark);"></i>
+            <span>{{ cms.brand.display_name or 'Mr. Tushar Dodia' }} &middot; {{ cms.brand.single_qualification }}</span>
+          </div>
+          {% endif %}
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20visit%20Dodia%20Academy%20Head%20Office" target="_blank" class="btn btn-primary" style="padding: 10px 18px; font-size: 0.86rem;">
+              <i class="fa-brands fa-whatsapp"></i> Confirm Visit on WhatsApp
+            </a>
+          </div>
         </div>
-        <div style="background:#fff; padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-light);">
-          <i class="fa-solid fa-chart-pie" style="font-size:2rem; color:var(--royal-blue); margin-bottom:10px;"></i>
-          <div style="font-weight: 800; font-size: 1rem; color: var(--royal-navy);">MBA Finance</div>
-          <div style="font-size: 0.8rem; color: var(--saffron-dark); font-weight: 700;">MUMBAI UNIVERSITY</div>
-        </div>
-        <div style="background:#fff; padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-light);">
-          <i class="fa-solid fa-stamp" style="font-size:2rem; color:var(--royal-blue); margin-bottom:10px;"></i>
-          <div style="font-weight: 800; font-size: 1rem; color: var(--royal-navy);">CFA (USA)</div>
-          <div style="font-size: 0.8rem; color: var(--saffron-dark); font-weight: 700;">CHARTERED ANALYST</div>
-        </div>
-        <div style="background:#fff; padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-light);">
-          <i class="fa-solid fa-shield-halved" style="font-size:2rem; color:var(--royal-blue); margin-bottom:10px;"></i>
-          <div style="font-weight: 800; font-size: 1rem; color: var(--royal-navy);">FRM (USA)</div>
-          <div style="font-size: 0.8rem; color: var(--saffron-dark); font-weight: 700;">FINANCIAL RISK MGR</div>
+        <div style="border-radius: var(--radius-md); overflow: hidden; border: 1.5px solid #cbd5e1; height: 290px; background: #e2e8f0;">
+          <iframe
+            title="Dodia Academy Head Office Map"
+            src="{{ cms.contact.head_office_map_url if cms and cms.contact and cms.contact.head_office_map_url else 'https://www.google.com/maps?q=Buldhana,+Maharashtra+443001,+India&output=embed' }}"
+            style="width: 100%; height: 100%; border: 0;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
         </div>
       </div>
     </div>
@@ -240,7 +250,7 @@
         {{ cms.about_page.cta_desc if cms and cms.about_page and cms.about_page.cta_desc else 'Mr. Tushar Dodia accepts select keynote, board advisory, faculty development, and bank manager training engagements across India.' }}
       </p>
       <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
-        <a href="https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you" target="_blank" class="btn btn-primary">
+        <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you" target="_blank" class="btn btn-primary">
           <i class="fa-brands fa-whatsapp"></i> WhatsApp Tushar Sir Directly
         </a>
         <a href="/dossier/downloads/tushar_dodia_brochure.pdf" target="_blank" class="btn btn-outline-navy">

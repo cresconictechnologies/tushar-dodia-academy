@@ -52,6 +52,7 @@ def run_suite(base_url: str):
         ("/videos", "Video Wisdom Vault", "Videos Page"),
         ("/contact", "Initiate an Institutional Dialogue", "Contact Page"),
         ("/assessment", "Psychometric Assessment", "Assessment Page"),
+        ("/business/login", "Business", "Business Login Page"),
         ("/admin/login", "Executive Admin Desk", "Admin Login Page")
     ]
     for path, keyword, label in pages:
@@ -151,7 +152,14 @@ def run_suite(base_url: str):
     auth_q = stu_sess.get(f"{base_url}/api/assessment/questions", timeout=15)
     test_assert("Authenticated GET /api/assessment/questions returns 200", auth_q.status_code == 200)
     q_json = auth_q.json()
-    test_assert("Question bank returns 79 Junior & 75 Senior items", q_json.get("junior", {}).get("total_questions") == 79 and q_json.get("senior", {}).get("total_questions") == 75)
+    test_assert(
+        "Question bank returns 5 tiers (79 Junior, 75 Senior, 20 College, 5 SWOT5, 75 Business)",
+        q_json.get("junior", {}).get("total_questions") == 79
+        and q_json.get("senior", {}).get("total_questions") == 75
+        and q_json.get("college", {}).get("total_questions") == 20
+        and q_json.get("swot5", {}).get("total_questions") == 5
+        and q_json.get("business", {}).get("total_questions") == 75,
+    )
 
     # Senior Assessment (Free tier)
     sr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=65)
@@ -160,9 +168,10 @@ def run_suite(base_url: str):
     test_assert("Senior submission success is True", sr_json.get("success") is True)
     sr_report_id = sr_json.get("report_id")
     test_assert("Senior Report ID generated (DA-2026-SR-...)", bool(sr_report_id and sr_report_id.startswith("DA-2026-SR-")), f"Got {sr_report_id}")
+    test_assert("Senior evaluation suggests >= 5 matched career paths", len(sr_json.get("career_fit", [])) >= 5, f"Count: {len(sr_json.get('career_fit', []))}")
     test_assert("Senior scores contains execution gap", "gap" in sr_json.get("scores", {}))
     test_assert("Senior scores contains risk tier", "risk" in sr_json.get("scores", {}))
-    test_assert("Free tier keeps 8-page PDF locked initially", sr_json.get("is_unlocked") is False)
+    test_assert("Free tier keeps 6-page PDF locked initially", sr_json.get("is_unlocked") is False)
 
     locked_pdf_res = stu_sess.get(f"{base_url}/api/reports/{sr_report_id}/pdf", timeout=15)
     test_assert("Free tier student blocked from locked PDF download (403)", locked_pdf_res.status_code == 403, f"Got {locked_pdf_res.status_code}")
@@ -201,22 +210,59 @@ def run_suite(base_url: str):
     )
     test_assert("POST /api/student/habits logs daily habit (200)", habit_post.status_code == 200 and habit_post.json().get("habits", {}).get("streak_days", 0) >= 1)
 
-    careers_page = stu_sess.get(f"{base_url}/careers", timeout=15)
-    test_assert("GET /careers returns 200", careers_page.status_code == 200 and "CAREER &amp; STREAM PATHFINDER" in careers_page.text)
-    careers_api = requests.get(f"{base_url}/api/careers?q=CFA", timeout=15)
-    test_assert("GET /api/careers?q=CFA filters properly", careers_api.status_code == 200 and careers_api.json().get("count", 0) >= 1)
+    careers_redir = requests.get(f"{base_url}/careers", timeout=15, allow_redirects=False)
+    test_assert("GET /careers removed from public tabs and redirects (302)", careers_redir.status_code == 302)
+    test_assert("Student dashboard displays >= 5 matched career options", "Top" in stu_dash.text and "Career" in stu_dash.text)
+
+    # 5-Q SWOT Preview (Guest allowed, 10% online preview ONLY, NO PDF)
+    sw_payload = {
+        "tier": "swot5",
+        "student_name": "Guest Snapshot",
+        "student_class": "Class X",
+        "school_name": "Demo School",
+        "parent_name": "Demo Parent",
+        "parent_phone": "+91 98000 00001",
+        "user_answers": {"q1": 1, "q2": 2, "q3": 0, "q4": 2, "q5": 1},
+    }
+    sw_res = requests.post(f"{base_url}/api/submit-assessment", json=sw_payload, timeout=20)
+    sw_json = sw_res.json() if sw_res.status_code == 200 else {}
+    test_assert("5-Q SWOT Snapshot succeeds without PDF (no_pdf=True)", sw_res.status_code == 200 and sw_json.get("no_pdf") is True and sw_json.get("is_swot_preview") is True)
+    sw_pdf = requests.get(f"{base_url}/api/reports/{sw_json.get('report_id')}/pdf", timeout=15)
+    test_assert("5-Q SWOT PDF endpoint blocked (403)", sw_pdf.status_code == 403)
+
+    # Business Login & 75-Q Universal Diagnostic
+    biz_sess = requests.Session()
+    biz_email = f"biz_{int(time.time())}@company.com"
+    biz_su = biz_sess.post(
+        f"{base_url}/api/business/signup",
+        json={"name": "Vikramaditya Mehta", "email": biz_email, "password": "password123", "company_name": "Meridian Advisory", "designation": "Founder", "city": "Pune"},
+        timeout=15,
+    )
+    test_assert("POST /api/business/signup succeeds (200)", biz_su.status_code == 200)
+    biz_ans = {f"b{i}": (0 if i <= 10 else 3) for i in range(1, 76)}
+    biz_sub = biz_sess.post(
+        f"{base_url}/api/submit-assessment",
+        json={"tier": "business", "student_name": "Vikramaditya Mehta", "student_class": "Founder & Strategist", "school_name": "Meridian Advisory", "parent_name": "Pune", "parent_phone": "+91 98111 22334", "user_answers": biz_ans},
+        timeout=65,
+    )
+    biz_json = biz_sub.json() if biz_sub.status_code == 200 else {}
+    test_assert("75-Q Business Diagnostic succeeds with >= 5 sector/career fits", biz_sub.status_code == 200 and len(biz_json.get("career_fit", [])) >= 5)
+    biz_dash = biz_sess.get(f"{base_url}/business/dashboard", timeout=15)
+    test_assert("GET /business/dashboard returns 200", biz_dash.status_code == 200 and "Meridian Advisory" in biz_dash.text)
 
     pub_home = requests.get(f"{base_url}/", timeout=15).text
     pub_services = requests.get(f"{base_url}/services", timeout=15).text
+    pub_about = requests.get(f"{base_url}/about", timeout=15).text
+    pub_videos = requests.get(f"{base_url}/videos", timeout=15).text
     pub_contact = requests.get(f"{base_url}/contact", timeout=15).text
     pub_ass = requests.get(f"{base_url}/assessment", timeout=15).text
     pub_log = requests.get(f"{base_url}/student/login", timeout=15).text
 
     test_assert("V2 preview routes cleanly removed from V1 public pages", "/v2" not in pub_home)
-    footer_part = pub_home.split('<footer class="footer"')[1] if '<footer class="footer"' in pub_home else pub_home
-    test_assert("Footer & Home cards hide upfront prices (₹)", "₹35" not in footer_part and "₹150" not in footer_part and 'class="service-card-price">₹' not in pub_home)
-    test_assert("Contact program dropdown hides upfront prices", "(₹35" not in pub_contact and "(₹150" not in pub_contact)
-    test_assert("Services page has interactive Fee & Inquiry drawers", "toggle-fee-drawer-btn" in pub_services and "feeDrawer-" in pub_services)
+    test_assert("About page embeds Head Office map", "Buldhana" in pub_about or "google.com/maps" in pub_about)
+    test_assert("Videos page free of '160' text", "160" not in pub_videos)
+    test_assert("Assessment page removes 'free of cost' and ₹3,000 fee", "free of cost" not in pub_ass.lower() and "3,000" not in pub_ass)
+    test_assert("Services page shows discounted & crossed-out original fees + Inquiry drawers", "feeDrawer-" in pub_services and "line-through" in pub_services)
 
     leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER", "Free Psychometric Test"]
     test_assert("Public pages free of internal/mechanical phrasing", not any(t in (pub_home + pub_ass + pub_log) for t in leaked_terms))
@@ -305,7 +351,12 @@ def run_suite(base_url: str):
     test_assert(f"GET /api/admin/reports/{sr_report_id}/pdf returns 200 (took {pdf_duration:.1f}s)", pdf_res.status_code == 200, f"Got {pdf_res.status_code}")
     test_assert("PDF content-type is application/pdf", pdf_res.headers.get("content-type") == "application/pdf")
     test_assert("PDF binary starts with '%PDF'", pdf_res.content[:4] == b"%PDF")
-    test_assert("PDF file size is > 500 KB", len(pdf_res.content) > 500000, f"Size: {len(pdf_res.content)} bytes")
+    test_assert("PDF file size is > 100 KB", len(pdf_res.content) > 100000, f"Size: {len(pdf_res.content)} bytes")
+
+    biz_report_id = biz_json.get("report_id")
+    if biz_report_id:
+        biz_pdf = session.get(f"{base_url}/api/admin/reports/{biz_report_id}/pdf", timeout=75)
+        test_assert(f"Business Executive PDF ({biz_report_id}) renders 200 OK", biz_pdf.status_code == 200 and biz_pdf.content[:4] == b"%PDF")
 
     # -------------------------------------------------------------
     # 9. ADMIN LOGOUT

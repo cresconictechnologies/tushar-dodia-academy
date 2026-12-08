@@ -9,57 +9,62 @@ document.addEventListener("DOMContentLoaded", () => {
   const quizContainer = document.getElementById("quizSimulator");
   if (!quizContainer) return;
 
-  const DRAFT_KEY = "dodia_assessment_draft_v2";
-  const PAGE_SIZE = 10; // Yields 10,10,10,10,10,10,10,5 (Senior 75) & ...,9 (Junior 79) — strictly 5-10 Qs/page
-  const DEFAULT_TIERS = { senior: null, junior: null };
+  const DRAFT_KEY = "dodia_assessment_draft_v3";
+  const PAGE_SIZE = 10;
+  const ALL_TIERS = ["swot5", "junior", "senior", "college", "business"];
+  const TIER_LABELS = {
+    swot5: "Quick 5-Q SWOT Snapshot (10% Preview)",
+    junior: "Junior Psychometric Assessment",
+    senior: "Senior Psychometric Assessment",
+    college: "Junior & Senior College Diagnostic",
+    business: "Executive & Business Mindset Assessment",
+  };
+  const DEFAULT_TIERS = { swot5: null, senior: null, junior: null, college: null, business: null };
 
   let bank = { ...DEFAULT_TIERS };
-  let activeTier = "senior";
+  let activeTier = (window.DODIA_STUDENT || window.DODIA_IS_ADMIN) ? "senior" : "swot5";
   let draftState = loadDraft();
   let currentPage = 0;
 
-  if (draftState.activeTier === "junior" || draftState.activeTier === "senior") {
+  if (ALL_TIERS.includes(draftState.activeTier)) {
     activeTier = draftState.activeTier;
   }
 
   const params = new URLSearchParams(window.location.search);
   const queryTier = params.get("tier");
-  if (queryTier === "junior" || queryTier === "senior") {
+  if (queryTier && ALL_TIERS.includes(queryTier)) {
     activeTier = queryTier;
   }
 
-  const seniorBtn = document.getElementById("seniorTierBtn");
-  const juniorBtn = document.getElementById("juniorTierBtn");
+  const tierButtons = {
+    swot5: document.getElementById("swot5TierBtn"),
+    senior: document.getElementById("seniorTierBtn"),
+    junior: document.getElementById("juniorTierBtn"),
+    college: document.getElementById("collegeTierBtn"),
+    business: document.getElementById("businessTierBtn"),
+  };
 
   function loadDraft() {
+    const emptyAnswers = { swot5: {}, senior: {}, junior: {}, college: {}, business: {} };
+    const emptyPages = { swot5: 0, senior: 0, junior: 0, college: 0, business: 0 };
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          activeTier: parsed.activeTier || "senior",
-          answers: {
-            senior: (parsed.answers && parsed.answers.senior) || {},
-            junior: (parsed.answers && parsed.answers.junior) || {},
-          },
-          pages: {
-            senior: (parsed.pages && parsed.pages.senior) || 0,
-            junior: (parsed.pages && parsed.pages.junior) || 0,
-          },
+          activeTier: parsed.activeTier || "swot5",
+          answers: { ...emptyAnswers, ...(parsed.answers || {}) },
+          pages: { ...emptyPages, ...(parsed.pages || {}) },
         };
       }
     } catch (_) {}
-    return {
-      activeTier: "senior",
-      answers: { senior: {}, junior: {} },
-      pages: { senior: 0, junior: 0 },
-    };
+    return { activeTier: "swot5", answers: emptyAnswers, pages: emptyPages };
   }
 
   function saveDraft() {
     try {
       draftState.activeTier = activeTier;
-      if (!draftState.pages) draftState.pages = { senior: 0, junior: 0 };
+      if (!draftState.pages) draftState.pages = { swot5: 0, senior: 0, junior: 0, college: 0, business: 0 };
       draftState.pages[activeTier] = currentPage;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState));
     } catch (_) {}
@@ -103,28 +108,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function syncTierButtons() {
-    if (seniorBtn && juniorBtn) {
-      const activeStyle = {
-        background: "var(--royal-blue)",
-        color: "#ffffff",
-        borderColor: "var(--royal-blue)",
-        boxShadow: "0 4px 12px rgba(37,99,235,0.25)",
-      };
-      const idleStyle = {
-        background: "#ffffff",
-        color: "var(--text-secondary)",
-        borderColor: "var(--border-light)",
-        boxShadow: "none",
-      };
-      Object.assign(seniorBtn.style, activeTier === "senior" ? activeStyle : idleStyle);
-      Object.assign(juniorBtn.style, activeTier === "junior" ? activeStyle : idleStyle);
-    }
+    const activeStyle = {
+      background: "var(--royal-blue)",
+      color: "#ffffff",
+      borderColor: "var(--royal-blue)",
+      boxShadow: "0 4px 12px rgba(37,99,235,0.25)",
+    };
+    const idleStyle = {
+      background: "#ffffff",
+      color: "var(--text-secondary)",
+      borderColor: "var(--border-light)",
+      boxShadow: "none",
+    };
+    ALL_TIERS.forEach((tKey) => {
+      const btn = tierButtons[tKey];
+      if (!btn) return;
+      if (tKey === "swot5" && activeTier !== "swot5") {
+        Object.assign(btn.style, { background: "#fffbeb", color: "#92400e", borderColor: "#f59e0b", boxShadow: "none" });
+      } else {
+        Object.assign(btn.style, activeTier === tKey ? activeStyle : idleStyle);
+      }
+    });
   }
 
   function renderToolbar(totalQs, answeredCount) {
     const toolbar = document.getElementById("quizToolbar");
     if (!toolbar) return;
-    const tierBadge = activeTier === "junior" ? "Junior Diagnostic Profile" : "Senior Diagnostic Profile";
+    const tierBadge = TIER_LABELS[activeTier] || "Psychometric Diagnostic";
     const pct = totalQs > 0 ? Math.round((answeredCount / totalQs) * 100) : 0;
 
     toolbar.innerHTML = `
@@ -210,8 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const answeredCount = countAnswered();
     const pct = Math.max(4, Math.round((answeredCount / questions.length) * 100));
-    const tierHeading =
-      activeTier === "junior" ? "Junior Psychometric Assessment" : "Senior Psychometric Assessment";
+    const tierHeading = TIER_LABELS[activeTier] || "Psychometric Assessment";
 
     renderToolbar(questions.length, answeredCount);
     renderValidationNotice("");
@@ -338,43 +347,54 @@ document.addEventListener("DOMContentLoaded", () => {
   function promptCandidateDetails() {
     const { questions = [] } = getTierData();
     const answeredCount = countAnswered();
-    const badgeText = activeTier === "junior"
-      ? `Junior Assessment Complete (${answeredCount}/${questions.length} Qs)`
-      : `Senior Assessment Complete (${answeredCount}/${questions.length} Qs)`;
+    const badgeText = `${TIER_LABELS[activeTier] || activeTier.toUpperCase()} (${answeredCount}/${questions.length} Qs)`;
+    const isSwot = activeTier === "swot5";
+    const isBiz = activeTier === "business";
+    const isCol = activeTier === "college";
+
+    const nameLbl = isBiz ? "Full Name *" : "Student Full Name *";
+    const roleLbl = isBiz ? "Current Role / Business Segment *" : (isCol ? "Stream / College Year *" : "Current Class / Grade *");
+    const rolePh = isBiz ? "e.g. Founder / Senior Manager" : (isCol ? "e.g. SY B.Com / 12th Science" : (activeTier === "junior" ? "e.g. Class 4th" : "e.g. Class 10th"));
+    const orgLbl = isBiz ? "Company / Firm / City *" : (isCol ? "Junior / Senior College Name *" : "School Name *");
+    const orgPh = isBiz ? "e.g. Dodia Logistics · Pune" : (isCol ? "e.g. Fergusson College" : "e.g. Delhi Public School");
+    const scoreLbl = isBiz ? "Years of Experience / City" : "Last Year % / Grade";
+    const scorePh = isBiz ? "e.g. 5 Years · Pune" : "e.g. 88%";
+    const phoneLbl = isBiz ? "WhatsApp Number *" : "Parent / Student WhatsApp *";
+    const emailLbl = isBiz ? "Business / Work Email" : "Parent / Student Email";
 
     quizContainer.innerHTML = `
       <div style="text-align:center; padding-bottom: 18px;">
         <span style="display:inline-block; background:#eff6ff; color:#2563eb; padding:5px 14px; border-radius:30px; font-weight:800; font-size:0.8rem; margin-bottom:10px;">
           <i class="fa-solid fa-shield-halved"></i> STEP 2 · ${esc(badgeText)}
         </span>
-        <h3 style="font-size:1.45rem; font-weight:800; color:var(--royal-navy); margin-bottom:6px;">Student &amp; Family Details</h3>
-        <p style="font-size:0.9rem; color:var(--text-secondary);">All ${answeredCount} responses are recorded. Enter student and guardian details to generate the 8-page psychometric dossier.</p>
+        <h3 style="font-size:1.45rem; font-weight:800; color:var(--royal-navy); margin-bottom:6px;">${isSwot ? "Reveal Your 10% SWOT Snapshot" : (isBiz ? "Executive &amp; Business Profile" : "Candidate &amp; Family Details")}</h3>
+        <p style="font-size:0.9rem; color:var(--text-secondary);">${isSwot ? "Instant online SWOT preview (no downloadable file or PDF)." : `All ${answeredCount} responses recorded. Submit to view your personalized diagnostic report &amp; career/sector matches.`}</p>
       </div>
 
       <form id="candidateSubmissionForm" style="display:grid; gap:12px;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Student Full Name *</label>
-            <input type="text" id="candName" required placeholder="e.g. Aarav Patel" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${nameLbl}</label>
+            <input type="text" id="candName" required placeholder="${isBiz ? "e.g. Vikramaditya Mehta" : "e.g. Aarav Patel"}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
           </div>
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Current Class / Grade *</label>
-            <input type="text" id="candClass" required placeholder="${activeTier === "junior" ? "e.g. Class 4th" : "e.g. Class 10th"}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${roleLbl}</label>
+            <input type="text" id="candClass" required placeholder="${rolePh}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
           </div>
         </div>
 
         <div style="display:grid; grid-template-columns:1.3fr 0.7fr; gap:12px;">
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">School Name *</label>
-            <input type="text" id="candSchool" required placeholder="e.g. Delhi Public School" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${orgLbl}</label>
+            <input type="text" id="candSchool" required placeholder="${orgPh}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
           </div>
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Last Year % / Grade</label>
-            <input type="text" id="candLastScore" placeholder="e.g. 88%" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${scoreLbl}</label>
+            <input type="text" id="candLastScore" placeholder="${scorePh}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div style="display:${isBiz || isSwot ? "none" : "grid"}; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
             <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Father's Name</label>
             <input type="text" id="candFatherName" placeholder="e.g. Rajesh Patel" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
@@ -385,7 +405,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div style="display:${isBiz || isSwot ? "none" : "grid"}; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
             <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Mother's Name</label>
             <input type="text" id="candMotherName" placeholder="e.g. Sunita Patel" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
@@ -398,12 +418,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Parent WhatsApp Number *</label>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${phoneLbl}</label>
             <input type="tel" id="candPhone" required placeholder="+91 98XXXXXXXX" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
           </div>
           <div>
-            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Parent Email</label>
-            <input type="email" id="candEmail" placeholder="parent@example.com" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${emailLbl}</label>
+            <input type="email" id="candEmail" placeholder="${isBiz ? "executive@company.com" : "parent@example.com"}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
           </div>
         </div>
 
@@ -412,7 +432,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <i class="fa-solid fa-chevron-left"></i> Review Answers
           </button>
           <button type="submit" id="submitAssessBtn" class="btn btn-primary" style="flex:1; padding:13px; font-size:0.98rem; justify-content:center;">
-            Generate ${answeredCount}-Question Psychometric Evaluation <i class="fa-solid fa-file-shield"></i>
+            ${isSwot ? "View Free 10% SWOT Insight" : `Generate ${answeredCount}-Question Psychometric Evaluation`} <i class="fa-solid fa-file-shield"></i>
           </button>
         </div>
       </form>
@@ -516,10 +536,73 @@ document.addEventListener("DOMContentLoaded", () => {
     const riskColor = risk === "HIGH RISK" ? "#ef4444" : risk === "MODERATE" ? "#f59e0b" : "#10b981";
     const sectionRows = Array.isArray(resData.section_scores) ? resData.section_scores : [];
     const careerList = Array.isArray(resData.career_fit) ? resData.career_fit : [];
+    const isSwot = Boolean(resData.is_swot_preview || resData.no_pdf || activeTier === "swot5");
+    const waNum = window.DODIA_WA_NUM || "917741823212";
 
     const waText = encodeURIComponent(
-      `Namaste Tushar Sir, I have completed the full ${resData.answered_count || ""}-Question Psychometric Assessment (${activeTier.toUpperCase()}) for ${studentData.student_name} (${studentData.student_class}). Reference ID: ${resData.report_id}. Please share our 8-page report & debrief slot.`
+      `Namaste Tushar Sir, I have completed the ${resData.answered_count || ""}-Question Psychometric Assessment (${activeTier.toUpperCase()}) for ${studentData.student_name} (${studentData.student_class}). Reference ID: ${resData.report_id}.`
     );
+
+    if (isSwot) {
+      const sw = resData.swot_preview || {};
+      quizContainer.innerHTML = `
+        <div style="text-align:center; padding-bottom: 18px; border-bottom: 1px solid #fde68a;">
+          <div style="display:inline-flex; align-items:center; gap:6px; background:#fffbeb; color:#92400e; border:1px solid #fcd34d; padding:4px 12px; border-radius:20px; font-size:0.78rem; font-weight:800; margin-bottom:10px;">
+            <i class="fa-solid fa-bolt"></i> FREE 5-QUESTION SWOT SNAPSHOT · 10% ONLINE PREVIEW (NO PDF)
+          </div>
+          <h3 style="font-size:1.45rem; font-weight:800; color:var(--royal-navy); margin-bottom:4px;">${esc(studentData.student_name)} — 10% SWOT Insight</h3>
+          <p style="font-size:0.88rem; color:var(--royal-blue); font-weight:700;">${esc(resData.personality_title || "")}</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:16px 0; text-align:center;">
+          <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Analytical Spark</div>
+            <div style="font-size:1.35rem; font-weight:900; color:#2563eb;">${sc.academic ?? 0}%</div>
+          </div>
+          <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Consistency Index</div>
+            <div style="font-size:1.35rem; font-weight:900; color:${riskColor};">${sc.consistency ?? 0}%</div>
+          </div>
+          <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Execution Gap</div>
+            <div style="font-size:1.35rem; font-weight:900; color:#ef4444;">${gap}%</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px;">
+            <div style="font-size:0.76rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-unlock"></i> S — 10% Strength Glimpse Revealed</div>
+            <div style="font-size:0.86rem; color:#14532d; line-height:1.45;">${esc(sw.strength_teaser || resData.personality_title || "")}</div>
+          </div>
+          <div style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:14px;">
+            <div style="font-size:0.76rem; font-weight:800; color:#9a3412; text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-lock"></i> W — Execution Warning Hint</div>
+            <div style="font-size:0.86rem; color:#7c2d12; line-height:1.45;">${esc(sw.weakness_teaser || "")}</div>
+          </div>
+          <div style="background:#f1f5f9; border:1.5px dashed #94a3b8; border-radius:12px; padding:14px;">
+            <div style="font-size:0.76rem; font-weight:800; color:#334155; text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-lock"></i> O — Opportunities (90% Locked)</div>
+            <div style="font-size:0.84rem; color:#475569; line-height:1.45;">${esc(sw.opportunity_locked || "")}</div>
+          </div>
+          <div style="background:#f1f5f9; border:1.5px dashed #94a3b8; border-radius:12px; padding:14px;">
+            <div style="font-size:0.76rem; font-weight:800; color:#334155; text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-lock"></i> T — Threats &amp; Traps (90% Locked)</div>
+            <div style="font-size:0.84rem; color:#475569; line-height:1.45;">${esc(sw.threat_locked || "")}</div>
+          </div>
+        </div>
+
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; font-size:0.84rem; color:#78350f; margin-bottom:16px;">
+          <strong>Note:</strong> The Quick 5-Question SWOT Snapshot reveals 10% of your SWOT profile online only (no downloadable PDF file). Complete the full Junior, Senior, or College assessment for your complete dossier &amp; Top 5+ matched career options.
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="/student/login?next=/assessment?tier=senior" class="btn btn-primary" style="flex:1; padding:12px; justify-content:center;">
+            <i class="fa-solid fa-graduation-cap"></i> Unlock Full Diagnostic &amp; 5 Career Paths
+          </a>
+          <a href="https://wa.me/${waNum}?text=${waText}" target="_blank" class="btn btn-secondary" style="background:#15803d; color:#fff; border:none; padding:12px 18px;">
+            <i class="fa-brands fa-whatsapp"></i> Talk to Tushar Sir
+          </a>
+        </div>
+      `;
+      return;
+    }
 
     quizContainer.innerHTML = `
       <div style="text-align:center; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0;">
@@ -574,14 +657,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
       ${
         careerList.length
-          ? `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
-              <div style="font-size:0.78rem; font-weight:800; color:#065f46; margin-bottom:6px; text-transform:uppercase;">Top Natural Career Alignment</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          ? `<div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px; margin-bottom:14px;">
+              <div style="font-size:0.8rem; font-weight:800; color:#065f46; margin-bottom:8px; text-transform:uppercase;">Top ${careerList.length} Recommended Career Paths Based on Your Report</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
                 ${careerList
-                  .slice(0, 3)
+                  .slice(0, 6)
                   .map(
-                    (c) =>
-                      `<span style="background:#ffffff; border:1px solid #86efac; color:#065f46; font-size:0.78rem; font-weight:700; padding:4px 10px; border-radius:999px;">${esc(c.title)} · ${esc(c.fit_level)}</span>`
+                    (c, i) =>
+                      `<div style="background:#ffffff; border:1px solid #bbf7d0; border-radius:8px; padding:9px 11px;">
+                        <div style="font-weight:800; font-size:0.82rem; color:var(--royal-navy);">#${i + 1}. ${esc(c.title)}</div>
+                        <div style="font-size:0.74rem; color:#059669; font-weight:700;">${esc(c.fit_level)}</div>
+                      </div>`
                   )
                   .join("")}
               </div>
@@ -594,8 +680,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="font-size:0.84rem; color:${resData.is_unlocked ? "#14532d" : "#78350f"}; line-height:1.45;">
           ${
             resData.is_unlocked
-              ? `<strong>PRO 8-Page Confidential Dossier Unlocked (${esc(resData.report_id)}):</strong> Your full Hindi + English report PDF is ready for direct download below and in your Student Portal.`
-              : `<strong>Free Clinical Snapshot Complete (${esc(resData.report_id)}):</strong> You have unlocked your headline scores &amp; top ${sectionRows.length} behavioural insights for free. <strong>${resData.locked_sections_count || 4} deeper sections, career matrices, 30-day execution calendar &amp; 8-Page Confidential PDF</strong> unlock on the PRO / Counselled Tier.`
+              ? `<strong>Full Confidential Dossier Unlocked (${esc(resData.report_id)}):</strong> Your complete report PDF is ready for download below and in your Portal.`
+              : `<strong>Clinical Snapshot Complete (${esc(resData.report_id)}):</strong> Your headline metrics &amp; Top ${careerList.length} matched career paths are ready! Upgrade to PRO to unlock full PDF dossier downloads.`
           }
         </div>
       </div>
@@ -604,15 +690,15 @@ document.addEventListener("DOMContentLoaded", () => {
         ${
           resData.is_unlocked && resData.pdf_url
             ? `<a href="${esc(resData.pdf_url)}" target="_blank" class="btn btn-primary" style="flex:1; background:#15803d; border-color:#15803d; padding:13px; justify-content:center; font-size:0.95rem;">
-                <i class="fa-solid fa-file-pdf"></i> Download Official 8-Page PDF
+                <i class="fa-solid fa-file-pdf"></i> Download Comprehensive Dossier PDF
               </a>`
-            : `<a href="https://wa.me/917741823212?text=${waText}" target="_blank" rel="noopener noreferrer"
+            : `<a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener noreferrer"
                 class="btn btn-primary" style="flex:1; background:#16a34a; border-color:#16a34a; padding:13px; justify-content:center; font-size:0.95rem;">
-                <i class="fa-brands fa-whatsapp"></i> Unlock Full 8-Page PDF (Upgrade to PRO)
+                <i class="fa-brands fa-whatsapp"></i> Unlock Full Report PDF with Tushar Sir
               </a>`
         }
         <a href="${esc(resData.dashboard_url || "/student/dashboard")}" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--royal-blue); color:var(--royal-blue);">
-          <i class="fa-solid fa-user-graduate"></i> My Student Portal
+          <i class="fa-solid fa-user-graduate"></i> My Portal
         </a>
         <button type="button" id="quizRestartFullBtn" class="btn btn-secondary" style="padding:12px 18px; border:2px solid var(--border-light);">
           <i class="fa-solid fa-rotate"></i> Retake
@@ -628,34 +714,54 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.startAssessment = (tier) => {
-    const targetTier = tier === "junior" ? "junior" : "senior";
+    const targetTier = ALL_TIERS.includes(tier) ? tier : "senior";
+    if (targetTier !== "swot5" && !window.DODIA_STUDENT && !window.DODIA_IS_ADMIN) {
+      window.location.href = `/student/login?next=${encodeURIComponent("/assessment?tier=" + targetTier)}`;
+      return;
+    }
     activeTier = targetTier;
     currentPage = (draftState.pages && draftState.pages[targetTier]) || 0;
     saveDraft();
     restoreQuizScaffold();
-    renderPage();
+    if (!bank[targetTier]) {
+      initQuestionBank(targetTier);
+    } else {
+      renderPage();
+    }
     quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  if (seniorBtn) seniorBtn.addEventListener("click", () => window.startAssessment("senior"));
-  if (juniorBtn) juniorBtn.addEventListener("click", () => window.startAssessment("junior"));
+  ALL_TIERS.forEach((tKey) => {
+    const btn = tierButtons[tKey];
+    if (btn) btn.addEventListener("click", () => window.startAssessment(tKey));
+  });
 
-  async function initQuestionBank() {
+  async function initQuestionBank(specificTier = null) {
     try {
-      const resp = await fetch("/api/assessment/questions");
+      const signedIn = Boolean(window.DODIA_STUDENT || window.DODIA_IS_ADMIN);
+      const url = signedIn && !specificTier ? "/api/assessment/questions" : `/api/assessment/questions?tier=${specificTier || "swot5"}`;
+      const resp = await fetch(url);
       if (resp.status === 401) {
-        window.location.href = "/student/login?next=/assessment";
+        if (activeTier !== "swot5") {
+          activeTier = "swot5";
+          return initQuestionBank("swot5");
+        }
         return;
       }
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      if (data && data.junior && data.senior) {
-        bank.junior = data.junior;
-        bank.senior = data.senior;
-        currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
-        renderPage();
-        return;
+      if (data.tier) {
+        bank[data.tier] = data;
+      } else {
+        ALL_TIERS.forEach((tKey) => {
+          if (data[tKey]) bank[tKey] = data[tKey];
+        });
       }
+      if (!bank[activeTier]) {
+        activeTier = bank.senior ? "senior" : "swot5";
+      }
+      currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
+      renderPage();
     } catch (err) {
       const titleEl = document.getElementById("quizTitle");
       if (titleEl) {

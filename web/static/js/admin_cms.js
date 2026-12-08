@@ -48,6 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
       tabStudentsBtn.style.border = 'none';
       tabStudentsBtn.style.boxShadow = '0 4px 10px rgba(37,99,235,0.2)';
       loadAdminStudents();
+      loadAdminPortalItems();
+      loadAdminOAuthStatus();
       loadCohortCodes();
       loadMasterKeyStatus();
     } else if (activeTab === 'cms' && cmsView && tabCmsBtn) {
@@ -92,19 +94,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function loadAdminStudents() {
     const tbody = document.getElementById('adminStudentsTbody');
+    const targetUserSel = document.getElementById('portalItemTargetUser');
+    const filterType = document.getElementById('adminAccountTypeFilter')?.value || 'all';
     if (!tbody) return;
     try {
       const res = await fetch('/api/admin/students');
       if (!res.ok) throw new Error('Failed');
       const data = await res.json();
-      const students = data.students || [];
+      const allUsers = data.students || [];
+      if (targetUserSel) {
+        const prev = targetUserSel.value;
+        targetUserSel.innerHTML = '<option value="">All Users in Selected Portal</option>';
+        allUsers.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.id;
+          opt.textContent = `[${(u.account_type || 'student').toUpperCase()}] ${u.name} (${u.email})`;
+          targetUserSel.appendChild(opt);
+        });
+        if (prev) targetUserSel.value = prev;
+      }
+      const students = filterType === 'all' ? allUsers : allUsers.filter(u => (u.account_type || 'student') === filterType);
       if (!students.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="padding:28px; text-align:center; color:#64748b;">No student accounts registered yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="padding:28px; text-align:center; color:#64748b;">No registered accounts found for this filter.</td></tr>';
         return;
       }
       tbody.innerHTML = '';
       students.forEach(stu => {
         const isPro = stu.plan_tier === 'pro';
+        const isBiz = (stu.account_type || 'student') === 'business';
         const tr = document.createElement('tr');
         tr.style.borderBottom = '1px solid #f1f5f9';
         tr.innerHTML = `
@@ -112,18 +129,32 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="font-weight:800; color:var(--royal-navy);">${escapeHtml(stu.name)}</div>
             <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(stu.email)}</div>
           </td>
-          <td style="padding:12px 18px;"><span style="background:#eff6ff; color:#1d4ed8; font-size:0.74rem; font-weight:700; padding:3px 9px; border-radius:999px;">${escapeHtml(stu.auth_provider || 'Email')}</span></td>
-          <td style="padding:12px 18px; font-size:0.82rem; color:#475569;">${escapeHtml(stu.student_class || '-')} · ${escapeHtml(stu.phone || '-')}</td>
+          <td style="padding:12px 18px;">
+            <span style="background:${isBiz ? '#fef3c7' : '#eff6ff'}; color:${isBiz ? '#92400e' : '#1d4ed8'}; font-size:0.72rem; font-weight:800; padding:3px 9px; border-radius:999px; text-transform:uppercase;">${isBiz ? 'Business' : 'Student'}</span>
+            <span style="font-size:0.72rem; color:#64748b; margin-left:4px;">${escapeHtml(stu.auth_provider || 'Email')}</span>
+          </td>
+          <td style="padding:12px 18px; font-size:0.82rem; color:#475569;">${escapeHtml(isBiz ? (stu.company_name || stu.designation || '-') : (stu.student_class || '-'))} · ${escapeHtml(stu.phone || '-')}</td>
           <td style="padding:12px 18px; font-weight:800;">${stu.assessments_count || 0}</td>
           <td style="padding:12px 18px;">
             <span style="background:${isPro ? '#dcfce7' : '#fef3c7'}; color:${isPro ? '#166534' : '#92400e'}; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:999px; text-transform:uppercase;">${isPro ? 'PRO' : 'FREE'}</span>
           </td>
-          <td style="padding:12px 18px; text-align:right;">
+          <td style="padding:12px 18px; text-align:right; white-space:nowrap;">
+            <button type="button" class="btn btn-secondary stu-assign-btn" style="padding:5px 10px; font-size:0.75rem; border:1px solid #cbd5e1; color:#334155; margin-right:6px;">
+              + Offer/Test
+            </button>
             <button type="button" class="btn btn-secondary stu-plan-toggle-btn" style="padding:6px 12px; font-size:0.78rem; border:1px solid var(--royal-blue); color:var(--royal-blue);">
-              ${isPro ? 'Set to FREE' : 'Upgrade to PRO'}
+              ${isPro ? 'Set FREE' : 'Upgrade PRO'}
             </button>
           </td>
         `;
+        tr.querySelector('.stu-assign-btn').addEventListener('click', () => {
+          if (document.getElementById('portalItemTargetType')) {
+            document.getElementById('portalItemTargetType').value = isBiz ? 'business' : 'student';
+          }
+          if (targetUserSel) targetUserSel.value = stu.id;
+          document.getElementById('portalItemTitle')?.focus();
+          showCmsToast(`Selected ${stu.name} for custom offer / test / upskill.`, 'success');
+        });
         tr.querySelector('.stu-plan-toggle-btn').addEventListener('click', async () => {
           const nextPlan = isPro ? 'free' : 'pro';
           const upRes = await fetch(`/api/admin/students/${stu.id}/plan`, {
@@ -139,14 +170,145 @@ document.addEventListener('DOMContentLoaded', () => {
         tbody.appendChild(tr);
       });
     } catch (_) {
-      tbody.innerHTML = '<tr><td colspan="6" style="padding:24px; text-align:center; color:#b91c1c;">Could not load student accounts.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:24px; text-align:center; color:#b91c1c;">Could not load portal accounts.</td></tr>';
     }
   }
 
+  document.getElementById('adminAccountTypeFilter')?.addEventListener('change', loadAdminStudents);
   document.getElementById('refreshStudentsListBtn')?.addEventListener('click', () => {
     loadAdminStudents();
+    loadAdminPortalItems();
+    loadAdminOAuthStatus();
     loadCohortCodes();
     loadMasterKeyStatus();
+  });
+
+  async function loadAdminPortalItems() {
+    const listEl = document.getElementById('adminPortalItemsList');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/admin/portal-items');
+      const data = await res.json();
+      const items = data.items || [];
+      if (!items.length) {
+        listEl.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">No custom offers, extra tests, or upskill modules published yet.</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; flex-wrap:wrap;';
+        const targetLabel = item.target_user_id ? `User: ${item.target_user_id}` : `All ${item.target_type}`;
+        row.innerHTML = `
+          <div>
+            <span style="font-size:0.72rem; font-weight:800; background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:999px; text-transform:uppercase; margin-right:6px;">${escapeHtml(item.item_kind)}</span>
+            <strong style="color:var(--royal-navy);">${escapeHtml(item.title)}</strong>
+            <span style="font-size:0.78rem; color:#64748b; margin-left:6px;">(${escapeHtml(targetLabel)})</span>
+          </div>
+          <button type="button" class="del-portal-item-btn" style="background:#fee2e2; color:#b91c1c; border:none; border-radius:6px; padding:5px 10px; font-size:0.76rem; font-weight:700; cursor:pointer;">Delete</button>
+        `;
+        row.querySelector('.del-portal-item-btn').addEventListener('click', async () => {
+          const dRes = await fetch(`/api/admin/portal-items/${item.id}`, { method: 'DELETE' });
+          if (dRes.ok) {
+            showCmsToast('Portal item removed', 'success');
+            loadAdminPortalItems();
+          }
+        });
+        listEl.appendChild(row);
+      });
+    } catch (_) {}
+  }
+
+  document.getElementById('createPortalItemBtn')?.addEventListener('click', async () => {
+    const title = (document.getElementById('portalItemTitle')?.value || '').trim();
+    if (!title) {
+      showCmsToast('Enter a title for the offer / test / upskill item.', 'error');
+      return;
+    }
+    const payload = {
+      target_type: document.getElementById('portalItemTargetType')?.value || 'student',
+      target_user_id: document.getElementById('portalItemTargetUser')?.value || '',
+      item_kind: document.getElementById('portalItemKind')?.value || 'offer',
+      badge_text: document.getElementById('portalItemBadge')?.value || '',
+      title,
+      original_price: document.getElementById('portalItemOrigPrice')?.value || '',
+      discounted_price: document.getElementById('portalItemDiscPrice')?.value || '',
+      cta_url: document.getElementById('portalItemCtaUrl')?.value || '',
+      cta_label: document.getElementById('portalItemCtaLabel')?.value || '',
+      description: document.getElementById('portalItemDesc')?.value || '',
+    };
+    const res = await fetch('/api/admin/portal-items', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showCmsToast(data.message || 'Published to portal!', 'success');
+      ['portalItemTitle', 'portalItemBadge', 'portalItemOrigPrice', 'portalItemDiscPrice', 'portalItemCtaUrl', 'portalItemCtaLabel', 'portalItemDesc'].forEach(id => {
+        if (document.getElementById(id)) document.getElementById(id).value = '';
+      });
+      loadAdminPortalItems();
+    } else {
+      showCmsToast(data.detail || 'Could not publish portal item', 'error');
+    }
+  });
+
+  async function loadAdminOAuthStatus() {
+    const pill = document.getElementById('oauthStatusPill');
+    const cbEl = document.getElementById('oauthCallbackPreview');
+    if (!pill) return;
+    try {
+      const res = await fetch('/api/admin/oauth-config');
+      const data = await res.json();
+      if (cbEl && data.callback_url) cbEl.textContent = data.callback_url;
+      if (data.configured) {
+        pill.style.background = '#dcfce7';
+        pill.style.color = '#166534';
+        pill.textContent = `ACTIVE (${data.client_id_preview})`;
+      } else {
+        pill.style.background = '#fef3c7';
+        pill.style.color = '#92400e';
+        pill.textContent = 'Not Configured';
+      }
+    } catch (_) {}
+  }
+
+  document.getElementById('saveOAuthConfigBtn')?.addEventListener('click', async () => {
+    const cid = (document.getElementById('adminGoogleClientId')?.value || '').trim();
+    const csec = (document.getElementById('adminGoogleClientSecret')?.value || '').trim();
+    const res = await fetch('/api/admin/oauth-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: cid, client_secret: csec }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showCmsToast(data.message || 'Google OAuth saved!', 'success');
+      loadAdminOAuthStatus();
+    } else {
+      showCmsToast(data.detail || 'Save failed', 'error');
+    }
+  });
+
+  document.getElementById('adminRestoreBackupInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const json = JSON.parse(text);
+      const res = await fetch('/api/admin/system/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(json),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Restore failed');
+      showCmsToast('Full portal backup restored! Reloading...', 'success');
+      setTimeout(() => window.location.reload(), 900);
+    } catch (err) {
+      showCmsToast(err.message || 'Invalid backup JSON file', 'error');
+    }
   });
 
   async function loadMasterKeyStatus() {
@@ -349,6 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/admin/cms');
       if (!res.ok) throw new Error('Failed to load CMS data');
       currentCms = await res.json();
+      hydrateBrand(currentCms.brand || {});
       hydrateLayoutSections(currentCms.homepage_sections || []);
       hydrateAnnouncement(currentCms.announcement || {});
       hydrateHero(currentCms.hero || {});
@@ -359,6 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateAbout(currentCms.about_page || {});
       hydrateServices(currentCms.services_page || {});
       hydrateAssessment(currentCms.assessment_section || {});
+      hydrateTestsConfig(currentCms.tests_config || {});
       hydrateMedia(currentCms.videos_page || {}, currentCms.gallery_page || {});
       hydrateContact(currentCms.contact || {});
       hydrateFooter(currentCms.footer || {});
@@ -366,11 +530,55 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateEventPopup(currentCms.event_popup || {});
       loadAdminVideos();
       loadAdminPhotos();
+      loadAdminQuestionBank();
     } catch (err) {
       console.error(err);
       showCmsToast('Could not load website CMS settings', 'error');
     }
   }
+
+  // 0. Brand Identity (Logo, Name, Tagline & Single Qualification)
+  function hydrateBrand(data) {
+    setVal('brandLogoUrl', data.logo_url || '/static/img/logo.png');
+    if (document.getElementById('brandLogoPreview') && (data.logo_url || '/static/img/logo.png')) {
+      document.getElementById('brandLogoPreview').src = data.logo_url || '/static/img/logo.png';
+    }
+    setVal('brandInstitutionName', data.institution_name || 'Dodia Academy');
+    setVal('brandDisplayName', data.display_name || 'Mr. Tushar Dodia');
+    setVal('brandNavbarTitle', data.navbar_brand_title || 'TUSHAR DODIA');
+    setVal('brandNavbarTagline', data.navbar_tagline || 'STRATEGIST · MENTOR · EDUCATIONIST');
+    setVal('brandTagline', data.tagline || 'Modern Strategy. Ancient Wisdom.');
+    setVal('brandSingleQual', data.single_qualification || 'CFA (USA)');
+    if (document.getElementById('brandShowQual')) {
+      document.getElementById('brandShowQual').checked = data.show_qualification !== false;
+    }
+  }
+
+  wirePhotoInput('brandLogoUrl', 'brandLogoUpload', 'brandLogoPreview', 'Institution Logo');
+  document.getElementById('saveBrandBtn')?.addEventListener('click', async () => {
+    const payload = {
+      logo_url: getVal('brandLogoUrl', '/static/img/logo.png'),
+      institution_name: getVal('brandInstitutionName', 'Dodia Academy'),
+      display_name: getVal('brandDisplayName', 'Mr. Tushar Dodia'),
+      navbar_brand_title: getVal('brandNavbarTitle', 'TUSHAR DODIA'),
+      navbar_tagline: getVal('brandNavbarTagline', 'STRATEGIST · MENTOR · EDUCATIONIST'),
+      tagline: getVal('brandTagline', 'Modern Strategy. Ancient Wisdom.'),
+      single_qualification: getVal('brandSingleQual'),
+      show_qualification: document.getElementById('brandShowQual')?.checked ?? true,
+    };
+    try {
+      const res = await fetch('/api/admin/cms/section/brand', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('Save failed');
+      currentCms.brand = payload;
+      showCmsToast('Brand Logo, Tagline & Single Qualification saved live!', 'success');
+    } catch (_) {
+      showCmsToast('Failed to save Brand Identity settings', 'error');
+    }
+  });
 
   // 2. Drag & Drop Section Reordering
   function hydrateLayoutSections(sections) {
@@ -747,6 +955,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setVal('homeQuoteAvatar', data.quote_strip_avatar);
     setVal('homeWisdomHeading', data.wisdom_heading);
     setVal('homeWisdomSubtitle', data.wisdom_subtitle);
+    setVal('homeDiagBadge', data.diagnosis_badge);
+    setVal('homeDiagHeading', data.diagnosis_heading);
+    setVal('homeDiagDesc', data.diagnosis_desc);
+    setVal('homeDiagCtaLabel', data.diagnosis_cta_label);
     setVal('homeProgramsHeading', data.programs_heading);
     setVal('homeProgramsSubtitle', data.programs_subtitle);
     setVal('homeVideoCtaLabel', data.video_cta_label);
@@ -837,6 +1049,10 @@ document.addEventListener('DOMContentLoaded', () => {
       quote_strip_avatar: getVal('homeQuoteAvatar'),
       wisdom_heading: getVal('homeWisdomHeading'),
       wisdom_subtitle: getVal('homeWisdomSubtitle'),
+      diagnosis_badge: getVal('homeDiagBadge'),
+      diagnosis_heading: getVal('homeDiagHeading'),
+      diagnosis_desc: getVal('homeDiagDesc'),
+      diagnosis_cta_label: getVal('homeDiagCtaLabel'),
       programs_heading: getVal('homeProgramsHeading'),
       programs_subtitle: getVal('homeProgramsSubtitle'),
       video_cta_label: getVal('homeVideoCtaLabel'),
@@ -893,7 +1109,9 @@ document.addEventListener('DOMContentLoaded', () => {
         id: orig.id || ('prog_' + idx),
         title: c.querySelector('.prog-title')?.value || 'Untitled Course',
         category: c.querySelector('.prog-category')?.value || '',
+        original_fee: c.querySelector('.prog-orig-fee')?.value || '',
         fee: c.querySelector('.prog-fee')?.value || '',
+        discount_badge: c.querySelector('.prog-discount-badge')?.value || '',
         show_price: c.querySelector('.prog-show-price')?.checked ?? true,
         duration: c.querySelector('.prog-duration')?.value || '',
         audience: c.querySelector('.prog-audience')?.value || '',
@@ -901,7 +1119,7 @@ document.addEventListener('DOMContentLoaded', () => {
         image_url: c.querySelector('.prog-image')?.value || '',
         features: features,
         cta_label: c.querySelector('.prog-cta-label')?.value || 'Inquire with Tushar Sir',
-        cta_link: c.querySelector('.prog-cta-link')?.value || 'https://wa.me/917741823212',
+        cta_link: c.querySelector('.prog-cta-link')?.value || '',
         is_active: c.querySelector('.prog-active')?.checked ?? true,
         order_index: idx + 1
       });
@@ -962,8 +1180,16 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="text" class="prog-category form-input" value="${escapeHtml(p.category || '')}" placeholder="e.g. FLAGSHIP MODULE">
           </div>
           <div>
-            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Price / Fee (Optional ₹)</label>
-            <input type="text" class="prog-fee form-input" value="${escapeHtml(p.fee || '')}" placeholder="e.g. ₹35,000 or leave empty" style="opacity:${showPrice ? '1' : '0.55'};">
+            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Actual / Original Price (₹)</label>
+            <input type="text" class="prog-orig-fee form-input" value="${escapeHtml(p.original_fee || '')}" placeholder="e.g. ₹50,000" style="opacity:${showPrice ? '1' : '0.55'};">
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#15803d; display:block; margin-bottom:4px;">Discounted Offer Price (₹)</label>
+            <input type="text" class="prog-fee form-input" value="${escapeHtml(p.fee || '')}" placeholder="e.g. ₹35,000" style="opacity:${showPrice ? '1' : '0.55'};">
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Discount Tag</label>
+            <input type="text" class="prog-discount-badge form-input" value="${escapeHtml(p.discount_badge || '')}" placeholder="e.g. 30% OFF">
           </div>
           <div>
             <label style="font-size:0.75rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">Duration</label>
@@ -1363,6 +1589,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('contactYoutube')) document.getElementById('contactYoutube').value = data.youtube_channel || '';
     if (document.getElementById('contactInstagram')) document.getElementById('contactInstagram').value = data.instagram_handle || '';
     if (document.getElementById('contactLinkedin')) document.getElementById('contactLinkedin').value = data.linkedin_profile || '';
+    if (document.getElementById('contactMapTitle')) document.getElementById('contactMapTitle').value = data.head_office_map_title || '';
+    if (document.getElementById('contactMapUrl')) document.getElementById('contactMapUrl').value = data.head_office_map_url || '';
+    if (document.getElementById('contactWebhookKey')) document.getElementById('contactWebhookKey').value = data.google_form_webhook_key || 'dodia-gform-sync-2026';
   }
 
   document.getElementById('saveContactBtn')?.addEventListener('click', async () => {
@@ -1380,6 +1609,9 @@ document.addEventListener('DOMContentLoaded', () => {
       youtube_channel: document.getElementById('contactYoutube')?.value || '',
       instagram_handle: document.getElementById('contactInstagram')?.value || '',
       linkedin_profile: document.getElementById('contactLinkedin')?.value || '',
+      head_office_map_title: document.getElementById('contactMapTitle')?.value || '',
+      head_office_map_url: document.getElementById('contactMapUrl')?.value || '',
+      google_form_webhook_key: document.getElementById('contactWebhookKey')?.value || 'dodia-gform-sync-2026',
       facebook_profile: currentCms?.contact?.facebook_profile || 'https://www.facebook.com/share/17kx2XH1wQ/'
     };
 
@@ -2354,6 +2586,192 @@ document.addEventListener('DOMContentLoaded', () => {
       showCmsToast(payload.enabled ? 'Event Pop-up Poster is now LIVE!' : 'Event Pop-up Poster disabled successfully.', 'success');
     } catch (err) {
       showCmsToast('Failed to save pop-up poster settings', 'error');
+    }
+  });
+
+  // 14. Test Page Configuration & Question Bank Editor
+  let testCardsState = [];
+  let adminQuestionBank = {};
+
+  function hydrateTestsConfig(data) {
+    setVal('testCfgHeroTitle', data.hero_title || 'Student Diagnostic Center & Psychometric Assessment');
+    setVal('testCfgCircularHeading', data.circular_heading || 'Official Academy Circular to Students & Parents');
+    setVal('testCfgCircularBody', data.circular_body || '');
+    testCardsState = Array.isArray(data.cards) ? JSON.parse(JSON.stringify(data.cards)) : [];
+    renderTestCardsEditor();
+  }
+
+  function renderTestCardsEditor() {
+    const container = document.getElementById('testCardsEditorContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    testCardsState.forEach((c, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#f8fafc;';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-size:0.84rem; color:var(--royal-navy);">${escapeHtml((c.id || '').toUpperCase())}</strong>
+          <label style="font-size:0.76rem; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" class="tcfg-active" ${c.is_active !== false ? 'checked' : ''}> Active
+          </label>
+        </div>
+        <input type="text" class="tcfg-title form-input" value="${escapeHtml(c.title || '')}" placeholder="Card Title" style="font-size:0.82rem; margin-bottom:6px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+          <input type="text" class="tcfg-badge form-input" value="${escapeHtml(c.badge || '')}" placeholder="Badge" style="font-size:0.78rem;">
+          <input type="text" class="tcfg-duration form-input" value="${escapeHtml(c.duration || '')}" placeholder="Duration / Questions" style="font-size:0.78rem;">
+        </div>
+        <textarea class="tcfg-desc form-textarea" rows="2" style="font-size:0.78rem;">${escapeHtml(c.description || '')}</textarea>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById('saveTestsConfigBtn')?.addEventListener('click', async () => {
+    const cardEls = document.querySelectorAll('#testCardsEditorContainer > div');
+    const updatedCards = [];
+    cardEls.forEach((el, idx) => {
+      const orig = testCardsState[idx] || {};
+      updatedCards.push({
+        id: orig.id || ('tier_' + idx),
+        title: el.querySelector('.tcfg-title')?.value || '',
+        badge: el.querySelector('.tcfg-badge')?.value || '',
+        duration: el.querySelector('.tcfg-duration')?.value || '',
+        description: el.querySelector('.tcfg-desc')?.value || '',
+        is_active: el.querySelector('.tcfg-active')?.checked ?? true,
+      });
+    });
+    const payload = {
+      hero_title: getVal('testCfgHeroTitle'),
+      hero_subtitle: currentCms?.tests_config?.hero_subtitle || '',
+      circular_heading: getVal('testCfgCircularHeading'),
+      circular_body: getVal('testCfgCircularBody'),
+      circular_quote: currentCms?.tests_config?.circular_quote || 'शुरुआत strong करो — और इस बार Finish भी करो।',
+      cards: updatedCards,
+    };
+    const res = await fetch('/api/admin/cms/section/tests_config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      currentCms.tests_config = payload;
+      showCmsToast('Test page circular & track cards saved live!', 'success');
+    } else {
+      showCmsToast('Failed saving test settings', 'error');
+    }
+  });
+
+  async function loadAdminQuestionBank() {
+    try {
+      const res = await fetch('/api/admin/assessment-bank');
+      if (!res.ok) return;
+      const data = await res.json();
+      adminQuestionBank = data.bank || {};
+      renderQuestionBankEditor();
+    } catch (_) {}
+  }
+
+  function renderQuestionBankEditor() {
+    const sel = document.getElementById('adminTestBankTierSelect');
+    const listEl = document.getElementById('adminQuestionBankList');
+    if (!sel || !listEl) return;
+    const tKey = sel.value || 'swot5';
+    const tierObj = adminQuestionBank[tKey] || { title: tKey, sections: [], questions: [] };
+    const qs = tierObj.questions || [];
+    listEl.innerHTML = '';
+    if (!qs.length) {
+      listEl.innerHTML = '<div style="font-size:0.84rem; color:#64748b;">No questions yet. Click + Add Question to add one.</div>';
+      return;
+    }
+    qs.forEach((q, qIdx) => {
+      const box = document.createElement('div');
+      box.className = 'qbank-edit-item';
+      box.style.cssText = 'background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;';
+      const optsHtml = (q.options || []).map((opt, oIdx) => `
+        <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
+          <input type="text" class="qb-opt-text form-input" data-oidx="${oIdx}" value="${escapeHtml(opt.text || opt.label || '')}" style="font-size:0.8rem; padding:5px 8px;">
+        </div>
+      `).join('');
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <strong style="font-size:0.8rem; color:var(--royal-navy);">Q${qIdx + 1} (${escapeHtml(q.id || '')})</strong>
+          <button type="button" class="qb-del-btn" style="background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; padding:3px 8px; font-size:0.74rem; font-weight:700; cursor:pointer;">Remove</button>
+        </div>
+        <input type="text" class="qb-q-prompt form-input" value="${escapeHtml(q.question || '')}" style="font-weight:700; font-size:0.84rem; margin-bottom:6px;">
+        <div>${optsHtml}</div>
+      `;
+      box.querySelector('.qb-del-btn').addEventListener('click', () => {
+        qs.splice(qIdx, 1);
+        qs.forEach((item, n) => { item.number = n + 1; });
+        renderQuestionBankEditor();
+      });
+      listEl.appendChild(box);
+    });
+  }
+
+  function syncQuestionBankFromDom() {
+    const sel = document.getElementById('adminTestBankTierSelect');
+    const listEl = document.getElementById('adminQuestionBankList');
+    if (!sel || !listEl) return;
+    const tKey = sel.value || 'swot5';
+    const tierObj = adminQuestionBank[tKey];
+    if (!tierObj) return;
+    const domBoxes = listEl.querySelectorAll('.qbank-edit-item');
+    domBoxes.forEach((box, idx) => {
+      const q = tierObj.questions[idx];
+      if (!q) return;
+      q.question = box.querySelector('.qb-q-prompt')?.value || q.question;
+      box.querySelectorAll('.qb-opt-text').forEach(inp => {
+        const oIdx = Number(inp.getAttribute('data-oidx'));
+        if (q.options && q.options[oIdx]) {
+          q.options[oIdx].text = inp.value;
+          q.options[oIdx].label = inp.value;
+        }
+      });
+    });
+  }
+
+  document.getElementById('adminTestBankTierSelect')?.addEventListener('change', renderQuestionBankEditor);
+
+  document.getElementById('addQuestionRowBtn')?.addEventListener('click', () => {
+    syncQuestionBankFromDom();
+    const tKey = document.getElementById('adminTestBankTierSelect')?.value || 'swot5';
+    if (!adminQuestionBank[tKey]) adminQuestionBank[tKey] = { title: tKey, sections: [], questions: [] };
+    const qs = adminQuestionBank[tKey].questions;
+    const num = qs.length + 1;
+    qs.push({
+      id: `${tKey[0]}${Date.now().toString().slice(-4)}_${num}`,
+      number: num,
+      section_id: (adminQuestionBank[tKey].sections?.[0]?.id) || 'general',
+      section: (adminQuestionBank[tKey].sections?.[0]?.title) || 'GENERAL ASSESSMENT',
+      domain: 'execution_habits',
+      question: `New diagnostic question #${num}`,
+      options: [
+        { text: 'A. Strongly Agree / Consistent Daily Habit', score: 92, idea: 88, comp: 90 },
+        { text: 'B. Sometimes / Moderate Follow-Through', score: 68, idea: 82, comp: 64 },
+        { text: 'C. Rarely / High Distraction Risk', score: 38, idea: 74, comp: 34 },
+        { text: 'D. Needs Immediate Structured Guidance', score: 22, idea: 60, comp: 20 },
+      ]
+    });
+    renderQuestionBankEditor();
+  });
+
+  document.getElementById('saveQuestionBankBtn')?.addEventListener('click', async () => {
+    syncQuestionBankFromDom();
+    const tKey = document.getElementById('adminTestBankTierSelect')?.value || 'swot5';
+    const tierObj = adminQuestionBank[tKey];
+    if (!tierObj) return;
+    const res = await fetch(`/api/admin/assessment-bank/${tKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(tierObj),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      adminQuestionBank[tKey] = data.data || tierObj;
+      showCmsToast(data.message || `Saved ${tKey.toUpperCase()} test questions live!`, 'success');
+    } else {
+      showCmsToast(data.detail || 'Could not save test questions', 'error');
     }
   });
 

@@ -58,114 +58,304 @@
     margin-left: 4px;
   }
 
-  /* PAGE 1: COVER */
-  .cover-left {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 147mm;
+  /* PAGE 1: DYNAMIC STITCH EDITORIAL COVER (58% / 42% SPLIT) */
+  .cover-sheet {
+    width: 210mm;
     height: 297mm;
+    display: grid;
+    grid-template-columns: 58% 42%;
     background: #ffffff;
-    padding: 18mm 14mm 18mm 18mm;
+    overflow: hidden;
+    position: relative;
+  }
+  .cover-left-panel {
+    background: #ffffff;
+    padding: 15mm 12mm 14mm 15mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    position: relative;
   }
-
-  .cover-right {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 63mm;
-    height: 297mm;
-    background: #2e4d8f;
+  .cover-crest-header {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .cover-crest-mark {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    padding: 0 10mm;
-    color: #ffffff;
+    border: 1.5px solid #0f172a;
+    background: #ffffff;
+    padding: 4px;
+    position: relative;
   }
-
-  .cover-logo-box {
-    margin-bottom: 25px;
+  .cover-crest-mark::after {
+    content: '';
+    position: absolute;
+    inset: 2.5px;
+    border: 1px solid #c9a227;
+    pointer-events: none;
   }
-  .cover-logo-img {
-    height: 72px;
-    width: auto;
+  .cover-crest-mark img {
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
   }
-
-  .cover-title-main {
-    font-size: 27pt;
+  .cover-inst-name {
+    font-size: 10.5pt;
     font-weight: 800;
-    color: #1b2d6b;
-    line-height: 1.15;
-    letter-spacing: 0.5px;
+    letter-spacing: 2px;
     text-transform: uppercase;
-    margin-bottom: 8px;
+    color: #0f172a;
+    line-height: 1.2;
   }
-
-  .cover-title-sub {
-    font-size: 11pt;
-    font-weight: 700;
-    color: #c8a532;
-    letter-spacing: 1px;
+  .cover-inst-sub {
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
-    margin-bottom: 30px;
-    line-height: 1.3;
+    color: #475569;
+    margin-top: 2px;
   }
-
-  .cover-intro-text {
-    font-size: 9.5pt;
-    line-height: 1.6;
-    color: #444444;
-    font-style: italic;
-    border-left: 3px solid #c8a532;
-    padding-left: 12px;
+  .cover-gold-bar {
+    width: 48px;
+    height: 3px;
+    background: linear-gradient(90deg, #c9a227 0%, #e5c96b 100%);
+    margin-top: 14px;
+  }
+  .cover-editorial-main {
+    margin-top: 18mm;
     margin-bottom: auto;
   }
-
-  .cover-assessor-box {
-    margin-top: 40px;
-    border-top: 1px solid #e0e0e0;
-    padding-top: 12px;
+  .cover-role-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .cover-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 7.8pt;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .cover-role-pill.emerald {
+    background: #064e3b;
+  }
+  .cover-role-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #c9a227;
+  }
+  .cover-role-alt {
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #64748b;
+    padding: 4px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+  }
+  .cover-title-editorial {
+    font-size: 22.5pt;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #0f172a;
+    margin-bottom: 20px;
+  }
+  .cover-quote-callout {
+    border-left: 3px solid #c9a227;
+    padding: 4px 0 4px 14px;
+  }
+  .cover-quote-callout p {
+    font-family: 'Merriweather', Georgia, serif;
+    font-style: italic;
+    font-size: 9.6pt;
+    line-height: 1.6;
+    color: #475569;
+  }
+  .cover-assessor-footer {
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .cover-sig-line {
+    width: 130px;
+    height: 1px;
+    background: #0f172a;
+    margin-bottom: 5px;
   }
   .cover-assessor-name {
-    font-size: 11pt;
-    font-weight: 700;
-    color: #1b2d6b;
-    margin-bottom: 3px;
+    font-size: 9.5pt;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #0f172a;
   }
   .cover-assessor-creds {
-    font-size: 8pt;
-    font-weight: 700;
-    color: #1b2d6b;
-    letter-spacing: 0.5px;
-    line-height: 1.4;
+    font-size: 7.8pt;
+    font-weight: 500;
+    color: #475569;
+    margin-top: 2px;
   }
-
+  .cover-edition-tag {
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #c9a227;
+  }
+  .cover-right-panel {
+    background: linear-gradient(165deg, #0f172a 0%, #14224a 48%, #1b2d6b 100%);
+    border-left: 3px solid #c9a227;
+    padding: 15mm 10mm 14mm 10mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    color: #ffffff;
+    overflow: hidden;
+  }
+  .cover-right-panel.emerald-theme {
+    background: linear-gradient(165deg, #071921 0%, #0b3b36 48%, #065f46 100%);
+  }
+  .cover-right-panel::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 220px;
+    height: 220px;
+    border: 1px solid rgba(201, 162, 39, 0.18);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .cover-right-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -95px;
+    left: -70px;
+    width: 190px;
+    height: 190px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .cover-report-id {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border: 1px solid rgba(201, 162, 39, 0.35);
+    background: rgba(15, 23, 42, 0.45);
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #e5c96b;
+  }
+  .cover-eval-date {
+    font-size: 7.8pt;
+    font-weight: 500;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 6px;
+  }
+  .cover-prepared-label {
+    font-size: 7.2pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #c9a227;
+    margin-bottom: 10px;
+  }
   .cover-right-student {
     font-family: 'Merriweather', serif;
-    font-size: 24pt;
+    font-size: 22pt;
     font-style: italic;
     color: #ffffff;
     line-height: 1.2;
     margin-bottom: 12px;
   }
+  .cover-candidate-divider {
+    width: 30px;
+    height: 1.5px;
+    background: #c9a227;
+    margin-bottom: 12px;
+  }
   .cover-right-report-title {
-    font-size: 12pt;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: #ffffff;
-    line-height: 1.3;
+    font-size: 9.2pt;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.45;
     text-transform: uppercase;
   }
+  .cover-candidate-org {
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+  .cover-watermark-footer {
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 10px;
+  }
 
-  /* INNER PAGES (2 - 8) */
+  /* INNER PAGES (2 - 6) */
   .inner-container {
-    padding: 16mm 18mm 18mm 18mm;
+    padding: 13mm 16mm 18mm 16mm;
     height: 100%;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .dense-fill-space {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .career-grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .career-path-box {
+    border: 1px solid #d4dcf0;
+    border-left: 3.5px solid #1b2d6b;
+    background: #ffffff;
+    padding: 8px 11px;
+    border-radius: 3px;
+  }
+  .career-path-box.high-fit {
+    border-left-color: #15803d;
+    background: #f8fdf9;
   }
 
   /* Section Header Banners */
@@ -711,36 +901,89 @@
 </head>
 <body>
 
-  <!-- ==================== PAGE 1: COVER ==================== -->
+{% set is_biz = (report.student.assessment_type == 'business') %}
+{% set is_college = (report.student.assessment_type == 'college') %}
+  <!-- ==================== PAGE 1: DYNAMIC STITCH EDITORIAL COVER ==================== -->
   <div class="page">
-    <div class="cover-left">
-      <div class="cover-logo-box">
-        <img class="cover-logo-img" src="data:image/png;base64,{{ logo_base64 }}" alt="Dodia Academy Logo">
-      </div>
+    <div class="cover-sheet">
+      <div class="cover-left-panel">
+        <div>
+          <div class="cover-crest-header">
+            <div class="cover-crest-mark">
+              {% if logo_base64 %}
+              <img src="data:image/png;base64,{{ logo_base64 }}" alt="Logo">
+              {% else %}
+              <span style="font-weight:800; color:#0f172a; font-size:12pt;">DA</span>
+              {% endif %}
+            </div>
+            <div>
+              <div class="cover-inst-name">{{ (brand.institution_name if brand and brand.institution_name else 'DODIA ACADEMY OF EDUCATION') | upper }}</div>
+              <div class="cover-inst-sub">{{ report.student.cover_subtitle or ('Universal Psychometric & Executive Diagnostic' if is_biz else 'Psychometric Behavioural & Career Diagnostic') }}</div>
+            </div>
+          </div>
+          <div class="cover-gold-bar"></div>
+        </div>
 
-      <div>
-        <div class="cover-title-main">DODIA ACADEMY OF EDUCATION</div>
-        <div class="cover-title-sub">STUDENTS PERSONALITY, BEHAVIOUR AND CAREER ANALYSIS</div>
-        <div class="cover-intro-text">
-          This report provides a clear analysis of the student's personality, behavior, and career inclination 
-          based on psychometric responses. It highlights key strengths, weaknesses, and patterns affecting 
-          performance along with practical guidance for improvement and better decision-making.
+        <div class="cover-editorial-main">
+          <div class="cover-role-pill-row">
+            <span class="cover-role-pill {% if is_biz %}emerald{% endif %}">
+              <span class="cover-role-dot"></span>
+              {{ report.student.role_badge or ('Business & Executive' if is_biz else ('Junior & Senior College' if is_college else ('Junior Foundation' if report.student.assessment_type == 'junior' else 'Student Diagnostic'))) }}
+            </span>
+            <span class="cover-role-alt">{{ report.student.student_class }}</span>
+          </div>
+
+          <h1 class="cover-title-editorial">
+            {% if is_biz %}
+            Universal Behavioural, Career &amp; Business Analysis
+            {% elif is_college %}
+            College Readiness, Stream &amp; Career Pathway Analysis
+            {% else %}
+            Students Personality, Behaviour &amp; Career Analysis
+            {% endif %}
+          </h1>
+
+          <blockquote class="cover-quote-callout">
+            <p>
+              {% if is_biz %}
+              "Delivering decisive clarity on core executive strengths, operational blind-spots, cashflow and delegation habits, and the top 6 recommended business sectors and career paths aligned for sustained leadership."
+              {% else %}
+              "This report provides a clear scientific analysis of personality, study execution habits, blind-spot risks, and top 5+ matched career pathways with practical 30-day implementation milestones."
+              {% endif %}
+            </p>
+          </blockquote>
+        </div>
+
+        <div class="cover-assessor-footer">
+          <div>
+            <div class="cover-sig-line"></div>
+            <div class="cover-assessor-name">{{ brand.display_name if brand and brand.display_name else report.student.assessor_name }}</div>
+            <div class="cover-assessor-creds">{{ brand.single_qualification if brand and brand.single_qualification else 'CFA (USA)' }} &middot; Founder &amp; Chief Assessor</div>
+          </div>
+          <span class="cover-edition-tag">A4 Dossier Edition</span>
         </div>
       </div>
 
-      <div class="cover-assessor-box">
-        <div class="cover-assessor-name">{{ report.student.assessor_name }}</div>
-        <div class="cover-assessor-creds">{{ report.student.assessor_title }}</div>
+      <div class="cover-right-panel {% if is_biz %}emerald-theme{% endif %}">
+        <div>
+          <div class="cover-report-id">ID: {{ report.student.report_id or 'DA-2026-DX' }}</div>
+          <div class="cover-eval-date">Evaluation: {{ report.student.assessment_date }}</div>
+        </div>
+
+        <div>
+          <div class="cover-prepared-label">Prepared Exclusively For</div>
+          <div class="cover-right-student">{{ report.student.name }}</div>
+          <div class="cover-candidate-divider"></div>
+          <div class="cover-right-report-title">{{ report.student.role_badge or report.student.student_class }}</div>
+          {% if report.student.organization_name %}
+          <div class="cover-candidate-org">{{ report.student.organization_name }}</div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="cover-watermark-footer">Confidential Executive Dossier &middot; 1</div>
+        </div>
       </div>
-    </div>
-
-    <div class="cover-right">
-      <div class="cover-right-student">{{ report.student.name }}'s</div>
-      <div class="cover-right-report-title">PSYCHOMETRIC<br>TEST REPORT</div>
-    </div>
-
-    <div class="page-footer">
-      <div>PSYCHOMETRIC ASSESSMENT · {{ report.student.name.upper() }} · {{ report.student.student_class.upper() }} · CONFIDENTIAL<span class="gold">1</span></div>
     </div>
   </div>
 
@@ -748,16 +991,16 @@
   <div class="page">
     <div class="inner-container">
       <div class="student-header-title">{{ report.student.name }}</div>
-      <div class="student-header-subtitle">{{ report.student.student_class }} · Career &amp; Personality Profile</div>
+      <div class="student-header-subtitle">{{ report.student.student_class }} · {{ 'Universal Executive & Career Profile' if is_biz else 'Career & Personality Profile' }}</div>
 
       <div class="stat-grid-4">
         <div class="stat-card">
           <div class="stat-card-val">{{ report.student.academic_score }}</div>
-          <div class="stat-card-lbl">Academic</div>
+          <div class="stat-card-lbl">{{ 'Strategic Index' if is_biz else 'Academic' }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-val">Class</div>
-          <div class="stat-card-lbl">{{ report.student.student_class.replace('Class ', '').replace('th Standard', '') }}</div>
+          <div class="stat-card-val" style="font-size: 13pt;">{{ (report.student.role_badge.split('&')[0].strip() if report.student.role_badge else 'Class') if is_biz else 'Class' }}</div>
+          <div class="stat-card-lbl">{{ report.student.student_class if is_biz else report.student.student_class.replace('Class ', '').replace('th Standard', '') }}</div>
         </div>
         <div class="stat-card potential">
           <div class="stat-card-val">{{ report.potential_rating }}</div>
@@ -765,24 +1008,24 @@
         </div>
         <div class="stat-card risk">
           <div class="stat-card-val">⚠ {{ report.consistency_risk }}</div>
-          <div class="stat-card-lbl">Consistency Risk</div>
+          <div class="stat-card-lbl">{{ 'Execution Risk' if is_biz else 'Consistency Risk' }}</div>
         </div>
       </div>
 
       <div class="tagline-callout">"{{ report.header_tagline }}"</div>
 
-      <div class="section-banner-navy first">01 / 10 Student Overview</div>
+      <div class="section-banner-navy first">{{ '01 / 10 Executive & Situation Overview' if is_biz else '01 / 10 Student Overview' }}</div>
       <table class="data-table">
         <tr>
-          <td class="label-cell">Class</td>
-          <td class="val-cell">{{ report.student.student_class }}</td>
+          <td class="label-cell">{{ 'Segment / Role' if is_biz else 'Class' }}</td>
+          <td class="val-cell">{{ report.student.student_class }}{% if report.student.organization_name %} ({{ report.student.organization_name }}){% endif %}</td>
         </tr>
         <tr>
-          <td class="label-cell">Academic Score</td>
-          <td class="val-cell"><strong>{{ report.student.academic_score }}</strong> — Good performer, but well below real potential</td>
+          <td class="label-cell">{{ 'Analytical & Readiness' if is_biz else 'Academic Score' }}</td>
+          <td class="val-cell"><strong>{{ report.student.academic_score }}</strong> — {{ 'Measured across Business Health, Risk & Resource Indexes' if is_biz else 'Measured cognitive alignment vs daily execution consistency' }}</td>
         </tr>
         <tr>
-          <td class="label-cell">Primary Learning Style</td>
+          <td class="label-cell">{{ 'Operating & Work Style' if is_biz else 'Primary Learning Style' }}</td>
           <td class="val-cell">{{ report.learning_style }}</td>
         </tr>
         <tr>
@@ -881,70 +1124,60 @@
     </div>
   </div>
 
-  <!-- ==================== PAGE 3: DEEP MINDSET & COGNITIVE PROFILE ==================== -->
+  <!-- ==================== PAGE 3: SWOT STRENGTHS & RISK RADAR (FULL A4 DENSE) ==================== -->
   <div class="page">
     <div class="inner-container">
-      <div class="section-banner-navy first">Cognitive Architecture &amp; Psychological Triggers</div>
-      
-      <div class="quote-box-blue" style="margin-top: 14px; margin-bottom: 18px;">
-        <div class="quote-box-title">Deep Mindset Insight: Result-Oriented Validation vs Intrinsic Mastery</div>
-        <div class="quote-box-hindi">जब आत्म-विश्वास सिर्फ परीक्षा के अंकों पर निर्भर करता है, तब कठिन प्रश्नों से बचने की स्वाभाविक प्रवृत्ति जन्म लेती है।</div>
-        <div class="quote-box-quote">Internal Core Belief: "{{ report.internal_dialogue }}"</div>
-      </div>
+      <div class="dense-fill-space">
+        <div class="section-banner-navy first" style="margin-bottom: 6px;">03 / 10 Core Strengths — Psychometric Capabilities</div>
+        <table class="strengths-table" style="margin-bottom: 4px;">
+          {% for s in report.strengths[:6] %}
+          <tr>
+            <td style="width: 13%; padding: 6px 8px;"><div class="s-badge">{{ s.code }}</div></td>
+            <td style="width: 67%; padding: 6px 8px;">
+              <div class="s-title">{{ s.title }}</div>
+              <div class="s-desc">{{ s.description }}</div>
+            </td>
+            <td style="width: 20%; text-align: right; padding: 6px 8px;">
+              {% if s.tag == 'KEY STRENGTH' or s.tag == 'DOMINANT TALENT' or s.tag == 'TOP ARENA' %}
+              <span class="pill-key-strength">● {{ s.tag }}</span>
+              {% else %}
+              <span class="pill-rare-trait">● {{ s.tag }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
 
-      <div class="two-col-grid" style="margin-bottom: 18px;">
-        <div class="col-card">
-          <div class="col-card-title">The Cognitive Retention Cycle</div>
-          <p style="font-size: 9pt; color: #444; line-height: 1.5; margin-bottom: 8px;">
-            {{ report.student.name }} possesses high analytical grasp ({{ report.performance.analytical_thinking }}%). Conceptual absorption is fast during auditory lectures and guided discussions. However, without immediate self-driven consolidation, memory retention drops sharply after 48 hours.
-          </p>
-          <ul class="custom-bullets">
-            <li><strong>Lecture Grasp:</strong> 85% immediate understanding during live teaching</li>
-            <li><strong>Unprompted Revision:</strong> Under 30% execution rate without supervision</li>
-            <li><strong>Retention Degradation:</strong> Concepts become blurred before examinations</li>
-          </ul>
+        <div>
+          <div class="section-banner-navy" style="margin-top: 2px; margin-bottom: 4px;">04 / 10 Priority Risk Radar — Areas Requiring Discipline</div>
+          <div class="risk-alert-subtext" style="margin-bottom: 6px;">⚠ {{ 'Candid executive diagnosis — fix system bottlenecks first to unlock scalable ROI:' if is_biz else 'Honest clinical observation for parents and mentors — address early to convert potential into consistent marks:' }}</div>
+          <table class="risk-table" style="margin-bottom: 0;">
+            {% for r in report.risks[:5] %}
+            <tr>
+              <td style="width: 13%; padding: 6px 8px;"><div class="r-badge">{{ r.code }}</div></td>
+              <td style="width: 67%; padding: 6px 8px;">
+                <div class="r-title">{{ r.title }}</div>
+                <div class="r-desc">{{ r.description }}</div>
+              </td>
+              <td style="width: 20%; text-align: right; padding: 6px 8px;">
+                {% if 'HIGH' in r.severity %}
+                <span class="pill-high-risk">🔴 {{ r.severity }}</span>
+                {% else %}
+                <span class="pill-med-risk">🟡 {{ r.severity }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </table>
         </div>
 
-        <div class="col-card">
-          <div class="col-card-title">Unspoken Pressures &amp; Family Environment</div>
-          <p style="font-size: 9pt; color: #444; line-height: 1.5; margin-bottom: 8px;">
-            Coming from a respected family background ({{ report.student.father_occupation or 'Well-educated family' }}), the student carries high internal expectations. While family pressure may not be vocalized, the implicit fear of underperforming leads to hesitation and premature disengagement.
-          </p>
-          <ul class="custom-bullets">
-            <li>Fear of comparison with high-achieving peers or relatives</li>
-            <li>Prefers avoiding a task over attempting and failing publicly</li>
-            <li>Needs explicit permission to make mistakes as learning milestones</li>
-          </ul>
+        <div class="quote-box-blue" style="margin-bottom: 0; padding: 9px 12px;">
+          <div class="quote-box-title" style="font-size: 9.6pt; margin-bottom: 3px;">Diagnostic SWOT Balance — Strengths vs Execution Guardrails</div>
+          <div style="font-size: 8.5pt; color: #1b2d6b; line-height: 1.45;">
+            Analytical aptitude scores <strong>{{ report.performance.analytical_thinking }}%</strong> against <strong>{{ report.performance.consistency }}%</strong> routine consistency and <strong>{{ report.behaviour.task_completion }}%</strong> completion. Reinforce <em>daily structured follow-through</em> to eliminate uncaptured potential.
+          </div>
         </div>
       </div>
-
-      <div class="section-banner-navy">Key Intervention Roadmap for Parents &amp; Teachers</div>
-      <table class="data-table" style="margin-top: 10px;">
-        <thead>
-          <tr>
-            <th>Observation Area</th>
-            <th>Current Subconscious Reaction</th>
-            <th>Recommended Mentorship Response</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Challenging Homework</strong></td>
-            <td>Stops after 5–10 mins; assumes "I don't have interest"</td>
-            <td>Normalize being stuck. Praise the 15-minute struggle rather than quick correct answers.</td>
-          </tr>
-          <tr>
-            <td><strong>Academic Score Drops</strong></td>
-            <td>Loss of confidence; emotional withdrawal from study routine</td>
-            <td>Separate self-worth from percentage marks. Focus on error logs and systematic retries.</td>
-          </tr>
-          <tr>
-            <td><strong>New Subject Introductions</strong></td>
-            <td>High initial burst of enthusiasm that fades quickly</td>
-            <td>Establish small daily micro-goals (20 mins) with zero tolerance for zero-work days.</td>
-          </tr>
-        </tbody>
-      </table>
     </div>
 
     <div class="page-footer">
@@ -952,29 +1185,136 @@
     </div>
   </div>
 
-  <!-- ==================== PAGE 4: TOP 7 STRENGTHS ==================== -->
+  <!-- ==================== PAGE 4: COGNITIVE ARCHITECTURE, EXECUTION FUNNEL & RED FLAGS ==================== -->
   <div class="page">
     <div class="inner-container">
-      <div class="section-banner-navy first">03 / 10 Strengths — Top 7</div>
+      <div class="dense-fill-space">
+        <div class="section-banner-navy first" style="margin-bottom: 0;">Cognitive Architecture &amp; 05 / 10 Execution Funnel</div>
 
-      <table class="strengths-table">
-        {% for s in report.strengths %}
-        <tr>
-          <td style="width: 14%;"><div class="s-badge">{{ s.code }}</div></td>
-          <td style="width: 66%;">
-            <div class="s-title">{{ s.title }}</div>
-            <div class="s-desc">{{ s.description }}</div>
-          </td>
-          <td style="width: 20%; text-align: right;">
-            {% if s.tag == 'KEY STRENGTH' %}
-            <span class="pill-key-strength">● KEY STRENGTH</span>
-            {% else %}
-            <span class="pill-rare-trait">● RARE TRAIT</span>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </table>
+        <div class="two-col-grid" style="margin-bottom: 0;">
+          <div class="col-card" style="padding: 11px;">
+            <div class="col-card-title" style="font-size: 9.8pt; margin-bottom: 6px;">{{ 'Strategic & Cashflow Clarity' if is_biz else 'Cognitive Retention Cycle' }}</div>
+            <p style="font-size: 8.6pt; color: #444; line-height: 1.45; margin-bottom: 7px;">
+              {% if is_biz %}
+              {{ report.student.name }} scores <strong>{{ report.performance.analytical_thinking }}%</strong> on commercial problem-solving and <strong>{{ report.performance.discipline }}%</strong> on systematic process execution.
+              {% else %}
+              {{ report.student.name }} shows <strong>{{ report.performance.analytical_thinking }}%</strong> analytical grasp. Live comprehension is quick, while 24-hour active revision locks memory before exams.
+              {% endif %}
+            </p>
+            <ul class="custom-bullets" style="font-size: 8.4pt;">
+              {% if is_biz %}
+              <li><strong>Decision Speed:</strong> Strong strategic synthesis &amp; market intuition</li>
+              <li><strong>Scale Protocol:</strong> Convert intuition into weekly scorecard &amp; SOPs</li>
+              {% else %}
+              <li><strong>Immediate Grasp:</strong> Absorbs conceptual logic cleanly</li>
+              <li><strong>Retention Protocol:</strong> Requires same-evening recall review</li>
+              {% endif %}
+            </ul>
+          </div>
+
+          <div class="col-card" style="padding: 11px;">
+            <div class="col-card-title" style="font-size: 9.8pt; margin-bottom: 6px;">{{ 'Delegation & Pressure Hygiene' if is_biz else 'Family Pressure & Focus Hygiene' }}</div>
+            <p style="font-size: 8.6pt; color: #444; line-height: 1.45; margin-bottom: 7px;">
+              {% if is_biz %}
+              Current context ({{ report.student.father_occupation or 'Operating Profile' }}) demands separating strategic leadership from daily firefighting.
+              {% else %}
+              Household background ({{ report.student.father_occupation or 'Supportive household' }}) fosters high aspirations. Mistakes must feel safe so curiosity stays fearless.
+              {% endif %}
+            </p>
+            <ul class="custom-bullets" style="font-size: 8.4pt;">
+              {% if is_biz %}
+              <li>Replace ad-hoc firefighting with a weekly team review rhythm</li>
+              <li>Maintain a protected 90-minute daily deep-work block</li>
+              {% else %}
+              <li>Avoid comparing scores across cousins or peers</li>
+              <li>Keep smartphone physically outside study room for 45 mins</li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-card" style="margin-bottom: 0; padding: 12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <span style="font-size:10pt; font-weight:800; color:#1b2d6b;">05 / 10 Idea-to-Completion Attrition Pipeline</span>
+            <span style="font-size:8.6pt; font-weight:800; color:#c0392b;">Execution Gap: {{ (report.execution_funnel.idea_generation - report.execution_funnel.task_completion_rate) | abs }}%</span>
+          </div>
+          <div class="funnel-row" style="margin-bottom:7px;">
+            <div class="funnel-label">Idea Generation</div>
+            <div class="funnel-bar-box"><div class="funnel-bar-inner fill-green" style="width: {{ report.execution_funnel.idea_generation }}%;"></div></div>
+            <div class="funnel-val">{{ report.execution_funnel.idea_generation }}%</div>
+          </div>
+          <div class="funnel-row" style="margin-bottom:7px;">
+            <div class="funnel-label">Planning &amp; Strategy</div>
+            <div class="funnel-bar-box"><div class="funnel-bar-inner fill-blue" style="width: {{ report.execution_funnel.planning_strategy }}%;"></div></div>
+            <div class="funnel-val">{{ report.execution_funnel.planning_strategy }}%</div>
+          </div>
+          <div class="funnel-row" style="margin-bottom:7px;">
+            <div class="funnel-label">Initial Execution</div>
+            <div class="funnel-bar-box"><div class="funnel-bar-inner fill-blue" style="width: {{ report.execution_funnel.initial_execution }}%;"></div></div>
+            <div class="funnel-val">{{ report.execution_funnel.initial_execution }}%</div>
+          </div>
+          <div class="funnel-row" style="margin-bottom:7px;">
+            <div class="funnel-label">Mid-task Follow Through</div>
+            <div class="funnel-bar-box"><div class="funnel-bar-inner fill-red" style="width: {{ report.execution_funnel.mid_task_follow_through }}%;"></div></div>
+            <div class="funnel-val">{{ report.execution_funnel.mid_task_follow_through }}%</div>
+          </div>
+          <div class="funnel-row" style="margin-bottom:0;">
+            <div class="funnel-label">Task Completion Rate</div>
+            <div class="funnel-bar-box"><div class="funnel-bar-inner fill-red" style="width: {{ report.execution_funnel.task_completion_rate }}%;"></div></div>
+            <div class="funnel-val">{{ report.execution_funnel.task_completion_rate }}%</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-banner-navy" style="margin-top: 0; margin-bottom: 8px;">{{ '06 / 10 Critical Red Flags & Execution Guardrails' if is_biz else '06 / 10 Critical Red Flags & Parent Intervention' }}</div>
+          {% for rf in report.red_flags[:2] %}
+          <div class="red-flag-card {% if rf.severity == 'MEDIUM' %}medium{% endif %}" style="padding: 9px 11px; margin-bottom: 7px;">
+            <div class="rf-badge {% if rf.severity == 'HIGH' %}high{% else %}medium{% endif %}">
+              {% if rf.severity == 'HIGH' %}🔴 HIGH{% else %}🟡 MEDIUM{% endif %}
+            </div>
+            <div>
+              <div class="rf-title">{{ rf.title }}</div>
+              <div class="rf-desc">{{ rf.description }}</div>
+            </div>
+          </div>
+          {% endfor %}
+
+          <table class="data-table" style="margin-top: 6px; margin-bottom: 0; font-size: 8.5pt;">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Observation Area</th>
+                <th style="width: 36%;">Current Pattern</th>
+                <th>{{ 'Recommended Advisory Action' if is_biz else 'Recommended Mentor / Parent Action' }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if is_biz %}
+              <tr>
+                <td><strong>Delegation &amp; SOPs</strong></td>
+                <td>Relies heavily on personal supervision for quality</td>
+                <td>Write a 1-page repeatable checklist for the highest-frequency bottleneck</td>
+              </tr>
+              <tr>
+                <td><strong>Focus &amp; Capital Discipline</strong></td>
+                <td>Splits energy across competing initiatives</td>
+                <td>Ring-fence 90-day KPIs &amp; runway before expanding overhead</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td><strong>Difficult Homework</strong></td>
+                <td>Stops after 5–10 mins; assumes lack of interest</td>
+                <td>Praise 15 minutes of structured effort before checking hints</td>
+              </tr>
+              <tr>
+                <td><strong>New Subject Bursts</strong></td>
+                <td>Strong Day-1 energy that fades mid-chapter</td>
+                <td>Assign tiny daily completion blocks (20 mins) with zero zero-days</td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="page-footer">
@@ -982,30 +1322,59 @@
     </div>
   </div>
 
-  <!-- ==================== PAGE 5: RISK AREAS ==================== -->
+  <!-- ==================== PAGE 5: MINDSET SHIFTS & TOP 5+ CAREER PATHWAYS ==================== -->
   <div class="page">
     <div class="inner-container">
-      <div class="section-banner-navy first">04 / 10 Risk Areas — Most Important</div>
-      <div class="risk-alert-subtext">⚠ यह section sugar-coat नहीं है। यह honest observation है — parents और teachers दोनों के लिए:</div>
+      <div class="dense-fill-space">
+        <div>
+          <div class="section-banner-navy first" style="margin-bottom: 10px;">07 / 10 Required Mindset Shifts — Avoid vs Adopt</div>
+          <div>
+            {% for ms in report.mindset_shifts[:3] %}
+            <div class="mindset-row" style="margin-bottom: 8px;">
+              <div class="mindset-box avoid" style="padding: 9px 11px; font-size: 8.8pt;">
+                <span style="font-weight: 800; margin-right: 4px;">AVOID ✕</span> "{{ ms.avoid_quote }}"
+              </div>
+              <div class="mindset-arrow" style="font-size: 13pt;">&rarr;</div>
+              <div class="mindset-box adopt" style="padding: 9px 11px; font-size: 8.8pt;">
+                <span style="font-weight: 800; margin-right: 4px;">ADOPT ✓</span> "{{ ms.adopt_quote }}"
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
 
-      <table class="risk-table">
-        {% for r in report.risks %}
-        <tr>
-          <td style="width: 14%;"><div class="r-badge">{{ r.code }}</div></td>
-          <td style="width: 66%;">
-            <div class="r-title">{{ r.title }}</div>
-            <div class="r-desc">{{ r.description }}</div>
-          </td>
-          <td style="width: 20%; text-align: right;">
-            {% if 'HIGH' in r.severity %}
-            <span class="pill-high-risk">🔴 {{ r.severity }}</span>
-            {% else %}
-            <span class="pill-med-risk">🟡 {{ r.severity }}</span>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </table>
+        <div>
+          <div class="section-banner-navy" style="margin-top: 0; margin-bottom: 9px;">{{ '08 / 10 Top Recommended Business Sectors & Career Paths (Min 5)' if is_biz else '08 / 10 Top Recommended Career Paths (Minimum 5 Matched Options)' }}</div>
+          <div class="quote-box-blue" style="margin-bottom: 10px; padding: 9px 12px;">
+            <div style="font-size: 9pt; color: #1b2d6b; font-weight: 700;">
+              {{ report.career_inclination_summary }}
+            </div>
+          </div>
+
+          <div class="career-grid-2col" style="gap: 11px; margin-bottom: 0;">
+            {% for c in report.best_fit_careers[:6] %}
+            <div class="career-path-box {% if 'HIGH' in c.fit_level %}high-fit{% endif %}" style="padding: 11px 12px;">
+              <div class="ci-title" style="font-size: 9.2pt; margin-bottom: 4px; align-items: flex-start; gap: 6px;">
+                <span>#{{ loop.index }}. {{ c.title }}</span>
+                <span class="ci-fit-badge {% if 'HIGH' in c.fit_level %}high{% elif 'GOOD' in c.fit_level %}good{% else %}mod{% endif %}" style="flex-shrink:0;">{{ c.fit_level }}</span>
+              </div>
+              <div class="ci-sub" style="font-size: 8.2pt; line-height: 1.4;">{{ c.subtext }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="career-fit-card" style="height: auto; border-color: #f5b7b1; background: #fff9f9; padding: 11px 13px; margin-bottom: 0;">
+          <div style="font-size: 9.4pt; font-weight: 800; color: #c0392b; margin-bottom: 5px;">
+            CAREER &amp; SECTOR PATHS TO APPROACH CAUTIOUSLY (LOWER ALIGNMENT)
+          </div>
+          <ul class="custom-bullets" style="margin-top: 0; margin-bottom: 0; font-size: 8.5pt;">
+            {% for ns in report.not_suitable_careers %}
+            <li style="color: #555; margin-bottom: 4px;">✘ {{ ns }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
     </div>
 
     <div class="page-footer">
@@ -1013,192 +1382,76 @@
     </div>
   </div>
 
-  <!-- ==================== PAGE 6: WORK PATTERN & RED FLAGS ==================== -->
+  <!-- ==================== PAGE 6: ACTION PLAN & FINAL VERDICT ==================== -->
   <div class="page">
     <div class="inner-container">
-      <div class="section-banner-navy first">05 / 10 Work Pattern &amp; Execution Gap</div>
-      <div style="font-size: 10pt; font-weight: 700; color: #1b2d6b; margin-bottom: 12px;">
-        सबसे critical gap यहाँ है — Planning decent है, लेकिन Execution follow नहीं करती।
-      </div>
-
-      <div style="margin-bottom: 14px;">
-        <div class="funnel-row">
-          <div class="funnel-label">Idea Generation</div>
-          <div class="funnel-bar-box"><div class="funnel-bar-inner fill-green" style="width: {{ report.execution_funnel.idea_generation }}%;"></div></div>
-          <div class="funnel-val">{{ report.execution_funnel.idea_generation }}%</div>
-        </div>
-        <div class="funnel-row">
-          <div class="funnel-label">Planning &amp; Strategy</div>
-          <div class="funnel-bar-box"><div class="funnel-bar-inner fill-blue" style="width: {{ report.execution_funnel.planning_strategy }}%;"></div></div>
-          <div class="funnel-val">{{ report.execution_funnel.planning_strategy }}%</div>
-        </div>
-        <div class="funnel-row">
-          <div class="funnel-label">Initial Execution</div>
-          <div class="funnel-bar-box"><div class="funnel-bar-inner fill-blue" style="width: {{ report.execution_funnel.initial_execution }}%;"></div></div>
-          <div class="funnel-val">{{ report.execution_funnel.initial_execution }}%</div>
-        </div>
-        <div class="funnel-row">
-          <div class="funnel-label">Mid-task Follow Through</div>
-          <div class="funnel-bar-box"><div class="funnel-bar-inner fill-red" style="width: {{ report.execution_funnel.mid_task_follow_through }}%;"></div></div>
-          <div class="funnel-val">{{ report.execution_funnel.mid_task_follow_through }}%</div>
-        </div>
-        <div class="funnel-row">
-          <div class="funnel-label">Task Completion Rate</div>
-          <div class="funnel-bar-box"><div class="funnel-bar-inner fill-red" style="width: {{ report.execution_funnel.task_completion_rate }}%;"></div></div>
-          <div class="funnel-val">{{ report.execution_funnel.task_completion_rate }}%</div>
-        </div>
-      </div>
-
-      <div class="quote-box-blue" style="margin-bottom: 14px;">
-        <div class="quote-box-quote" style="color: #1b2d6b; font-size: 10.5pt; text-align: center;">
-          "{{ report.execution_quote }}"
-        </div>
-      </div>
-
-      <div class="section-banner-navy">06 / 10 Critical Red Flags</div>
-      {% for rf in report.red_flags %}
-      <div class="red-flag-card {% if rf.severity == 'MEDIUM' %}medium{% endif %}">
-        <div class="rf-badge {% if rf.severity == 'HIGH' %}high{% else %}medium{% endif %}">
-          {% if rf.severity == 'HIGH' %}🔴 HIGH{% else %}🟡 MEDIUM{% endif %}
-        </div>
+      <div class="dense-fill-space">
         <div>
-          <div class="rf-title">{{ rf.title }}</div>
-          <div class="rf-desc">{{ rf.description }}</div>
+          <div class="section-banner-navy first" style="margin-bottom: 8px;">09 / 10 Action Plan — Highly Practical 30-Day Calendar</div>
+          <table class="action-table" style="margin-bottom: 0;">
+            <thead>
+              <tr>
+                <th style="width: 14%;">Frequency</th>
+                <th style="width: 24%;">Focus Area</th>
+                <th style="width: 44%;">Action Steps</th>
+                <th style="width: 18%;">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ap in report.action_plan %}
+              <tr>
+                <td style="padding: 9px 8px;"><span class="freq-badge">{{ ap.frequency }}</span></td>
+                <td style="padding: 9px 8px;"><strong>{{ ap.focus_area }}</strong></td>
+                <td style="padding: 9px 8px;">{{ ap.action_steps }}</td>
+                <td style="padding: 9px 8px; color: #2e4d8f; font-weight: 600;">{{ ap.purpose }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="section-banner-navy" style="margin-top: 0; margin-bottom: 8px;">10 / 10 Final Verdict &amp; Personal Mentorship Letter</div>
+          <div class="quote-box-blue" style="margin-bottom: 9px; padding: 8px 12px; text-align: center;">
+            <div class="quote-box-quote" style="color: #1b2d6b; font-size: 9.6pt;">
+              "{{ report.final_verdict_quote }}"
+            </div>
+          </div>
+
+          <div class="verdict-grid" style="margin-bottom: 0;">
+            <div class="verdict-box no-imp" style="padding: 11px;">
+              <div class="verdict-box-title">🔴 IF NO IMPROVEMENT</div>
+              <ul style="list-style: none; padding-left: 0; font-size: 8.7pt; line-height: 1.45;">
+                {% for ni in report.if_no_improvement %}
+                <li style="margin-bottom: 4px;">— {{ ni }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            <div class="verdict-box corr" style="padding: 11px;">
+              <div class="verdict-box-title">✓ IF CORRECTED NOW</div>
+              <ul style="list-style: none; padding-left: 0; font-size: 8.7pt; line-height: 1.45;">
+                {% for cn in report.if_corrected_now %}
+                <li style="margin-bottom: 4px;">✔ {{ cn }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="letter-box" style="margin-bottom: 0; padding: 13px 15px;">
+          <div class="letter-head" style="margin-bottom: 6px;">{{ report.personal_letter_student_name }} — {{ 'Executive Advisory Note:' if is_biz else 'एक बात:' }}</div>
+          <div class="letter-body" style="font-size: 9.1pt; line-height: 1.55; margin-bottom: 7px;">{{ report.personal_letter_content }}</div>
+          <div class="letter-quote">"{{ report.personal_letter_signoff }}"</div>
+        </div>
+
+        <div class="signature-block" style="border-top: 1px solid #e2e8f0; padding-top: 8px;">
+          Assessed &amp; Reported by: <strong>{{ brand.display_name if brand and brand.display_name else report.student.assessor_name }}</strong> ({{ brand.single_qualification if brand and brand.single_qualification else 'CFA (USA)' }}) | {{ brand.institution_name if brand and brand.institution_name else 'Dodia Academy' }} | {{ report.student.assessment_date }}
         </div>
       </div>
-      {% endfor %}
     </div>
 
     <div class="page-footer">
       <div>PSYCHOMETRIC ASSESSMENT · {{ report.student.name.upper() }} · {{ report.student.student_class.upper() }} · CONFIDENTIAL<span class="gold">6</span></div>
-    </div>
-  </div>
-
-  <!-- ==================== PAGE 7: MINDSET SHIFTS & CAREER FIT ==================== -->
-  <div class="page">
-    <div class="inner-container">
-      <div class="section-banner-navy first">07 / 10 Required Mindset Shifts</div>
-
-      <div style="margin-bottom: 16px;">
-        {% for ms in report.mindset_shifts %}
-        <div class="mindset-row">
-          <div class="mindset-box avoid">
-            <span style="font-weight: 800; margin-right: 6px;">AVOID ✕</span> "{{ ms.avoid_quote }}"
-          </div>
-          <div class="mindset-arrow">→</div>
-          <div class="mindset-box adopt">
-            <span style="font-weight: 800; margin-right: 6px;">ADOPT ✓</span> "{{ ms.adopt_quote }}"
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="section-banner-navy">08 / 10 Career Inclination Analysis</div>
-      <div class="quote-box-blue" style="margin-bottom: 12px; padding: 8px 12px;">
-        <div style="font-size: 9.5pt; color: #1b2d6b; font-weight: 600;">
-          {{ report.career_inclination_summary }}
-        </div>
-      </div>
-
-      <div class="two-col-grid" style="margin-bottom: 0;">
-        <div class="career-fit-card">
-          <div style="font-size: 10.5pt; font-weight: 800; color: #1a6b3a; margin-bottom: 10px; border-bottom: 1.5px solid #1a6b3a; padding-bottom: 4px;">
-            BEST FIT CAREERS
-          </div>
-          {% for c in report.best_fit_careers %}
-          <div class="career-item">
-            <div class="ci-title">
-              <span>✔ {{ c.title }}</span>
-              <span class="ci-fit-badge {% if 'HIGH' in c.fit_level %}high{% elif 'GOOD' in c.fit_level %}good{% else %}mod{% endif %}">{{ c.fit_level }}</span>
-            </div>
-            <div class="ci-sub">{{ c.subtext }}</div>
-          </div>
-          {% endfor %}
-        </div>
-
-        <div class="career-fit-card">
-          <div style="font-size: 10.5pt; font-weight: 800; color: #c0392b; margin-bottom: 10px; border-bottom: 1.5px solid #c0392b; padding-bottom: 4px;">
-            NOT SUITABLE
-          </div>
-          <ul class="custom-bullets" style="margin-top: 6px;">
-            {% for ns in report.not_suitable_careers %}
-            <li style="color: #555; margin-bottom: 8px;">✘ {{ ns }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="page-footer">
-      <div>PSYCHOMETRIC ASSESSMENT · {{ report.student.name.upper() }} · {{ report.student.student_class.upper() }} · CONFIDENTIAL<span class="gold">7</span></div>
-    </div>
-  </div>
-
-  <!-- ==================== PAGE 8: ACTION PLAN & FINAL VERDICT ==================== -->
-  <div class="page">
-    <div class="inner-container">
-      <div class="section-banner-navy first">09 / 10 Action Plan — Highly Practical</div>
-
-      <table class="action-table">
-        <thead>
-          <tr>
-            <th style="width: 14%;">Frequency</th>
-            <th style="width: 24%;">Focus Area</th>
-            <th style="width: 44%;">Action Steps</th>
-            <th style="width: 18%;">Purpose</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for ap in report.action_plan %}
-          <tr>
-            <td><span class="freq-badge">{{ ap.frequency }}</span></td>
-            <td><strong>{{ ap.focus_area }}</strong></td>
-            <td>{{ ap.action_steps }}</td>
-            <td style="color: #2e4d8f; font-weight: 600;">{{ ap.purpose }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-
-      <div class="section-banner-navy" style="margin-top: 10px;">10 / 10 Final Verdict</div>
-      <div class="quote-box-blue" style="margin-bottom: 10px; padding: 6px 12px; text-align: center;">
-        <div class="quote-box-quote" style="color: #1b2d6b; font-size: 10pt;">
-          "{{ report.final_verdict_quote }}"
-        </div>
-      </div>
-
-      <div class="verdict-grid">
-        <div class="verdict-box no-imp">
-          <div class="verdict-box-title">🔴 IF NO IMPROVEMENT</div>
-          <ul style="list-style: none; padding-left: 0;">
-            {% for ni in report.if_no_improvement %}
-            <li>— {{ ni }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-        <div class="verdict-box corr">
-          <div class="verdict-box-title">✓ IF CORRECTED NOW</div>
-          <ul style="list-style: none; padding-left: 0;">
-            {% for cn in report.if_corrected_now %}
-            <li>✔ {{ cn }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      </div>
-
-      <div class="letter-box">
-        <div class="letter-head">{{ report.personal_letter_student_name }} — एक बात:</div>
-        <div class="letter-body">{{ report.personal_letter_content }}</div>
-        <div class="letter-quote">"{{ report.personal_letter_signoff }}"</div>
-      </div>
-
-      <div class="signature-block">
-        Assessed &amp; Reported by: {{ report.student.assessor_name }} | Dodia Academy of Education | {{ report.student.assessor_phone }} | {{ report.student.assessment_date }}
-      </div>
-    </div>
-
-    <div class="page-footer">
-      <div>PSYCHOMETRIC ASSESSMENT · {{ report.student.name.upper() }} · {{ report.student.student_class.upper() }} · CONFIDENTIAL<span class="gold">8</span></div>
     </div>
   </div>
 

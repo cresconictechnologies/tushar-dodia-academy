@@ -116,6 +116,42 @@ CAREER_LIBRARY: List[Dict] = [
         "key_exams": ["UPSC NDA / NA", "CDS / AFCAT", "SSB Interview", "NSNIS / B.P.Ed"],
         "thirty_day_habit": "Pair 35 minutes of morning physical discipline with a fixed 30-minute timed aptitude drill before dinner.",
     },
+    {
+        "slug": "commerce-chartered-accountancy",
+        "cluster_key": "Management & Leadership",
+        "title": "Chartered Accountancy (CA), CS, Actuarial & Cooperative Banking",
+        "stream_tag": "Commerce / Applied Math + Financial Governance",
+        "badge_color": "#0369a1",
+        "icon": "fa-landmark",
+        "summary": "Built for conscientious analysts who value financial discipline, statutory precision, taxation law, and institutional credit governance.",
+        "best_for": "High Discipline, Precision Focus, Long-Horizon Regulatory Mastery.",
+        "roles": [
+            "Chartered Accountant (CA) / Statutory Auditor",
+            "Company Secretary (CS) & Corporate Compliance Head",
+            "Actuarial Analyst (IAI / IFoA)",
+            "Cooperative & Commercial Bank Risk Officer",
+        ],
+        "key_exams": ["ICAI CA Foundation & Inter", "ICSI CS", "ACET (Actuarial)", "IBPS / RBI Grade B"],
+        "thirty_day_habit": "Maintain a daily 45-minute numeric & balance-sheet accuracy drill without calculator distraction.",
+    },
+    {
+        "slug": "ai-software-digital-economy",
+        "cluster_key": "Analytical & Tech",
+        "title": "AI Systems, Software Engineering & Cybersecurity Architecture",
+        "stream_tag": "PCM / Computer Science + Logical Thinking",
+        "badge_color": "#4338ca",
+        "icon": "fa-laptop-code",
+        "summary": "Suited for systems thinkers who enjoy debugging logic, building scalable applications, automating workflows, and securing digital infrastructure.",
+        "best_for": "Pattern Recognition, Deep Work Endurance, Iterative Self-Correction.",
+        "roles": [
+            "Full-Stack & Cloud Infrastructure Engineer",
+            "Applied AI / ML Engineer",
+            "Cybersecurity & Forensics Architect",
+            "FinTech Systems Developer",
+        ],
+        "key_exams": ["JEE Main / MHT-CET / BITSAT", "GATE CS", "NIMCET", "IOI / Informatics Olympiads"],
+        "thirty_day_habit": "Build one small functioning code project weekly to turn theoretical learning into completed execution.",
+    },
 ]
 
 
@@ -144,26 +180,64 @@ def filter_careers(cluster_query: str = "", stream_query: str = "", search_q: st
     return results
 
 
-def recommend_careers_for_submission(submission: Optional[Dict]) -> List[Dict]:
-    """Prioritize career pathways aligned with a student's latest psychometric cluster."""
+def recommend_careers_for_submission(submission: Optional[Dict], min_count: int = 5) -> List[Dict]:
+    """
+    Prioritizes a minimum of 5 matched career pathways based directly on the student's
+    psychometric scores, strengths, cluster, and learning tendencies.
+    """
     if not submission:
-        return CAREER_LIBRARY
+        return CAREER_LIBRARY[:max(min_count, 5)]
+
+    perf = submission.get("performance") or {}
+    if isinstance(perf, str):
+        perf = {}
+    analytical = int(perf.get("analytical_thinking") or submission.get("academic_score") or 70)
+    creativity = int(perf.get("creativity") or 65)
+    leadership = int(perf.get("leadership_potential") or 65)
+    consistency = int(submission.get("consistency_score") or 60)
+    emo = int(perf.get("emotional_control") or 65)
+
     top_text = " ".join([
         str(submission.get("career_cluster") or ""),
         str(submission.get("top_career_label") or ""),
         str(submission.get("vark_primary") or ""),
+        " ".join(submission.get("strengths") or []) if isinstance(submission.get("strengths"), list) else "",
     ]).lower()
+
     scored = []
     for idx, item in enumerate(CAREER_LIBRARY):
-        score = 0
+        score = 62  # Baseline compatibility %
+        slug = item["slug"]
         if item["cluster_key"].lower() in top_text:
+            score += 18
+        if "analytical" in top_text and slug in ("engineering-finance-data", "ai-software-digital-economy", "commerce-chartered-accountancy"):
             score += 10
-        if "visual" in top_text and item["slug"] == "design-architecture-media":
-            score += 5
-        if "kinesthetic" in top_text and item["slug"] == "defence-sports-leadership":
-            score += 5
-        if "auditory" in top_text and item["slug"] == "law-civil-services-education":
-            score += 5
-        scored.append((score, -idx, item))
+        if "management" in top_text and slug in ("management-entrepreneurship", "commerce-chartered-accountancy"):
+            score += 10
+        if "design" in top_text and slug == "design-architecture-media":
+            score += 12
+        if "helping" in top_text and slug in ("law-civil-services-education", "medicine-allied-health"):
+            score += 12
+        if "sports" in top_text and slug == "defence-sports-leadership":
+            score += 14
+
+        if slug in ("engineering-finance-data", "ai-software-digital-economy"):
+            score += round((analytical - 60) * 0.25)
+        elif slug in ("management-entrepreneurship", "commerce-chartered-accountancy"):
+            score += round((leadership + consistency - 120) * 0.15)
+        elif slug == "design-architecture-media":
+            score += round((creativity - 60) * 0.28)
+        elif slug in ("medicine-allied-health", "law-civil-services-education"):
+            score += round((emo + consistency - 120) * 0.16)
+        elif slug == "defence-sports-leadership":
+            score += round((consistency - 55) * 0.2)
+
+        match_pct = max(58, min(97, score))
+        enriched = dict(item)
+        enriched["match_pct"] = match_pct
+        enriched["fit_level"] = "HIGH FIT" if match_pct >= 80 else ("GOOD FIT" if match_pct >= 70 else "PROMISING FIT")
+        scored.append((match_pct, -idx, enriched))
+
     scored.sort(reverse=True)
-    return [x[2] for x in scored]
+    ranked = [x[2] for x in scored]
+    return ranked[:max(min_count, 5)]

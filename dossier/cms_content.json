@@ -1,42 +1,52 @@
 {
+  "brand": {
+    "institution_name": "Dodia Academy",
+    "display_name": "Mr. Tushar Dodia",
+    "navbar_brand_title": "TUSHAR DODIA",
+    "navbar_tagline": "STRATEGIST · MENTOR · EDUCATIONIST",
+    "logo_url": "/static/img/logo.png",
+    "single_qualification": "CFA (USA)",
+    "show_qualification": true,
+    "tagline": "Modern Strategy. Ancient Wisdom."
+  },
   "announcement": {
     "enabled": true,
-    "badge": "NEW BATCH",
-    "message": "Executive Boardroom Strategy & Psychometric Mentorship Starting This Weekend!",
-    "link_text": "Connect with Tushar Sir",
-    "link_url": "https://wa.me/917741823212",
+    "badge": "ADMISSIONS 2026-27",
+    "message": "Executive Leadership & Student Diagnostic Assessments Open for 2026-2027 Cohort",
+    "link_text": "Book Assessment",
+    "link_url": "/assessment",
     "theme": "saffron"
   },
   "hero": {
-    "title": "Modern Strategy. Ancient Wisdom.",
-    "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles.",
-    "primary_cta_label": "Start Psychometric Test",
-    "primary_cta_link": "/assessment",
+    "title": "Modern Strategy.<br><span class=\"gold-gradient\">Ancient Wisdom.</span>",
+    "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through quantitative discipline and timeless Indian philosophical principles. Led personally by <strong>Mr. Tushar Dodia</strong> (Director, Dhanpragati Urban Nidhi Ltd).",
+    "primary_cta_label": "Explore Programs",
+    "primary_cta_link": "/services",
     "secondary_cta_label": "Consult with Tushar Sir",
-    "secondary_cta_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you",
-    "tagline_credentials": "BE Computer (Gold Medalist) | MBA Finance | CFA (USA) | FRM (USA)",
+    "secondary_cta_link": "",
+    "tagline_credentials": "CFA (USA) · Quantitative Strategy & Human Development",
     "cred_1": "Ex-Citicorp, FIS & Persistent",
-    "cred_2": "BE Gold Medalist · CFA · FRM",
+    "cred_2": "CFA (USA) · Quantitative Finance",
     "cred_3": "Director, Dhanpragati Nidhi Ltd",
-    "stat_learners": "85,000+",
+    "stat_learners": "85000",
     "stat_learners_label": "Learners & Video Viewers",
     "stat_director_badge": "MCA Registered",
-    "stat_director_din": "DIN: 10265315",
+    "stat_director_din": "10265315",
     "photo_url": "/static/img/tushar_dodia/hero_portrait.jpg"
   },
   "bio": {
     "heading": "Leadership Transcends Spreadsheets",
     "quote": "True leadership is not measured in spreadsheets alone — it is forged in character.",
     "summary_p1": "I spent 8 years in the corporate financial nerve centers of Mumbai and Pune — engineering enterprise software at Persistent Systems, optimizing payment networks at FIS Global, and commanding financial workflows at Citicorp.",
-    "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development.",
+    "summary_p2": "That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development, blending analytical rigor with emotional stability and ethical grounding.",
     "photo_url": "/static/img/tushar_dodia/profile_slide2.jpg",
     "badge": "LEADERSHIP ESSENCE",
     "overlay_title": "Bridging Wall Street Analytics & Ancient Values",
     "overlay_sub": "Directorship · Financial Risk Management · Youth Transformation",
-    "card1_title": "Academic Pedigree",
-    "card1_desc": "BE Comp (Gold Medal) · MBA Finance (CFA Scholar, Mumbai Univ)",
-    "card2_title": "Risk & Governance",
-    "card2_desc": "CFA (USA) · FRM (USA) · Director DIN: 10265315 (MCA India)",
+    "card1_title": "Financial & Analytical Specialization",
+    "card1_desc": "Chartered Financial Analyst (CFA, USA)",
+    "card2_title": "Corporate Governance",
+    "card2_desc": "Director DIN: 10265315 · Dhanpragati Nidhi Ltd",
     "cta_primary_label": "Read My Complete Journey",
     "cta_primary_link": "/about",
     "cta_secondary_label": "Chat with Tushar Sir"
@@ -46,14 +56,18 @@
     "quote_strip_author": "— Mr. Tushar Dodia",
     "quote_strip_avatar": "/static/img/tushar_dodia/hero_avatar.jpg",
     "wisdom_heading": "Ancient Wisdom Foundations in Modern Practice",
+    "diagnosis_badge": "Student Diagnostic Center",
+    "diagnosis_heading": "Student Psychometric & Career SWOT Diagnosis",
+    "diagnosis_desc": "Dedicated diagnostic evaluations for School Students (Junior & Senior), Junior/Senior College youth, plus a 5-Question Quick SWOT Snapshot — delivering personalised career clarity inside your student portal.",
+    "diagnosis_cta_label": "Open Student Diagnosis Center",
     "programs_heading": "Institutional Programs Led by Tushar Sir",
-    "video_cta_label": "Access Full 160-Video YouTube Vault",
+    "video_cta_label": "Explore Video Wisdom Vault",
     "final_cta_heading": "Connect Directly with Mr. Tushar Dodia",
     "final_cta_desc": "Whether you represent a financial institution seeking executive leadership development, a school/college organizing student bootcamps, or a parent seeking 1-on-1 psychometric guidance for your child — reach out directly.",
     "final_cta_primary_label": "WhatsApp Direct Consultation",
-    "final_cta_primary_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs",
-    "final_cta_secondary_label": "Open Psychometric Assessment",
-    "final_cta_secondary_link": "/assessment",
+    "final_cta_primary_link": "",
+    "final_cta_secondary_label": "Explore Programs",
+    "final_cta_secondary_link": "/services",
     "mosaic_cards": [
       {
         "tag": "Corporate Banking",
@@ -149,9 +163,50 @@
   "videos_page": {
     "hero_title": "Video Wisdom Vault & \"2 Mins Thought\"",
     "hero_badge": "85,000+ Viewers · \"2 Mins Thought\" with Tushar Sir",
-    "hero_subtitle": "Explore over 160 video episodes addressing psychological resilience, Ramayana & Mahabharata leadership lessons, study strategies, and cooperative banking excellence.",
+    "hero_subtitle": "Explore curated video episodes addressing psychological resilience, Ramayana & Mahabharata leadership lessons, study strategies, and cooperative banking excellence.",
     "section_title": "Explore Video Archives",
-    "section_subtitle": "Search or filter through 160 curated episodes by topic and category."
+    "section_subtitle": "Search or filter curated video episodes by topic and category."
+  },
+  "tests_config": {
+    "hero_title": "Student Diagnostic Center & Psychometric Assessment",
+    "hero_subtitle": "A diagnostic framework designed by Mr. Tushar Dodia to uncover cognitive strengths, behavioural patterns, execution gaps, and minimum 5 tailored career pathways.",
+    "circular_heading": "Official Academy Circular to Students & Parents",
+    "circular_body": "Please complete the assessment appropriate for your academic level. Every diagnostic captures learning style, execution bottlenecks, and personalized career suitability reviewed under Dodia Academy standards. Free users can start immediately with the Quick 5-Question SWOT Snapshot (10% online preview without PDF) or access the complete multi-page diagnostic.",
+    "circular_quote": "शुरुआत strong करो — और इस बार Finish भी करो।",
+    "cards": [
+      {
+        "id": "swot5",
+        "title": "Quick 5-Question SWOT Snapshot",
+        "badge": "INSTANT 10% SWOT PREVIEW",
+        "duration": "5 Questions · Online Only",
+        "description": "Complimentary 5-question check giving free users an immediate 10% online SWOT glimpse of their focus & execution pattern (online summary only, no PDF).",
+        "is_active": true
+      },
+      {
+        "id": "junior",
+        "title": "Junior Psychometric Assessment",
+        "badge": "CLASSES 1–6 (AGE 4–11)",
+        "duration": "79 Diagnostic Pillars",
+        "description": "Designed for young learners to decode natural learning styles (VARK), curiosity triggers, screen habits, and parent guidance.",
+        "is_active": true
+      },
+      {
+        "id": "senior",
+        "title": "Senior Psychometric Assessment",
+        "badge": "CLASSES 7–10 (AGE 12–16)",
+        "duration": "75 Diagnostic Pillars",
+        "description": "Comprehensive high-school evaluation measuring academic grit, smartphone distraction, Starter-vs-Finisher execution gap, and Top 5+ career paths.",
+        "is_active": true
+      },
+      {
+        "id": "college",
+        "title": "Junior & Senior College Diagnostic",
+        "badge": "11TH–12TH & COLLEGE (AGE 16–22)",
+        "duration": "College Career & Focus Track",
+        "description": "Built for Junior College (11th–12th) and Senior College undergraduates to align entrance focus, deep execution habits, and Top 5+ career/industry tracks.",
+        "is_active": true
+      }
+    ]
   },
   "gallery_page": {
     "hero_title": "Visual Evidence of Transformation",
@@ -162,9 +217,9 @@
   },
   "footer": {
     "brand_name": "TUSHAR DODIA",
-    "brand_title": "BE COMP GOLD MEDALIST · CFA · FRM · DIRECTOR",
+    "brand_title": "CFA (USA) · FOUNDER & DIRECTOR",
     "quote": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
-    "tagline": "Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership & Mahabharata situational strategy.",
+    "tagline": "Bridging modern quantitative strategy with classical Ramayana servant leadership & Mahabharata situational clarity.",
     "copyright": "© 2026 Dodia Academy of Education & Human Development. All rights reserved.",
     "disclaimer": "Confidential Diagnostic Frameworks. Evaluated Personally by Mr. Tushar Dodia."
   },
@@ -173,9 +228,14 @@
       "id": "banking",
       "title": "Cooperative Bank & Branch Manager Leadership",
       "category": "FLAGSHIP CORPORATE MODULE",
+      "original_fee": "₹50,000",
       "fee": "₹35,000",
+      "discount_badge": "30% OFF",
+      "show_price": true,
       "duration": "2-Day Executive Intensive",
       "audience": "Branch Managers, Credit Officers & Senior Banking Staff",
+      "description": "Designed specifically for rural, urban, and multistate cooperative credit societies and banks. Bridges modern financial risk management with empathetic customer relations and ethical recovery governance.",
+      "image_url": "/static/img/tushar_dodia/bank_training_stage.jpg",
       "features": [
         "Non-Adversarial NPA Recovery & borrower trust preservation",
         "Branch Culture Transformation & inter-branch conflict resolution",
@@ -183,7 +243,7 @@
         "Proven across 69 Branch Managers @ Rajarshi Shahu Multistate Bank"
       ],
       "cta_label": "Inquire with Tushar Sir",
-      "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Cooperative%20Bank%20Leadership%20Training",
+      "cta_link": "",
       "is_active": true,
       "order_index": 1
     },
@@ -191,9 +251,14 @@
       "id": "teachers",
       "title": "Teacher Faculty & Pedagogy Excellence",
       "category": "FACULTY EMPOWERMENT",
+      "original_fee": "₹48,000",
       "fee": "₹35,000",
+      "discount_badge": "27% OFF",
+      "show_price": true,
       "duration": "1-Day Full Immersion Workshop",
       "audience": "School & Junior College Educators, Principals & Trustees",
+      "description": "Teachers are the emotional spine of any school. This workshop equips educators with contemporary pedagogical techniques, digital teaching competencies, and empathetic student engagement.",
+      "image_url": "/static/img/tushar_dodia/nagpur_girls_seminar.jpg",
       "features": [
         "Dynamic Classroom Engagement & flipped-learning mastery",
         "Social-Emotional Learning (SEL) & distress recognition",
@@ -201,7 +266,7 @@
         "Educator self-care, vocal stamina and burnout prevention"
       ],
       "cta_label": "Inquire for School Workshop",
-      "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Teacher%20Faculty%20Development%20Program",
+      "cta_link": "",
       "is_active": true,
       "order_index": 2
     },
@@ -209,9 +274,14 @@
       "id": "students",
       "title": "Student Personality & Career Mastery",
       "category": "YOUTH TRANSFORMATION",
+      "original_fee": "₹45,000",
       "fee": "₹30,000",
+      "discount_badge": "33% OFF",
+      "show_price": true,
       "duration": "2-Day High-Impact Bootcamp",
       "audience": "High School, 11th-12th & Undergraduate Students",
+      "description": "A full-immersion bootcamp designed for secondary schools, junior colleges, and degree institutes. Blends communication poise with practical career clarity and emotional resilience.",
+      "image_url": "/static/img/tushar_dodia/student_workshop.jpg",
       "features": [
         "Public Speaking, Spoken English poise and stage drill mastery",
         "Group Discussion, Personal Interview and resume structure",
@@ -219,7 +289,7 @@
         "Strategic career mapping across Science, Engineering, Medicine & CFA"
       ],
       "cta_label": "Inquire for Student Bootcamp",
-      "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Student%20Personality%20Workshop",
+      "cta_link": "",
       "is_active": true,
       "order_index": 3
     },
@@ -227,17 +297,22 @@
       "id": "counselling",
       "title": "1-on-1 Career & Parent Diagnostic Counselling",
       "category": "INDIVIDUAL MENTORSHIP",
+      "original_fee": "₹500 / Hour",
       "fee": "₹150 / Hour",
+      "discount_badge": "70% OFF",
+      "show_price": true,
       "duration": "60 Minutes Personalized Consultation",
       "audience": "Students & Parents seeking clarity and alignment",
+      "description": "Personalized in-depth debriefing session based on the student's psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations and design a daily execution calendar.",
+      "image_url": "/static/img/tushar_dodia/hero_square.jpg",
       "features": [
-        "Deep dive into candidate's 8-page psychometric diagnostic report",
+        "Deep dive into candidate's psychometric diagnostic report",
         "Actionable resolution of Idea Spark vs. Execution Completion Gap",
         "Stream alignment (NEET, JEE, CA/CS, Design, Humanities)",
         "Constructive emotional resolution to remove toxic academic anxiety"
       ],
       "cta_label": "Book 1-on-1 Appointment",
-      "cta_link": "https://wa.me/917741823212?text=I%20would%20like%20to%20book%20a%201-on-1%20Counselling%20Session%20with%20Tushar%20Sir",
+      "cta_link": "",
       "is_active": true,
       "order_index": 4
     }
@@ -294,36 +369,36 @@
   "homepage_sections": [
     {
       "id": "announcement",
-      "name": "Top Announcement Banner",
-      "desc": "",
+      "name": "Announcement Ribbon",
+      "desc": "Top notification bar for active cohorts and urgent alerts",
       "is_visible": true,
       "order_index": 1
     },
     {
       "id": "hero",
-      "name": "Hero Section & Profile Card",
-      "desc": "",
+      "name": "Hero Banner",
+      "desc": "Primary value proposition, mentor portrait, and core CTAs",
       "is_visible": true,
       "order_index": 2
-    },
-    {
-      "id": "programs",
-      "name": "Programs & Institutional Fees",
-      "desc": "",
-      "is_visible": true,
-      "order_index": 3
     },
     {
       "id": "credentials",
       "name": "Credentials & Client Trust Strip",
       "desc": "Institutional trust badges and corporate client highlights",
       "is_visible": true,
-      "order_index": 4
+      "order_index": 3
     },
     {
       "id": "about_preview",
       "name": "About Mentor Spotlight",
       "desc": "Biographical summary, academic pedigree, and tri-pillar philosophy",
+      "is_visible": true,
+      "order_index": 4
+    },
+    {
+      "id": "gallery_preview",
+      "name": "Photo Gallery Showcase",
+      "desc": "On-ground photos of workshops, university lectures, and treks",
       "is_visible": true,
       "order_index": 5
     },
@@ -335,9 +410,9 @@
       "order_index": 6
     },
     {
-      "id": "gallery_preview",
-      "name": "Photo Gallery Showcase",
-      "desc": "On-ground photos of workshops, university lectures, and treks",
+      "id": "programs",
+      "name": "Programs & Services Grid",
+      "desc": "Featured executive and student training program cards",
       "is_visible": true,
       "order_index": 7
     },
@@ -350,8 +425,8 @@
     },
     {
       "id": "contact_strip",
-      "name": "Contact & Location Coordinates",
-      "desc": "Direct WhatsApp, phone, email, and office address strip",
+      "name": "Direct Consultation CTA Banner",
+      "desc": "Bottom direct WhatsApp consultation and inquiry callout",
       "is_visible": true,
       "order_index": 9
     }
@@ -360,7 +435,9 @@
     "phone": "+91 7741823212",
     "whatsapp": "917741823212",
     "email": "tushar.dodia235@gmail.com",
-    "address": "Buldhana, Maharashtra 443001, India",
+    "address": "Dodia Academy Head Office, Buldhana, Maharashtra 443001, India",
+    "head_office_map_url": "https://www.google.com/maps?q=Buldhana,+Maharashtra+443001,+India&output=embed",
+    "head_office_map_title": "Head Office — Buldhana, Maharashtra",
     "director_din": "10265315",
     "youtube_channel": "https://www.youtube.com/@TusharDodia",
     "instagram_handle": "https://www.instagram.com/2minsthought",
@@ -372,6 +449,7 @@
     "form_heading": "Send an Inquiry",
     "form_desc": "Fill the form below and Mr. Tushar Dodia or his executive team will respond within 24 hours.",
     "desk_title": "Dodia Academy of Education & Human Development",
-    "desk_desc": "Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks."
+    "desk_desc": "Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks.",
+    "google_form_webhook_key": "dodia-gform-sync-2026"
   }
 }

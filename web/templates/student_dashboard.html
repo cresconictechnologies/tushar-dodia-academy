@@ -35,18 +35,54 @@
         </div>
       </div>
 
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a href="/assessment?tier=senior" class="btn btn-primary" style="padding: 10px 18px; font-size: 0.88rem;">
-          <i class="fa-solid fa-graduation-cap"></i> Senior Diagnostic
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="/assessment?tier=swot5" class="btn btn-primary" style="background: #f59e0b; border-color: #f59e0b; color: #0f172a; padding: 10px 14px; font-size: 0.84rem; font-weight: 800;">
+          <i class="fa-solid fa-bolt"></i> 5-Q SWOT
         </a>
-        <a href="/assessment?tier=junior" class="btn btn-secondary" style="padding: 10px 18px; font-size: 0.88rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
-          <i class="fa-solid fa-child"></i> Junior Diagnostic
+        <a href="/assessment?tier=junior" class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.84rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
+          <i class="fa-solid fa-child"></i> Junior
+        </a>
+        <a href="/assessment?tier=senior" class="btn btn-primary" style="padding: 10px 14px; font-size: 0.84rem;">
+          <i class="fa-solid fa-graduation-cap"></i> Senior
+        </a>
+        <a href="/assessment?tier=college" class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.84rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
+          <i class="fa-solid fa-building-columns"></i> Jr/Sr College
         </a>
       </div>
     </div>
 
-    <!-- Daily Habit Streak & Institutional Access Row -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 28px;">
+    <!-- Student Personal Information & Profile Card + Cohort / Habit Tracker -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin-bottom: 28px;">
+      <!-- Student Profile Info & Editor -->
+      <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 1.05rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 10px;">
+          <i class="fa-solid fa-id-card" style="color: var(--royal-blue); margin-right: 6px;"></i> My Student Profile
+        </h2>
+        <form id="studentProfileForm" style="display: grid; gap: 8px;">
+          <div>
+            <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Full Name</label>
+            <input type="text" id="stuProfName" value="{{ student.name }}" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Class / College</label>
+              <input type="text" id="stuProfClass" value="{{ student.student_class or '' }}" placeholder="e.g. Class 10th / 12th" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
+            </div>
+            <div>
+              <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Phone / WhatsApp</label>
+              <input type="text" id="stuProfPhone" value="{{ student.phone or '' }}" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">School / Junior or Senior College</label>
+            <input type="text" id="stuProfSchool" value="{{ student.school_name or '' }}" placeholder="Institution Name" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+            <button type="submit" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.8rem;">Update Profile</button>
+            <span id="stuProfMsg" style="font-size: 0.78rem; font-weight: 700;"></span>
+          </div>
+        </form>
+      </div>
       <!-- Daily Execution Habit Tracker -->
       <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm);">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
@@ -103,14 +139,77 @@
           {% endif %}
         </div>
 
-        <div style="border-top: 1px solid #f1f5f9; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 12px;">
           <div style="font-size: 0.8rem; color: var(--text-secondary);">
-            <strong>Recommended Next Step:</strong> Explore Career Pathways matched to your aptitude
+            <strong>Personal Mentorship:</strong> Need guidance on your report?
+            <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I am ' ~ student.name ~ ' (' ~ student.email ~ ') from Student Portal.') | urlencode }}" target="_blank" style="color: #15803d; font-weight: 800; margin-left: 6px; text-decoration: underline;">Chat on WhatsApp &rarr;</a>
           </div>
-          <a href="/careers" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.8rem; border: 1.5px solid var(--royal-blue); color: var(--royal-blue);">
-            <i class="fa-solid fa-compass"></i> Career Pathfinder &rarr;
-          </a>
         </div>
+      </div>
+    </div>
+
+    <!-- Admin-Assigned Custom Offers, Extra Tests & Upskilling Resources -->
+    {% if portal_items %}
+    <div style="margin-bottom: 30px;">
+      <h2 style="font-size: 1.32rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">
+        <i class="fa-solid fa-sparkles" style="color: #d97706; margin-right: 6px;"></i> Assigned Tests, Custom Offers &amp; Upskilling Modules
+      </h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        {% for item in portal_items %}
+        <div style="background: #ffffff; border: 1.5px solid {{ '#fde68a' if item.item_kind == 'offer' else '#bfdbfe' }}; border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="background: {{ '#fef3c7' if item.item_kind == 'offer' else '#eff6ff' }}; color: {{ '#92400e' if item.item_kind == 'offer' else 'var(--royal-blue)' }}; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">
+                {{ item.badge_text or item.item_kind }}
+              </span>
+              {% if item.discounted_price %}
+              <div>
+                {% if item.original_price %}<span style="font-size: 0.76rem; color: #94a3b8; text-decoration: line-through; margin-right: 4px;">{{ item.original_price }}</span>{% endif %}
+                <span style="font-weight: 800; color: #15803d; font-size: 0.9rem;">{{ item.discounted_price }}</span>
+              </div>
+              {% endif %}
+            </div>
+            <h3 style="font-size: 1.02rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 6px;">{{ item.title }}</h3>
+            {% if item.subtitle %}
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--royal-blue); margin-bottom: 6px;">{{ item.subtitle }}</div>
+            {% endif %}
+            {% if item.description %}
+            <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px;">{{ item.description }}</p>
+            {% endif %}
+          </div>
+          {% if item.cta_url %}
+          <a href="{{ item.cta_url }}" target="{{ '_blank' if item.cta_url.startswith('http') else '_self' }}" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.82rem; justify-content: center;">
+            {{ item.cta_label or 'Open Module' }} &rarr;
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Top 5+ Matched Career Pathways (Students-Only Post-Test Recommendations) -->
+    <div id="career-recommendations" style="margin-bottom: 30px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="font-size: 1.32rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
+            <i class="fa-solid fa-compass" style="color: var(--royal-blue); margin-right: 6px;"></i> Recommended Career Paths (Top {{ recommended_careers | length }} Based on Your Report)
+          </h2>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 4px 0 0;">Tailored directly from your psychometric test scores, analytical inclination &amp; execution consistency.</p>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;">
+        {% for car in recommended_careers %}
+        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-left: 4px solid {{ car.badge_color | default('#1d4ed8') }}; border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span style="font-size:0.74rem; font-weight:800; color:{{ car.badge_color | default('#1d4ed8') }}; text-transform:uppercase;">#{{ loop.index }} &middot; {{ car.cluster_key }}</span>
+            <span style="background:#dcfce7; color:#166534; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:999px;">{{ car.match_pct | default(80) }}% Match &middot; {{ car.fit_level | default('GOOD FIT') }}</span>
+          </div>
+          <h3 style="font-size:0.98rem; font-weight:800; color:var(--royal-navy); margin:0 0 6px;">{{ car.title }}</h3>
+          <p style="font-size:0.82rem; color:var(--text-secondary); line-height:1.45; margin:0 0 8px;">{{ car.summary }}</p>
+          <div style="font-size:0.76rem; color:#334155;"><strong>Key Exams / Track:</strong> {{ (car.key_exams or []) | join(', ') }}</div>
+        </div>
+        {% endfor %}
       </div>
     </div>
 
@@ -136,13 +235,17 @@
           </div>
 
           <div>
-            {% if can_download %}
+            {% if sub.tier == 'swot5' %}
+            <span style="background: #fffbeb; color: #92400e; border: 1px solid #fde68a; font-size: 0.78rem; font-weight: 800; padding: 7px 12px; border-radius: 999px; display: inline-block;">
+              <i class="fa-solid fa-eye"></i> 10% SWOT Online Preview Only (No PDF)
+            </span>
+            {% elif can_download %}
             <a href="/api/reports/{{ sub.id }}/pdf" target="_blank" class="btn btn-primary" style="background: #15803d; border-color: #15803d; padding: 10px 18px; font-size: 0.86rem;">
-              <i class="fa-solid fa-file-pdf"></i> Download 8-Page Confidential PDF
+              <i class="fa-solid fa-file-pdf"></i> Download Comprehensive Dossier PDF
             </a>
             {% else %}
-            <a href="https://wa.me/917741823212?text={{ wa_unlock }}" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #d97706, #b45309); border: none; padding: 10px 18px; font-size: 0.86rem;">
-              <i class="fa-solid fa-lock-open"></i> Upgrade to PRO &amp; Unlock 8-Page PDF
+            <a href="https://wa.me/{{ wa_num }}?text={{ wa_unlock }}" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #d97706, #b45309); border: none; padding: 10px 18px; font-size: 0.86rem;">
+              <i class="fa-solid fa-lock-open"></i> Upgrade to PRO &amp; Unlock Full PDF
             </a>
             {% endif %}
           </div>
@@ -201,7 +304,7 @@
             <div style="font-size: 0.82rem; color: #475569; margin-bottom: 10px;">
               Use your School/Institutional Code above or message Mr. Tushar Dodia with ID <strong>{{ sub.id }}</strong> to unlock your full bilingual PDF dossier.
             </div>
-            <a href="https://wa.me/917741823212?text={{ wa_unlock }}" target="_blank" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.84rem;">
+            <a href="https://wa.me/{{ wa_num }}?text={{ wa_unlock }}" target="_blank" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.84rem;">
               <i class="fa-brands fa-whatsapp"></i> Request Full Dossier Unlock
             </a>
           </div>
@@ -230,6 +333,31 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  const stuProfileForm = document.getElementById('studentProfileForm');
+  if (stuProfileForm) {
+    stuProfileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('stuProfMsg');
+      try {
+        const res = await fetch('/api/student/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('stuProfName')?.value || '',
+            student_class: document.getElementById('stuProfClass')?.value || '',
+            school_name: document.getElementById('stuProfSchool')?.value || '',
+            phone: document.getElementById('stuProfPhone')?.value || '',
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Update failed');
+        if (msg) { msg.style.color = '#059669'; msg.textContent = 'Profile updated!'; }
+      } catch (err) {
+        if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
+      }
+    });
+  }
+
   const logBtn = document.getElementById('logHabitBtn');
   if (logBtn) {
     logBtn.addEventListener('click', async () => {

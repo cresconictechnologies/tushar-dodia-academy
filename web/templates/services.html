@@ -83,7 +83,7 @@
             <button type="button" class="btn btn-primary toggle-fee-drawer-btn" data-program-id="{{ prog.id }}" data-program-title="{{ prog.title }}" data-program-fee="{{ prog.fee if prog.show_price is not sameas false and prog.fee else '' }}">
               <i class="fa-solid fa-file-invoice"></i> View Fee &amp; Request Proposal
             </button>
-            <a href="{{ prog.cta_link or 'https://wa.me/917741823212' }}" target="_blank" class="btn btn-outline-navy">
+            <a href="{{ prog.cta_link if (prog.cta_link and not '917741823212' in prog.cta_link) else ('https://wa.me/' ~ wa_num ~ '?text=' ~ (('Inquiry for ' ~ prog.title) | urlencode)) }}" target="_blank" class="btn btn-outline-navy">
               <i class="fa-brands fa-whatsapp"></i> {{ prog.cta_label or 'Direct WhatsApp' }}
             </a>
           </div>
@@ -92,14 +92,25 @@
           <div id="feeDrawer-{{ prog.id }}" class="program-fee-drawer" style="display: none; margin-top: 18px; background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 12px;">
               <div>
-                <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--royal-blue);">Indicative Program Fee</div>
+                <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--royal-blue);">Program Fee Structure</div>
                 {% if prog.show_price is not sameas false and prog.fee %}
-                <div style="font-size: 1.35rem; font-weight: 800; color: var(--royal-navy);">{{ prog.fee }}{% if prog.duration %} <span style="font-size: 0.82rem; font-weight: 600; color: #64748b;">({{ prog.duration }})</span>{% endif %}</div>
+                <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 2px;">
+                  {% if prog.original_fee %}
+                  <span style="font-size: 1.02rem; font-weight: 700; color: #94a3b8; text-decoration: line-through;">{{ prog.original_fee }}</span>
+                  {% endif %}
+                  <span style="font-size: 1.45rem; font-weight: 900; color: #15803d;">{{ prog.fee }}</span>
+                  {% if prog.discount_badge %}
+                  <span style="background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">{{ prog.discount_badge }}</span>
+                  {% endif %}
+                  {% if prog.duration %}
+                  <span style="font-size: 0.82rem; font-weight: 600; color: #64748b;">({{ prog.duration }})</span>
+                  {% endif %}
+                </div>
                 {% else %}
                 <div style="font-size: 1rem; font-weight: 700; color: var(--royal-navy);">Custom Institutional Quote — Submit Quick Inquiry Below</div>
                 {% endif %}
               </div>
-              <span style="font-size: 0.74rem; color: #64748b;">Tailored quotes available for batches</span>
+              <span style="font-size: 0.74rem; color: #64748b;">Special offer pricing active</span>
             </div>
 
             <form class="inline-fee-inquiry-form" data-program="{{ prog.id }}" data-program-title="{{ prog.title }}">
@@ -156,7 +167,7 @@
           <li style="padding: 4px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> Stream alignment (NEET, JEE, CA/CS, Design, Humanities)</li>
           <li style="padding: 4px 0;"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i> Constructive emotional resolution for parent expectations</li>
         </ul>
-        <a href="https://wa.me/917741823212?text=I%20would%20like%20to%20book%20a%201-on-1%20Counselling%20Session%20with%20Tushar%20Sir" target="_blank" class="btn btn-primary" style="width: 100%;">
+        <a href="https://wa.me/{{ wa_num }}?text=I%20would%20like%20to%20book%20a%201-on-1%20Counselling%20Session%20with%20Tushar%20Sir" target="_blank" class="btn btn-primary" style="width: 100%;">
           <i class="fa-solid fa-calendar-check"></i> Book 1-on-1 Appointment
         </a>
       </div>
@@ -179,7 +190,7 @@
         <blockquote style="background: var(--bg-page); padding: 14px 18px; border-radius: var(--radius-sm); font-style: italic; font-size: 0.86rem; color: #334155; margin: 0 0 20px; border: 1px solid var(--border-light);">
           "{{ cms.services_page.trekking_quote if cms and cms.services_page and cms.services_page.trekking_quote else 'We forgot the trail during the trek, yet came back richer — with clarity, confidence, and calm. Life\'s best lessons are rarely found on marked routes. Lost the path. Found perspective.' }}"
         </blockquote>
-        <a href="https://wa.me/917741823212?text=Inquiry%20for%20Training%20Through%20Trekking%20Expedition" target="_blank" class="btn btn-outline-navy" style="width: 100%;">
+        <a href="https://wa.me/{{ wa_num }}?text=Inquiry%20for%20Training%20Through%20Trekking%20Expedition" target="_blank" class="btn btn-outline-navy" style="width: 100%;">
           <i class="fa-solid fa-mountain-sun"></i> Inquire for Outdoor Trek Camp
         </a>
       </div>

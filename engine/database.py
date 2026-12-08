@@ -51,7 +51,7 @@ def is_postgres_configured() -> bool:
     ))
 
 def get_pg_connection():
-    """Establishes a connection to PostgreSQL with SSL handling."""
+    """Establishes a connection to PostgreSQL with SSL handling (Render / Neon / Supabase)."""
     conn_url = DATABASE_URL
     if conn_url.startswith("postgres://"):
         conn_url = conn_url.replace("postgres://", "postgresql://", 1)
@@ -61,7 +61,7 @@ def get_pg_connection():
         sep = "&" if "?" in conn_url else "?"
         conn_url = f"{conn_url}{sep}sslmode=require"
 
-    return psycopg2.connect(conn_url, cursor_factory=RealDictCursor, connect_timeout=15)
+    return psycopg2.connect(conn_url, cursor_factory=RealDictCursor, connect_timeout=8)
 
 def get_sqlite_connection() -> sqlite3.Connection:
     """Creates a thread-safe connection to SQLite with WAL mode."""
@@ -76,18 +76,38 @@ def get_sqlite_connection() -> sqlite3.Connection:
 get_db_connection = get_sqlite_connection
 
 def get_database_status() -> Dict[str, Any]:
-    """Returns the active database engine type and connectivity status."""
+    """Returns the active database engine type, connectivity status, and persistence safety."""
     if is_postgres_configured():
         try:
             conn = get_pg_connection()
             cur = conn.cursor()
             cur.execute("SELECT 1;")
             conn.close()
-            return {"engine": "PostgreSQL (Cloud Managed)", "connected": True, "ssl": True}
+            provider = "Cloud PostgreSQL"
+            if "neon.tech" in DATABASE_URL:
+                provider = "Neon PostgreSQL (Persistent Free/Cloud)"
+            elif "supabase" in DATABASE_URL:
+                provider = "Supabase PostgreSQL (Persistent)"
+            elif "render.com" in DATABASE_URL or "dpg-" in DATABASE_URL:
+                provider = "Render PostgreSQL"
+            return {"engine": f"{provider}", "connected": True, "persistent": True, "ssl": True}
         except Exception as e:
-            logger.warning("PostgreSQL ping failed, falling back to SQLite: %s", e)
+            err_msg = str(e).splitlines()[0][:180]
+            logger.warning("PostgreSQL ping failed, falling back to SQLite: %s", err_msg)
+            return {
+                "engine": "SQLite (Temporary Container Fallback)",
+                "connected": True,
+                "persistent": False,
+                "path": str(SQLITE_DB_PATH.name),
+                "pg_error": err_msg,
+            }
     
-    return {"engine": "SQLite (Local WAL)", "connected": True, "path": str(SQLITE_DB_PATH.name)}
+    return {
+        "engine": "SQLite (Local Container)",
+        "connected": True,
+        "persistent": False,
+        "path": str(SQLITE_DB_PATH.name),
+    }
 
 def init_db():
     """Initializes schema on whichever database is active, and syncs initial data."""
@@ -247,8 +267,29 @@ def _init_pg_schema():
         setting_value TEXT NOT NULL,
         updated_at VARCHAR(64) NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS portal_items (
+        id VARCHAR(64) PRIMARY KEY,
+        target_type VARCHAR(32) NOT NULL DEFAULT 'student',
+        target_user_id VARCHAR(64) DEFAULT '',
+        item_kind VARCHAR(32) NOT NULL DEFAULT 'offer',
+        title TEXT NOT NULL,
+        subtitle TEXT DEFAULT '',
+        description TEXT DEFAULT '',
+        badge_text VARCHAR(64) DEFAULT '',
+        cta_label VARCHAR(128) DEFAULT '',
+        cta_url TEXT DEFAULT '',
+        original_price VARCHAR(64) DEFAULT '',
+        discounted_price VARCHAR(64) DEFAULT '',
+        is_active INT DEFAULT 1,
+        created_at VARCHAR(64) NOT NULL
+    );
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS student_user_id VARCHAR(64) DEFAULT '';
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS is_unlocked INT DEFAULT 0;
+    ALTER TABLE students ADD COLUMN IF NOT EXISTS account_type VARCHAR(32) DEFAULT 'student';
+    ALTER TABLE students ADD COLUMN IF NOT EXISTS company_name VARCHAR(255) DEFAULT '';
+    ALTER TABLE students ADD COLUMN IF NOT EXISTS designation VARCHAR(128) DEFAULT '';
+    ALTER TABLE students ADD COLUMN IF NOT EXISTS city VARCHAR(128) DEFAULT '';
+    ALTER TABLE students ADD COLUMN IF NOT EXISTS bio_notes TEXT DEFAULT '';
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_student ON submissions(student_user_id);
@@ -256,7 +297,9 @@ def _init_pg_schema():
     CREATE INDEX IF NOT EXISTS idx_pg_videos_order ON videos(order_index ASC, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_photos_order ON photos(order_index ASC, page ASC);
     CREATE INDEX IF NOT EXISTS idx_pg_students_email ON students(email);
+    CREATE INDEX IF NOT EXISTS idx_pg_students_type ON students(account_type);
     CREATE INDEX IF NOT EXISTS idx_pg_habits_student_date ON student_habits(student_id, habit_date DESC);
+    CREATE INDEX IF NOT EXISTS idx_pg_portal_items_target ON portal_items(target_type, target_user_id);
     """)
     conn.commit()
     conn.close()
@@ -403,6 +446,22 @@ def _init_sqlite_schema():
         setting_value TEXT NOT NULL,
         updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS portal_items (
+        id TEXT PRIMARY KEY,
+        target_type TEXT NOT NULL DEFAULT 'student',
+        target_user_id TEXT DEFAULT '',
+        item_kind TEXT NOT NULL DEFAULT 'offer',
+        title TEXT NOT NULL,
+        subtitle TEXT DEFAULT '',
+        description TEXT DEFAULT '',
+        badge_text TEXT DEFAULT '',
+        cta_label TEXT DEFAULT '',
+        cta_url TEXT DEFAULT '',
+        original_price TEXT DEFAULT '',
+        discounted_price TEXT DEFAULT '',
+        is_active INTEGER DEFAULT 1,
+        created_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_inquiries_created ON inquiries(created_at DESC);
@@ -410,12 +469,23 @@ def _init_sqlite_schema():
     CREATE INDEX IF NOT EXISTS idx_photos_order ON photos(order_index ASC, page ASC);
     CREATE INDEX IF NOT EXISTS idx_students_email ON students(email);
     CREATE INDEX IF NOT EXISTS idx_habits_student_date ON student_habits(student_id, habit_date DESC);
+    CREATE INDEX IF NOT EXISTS idx_portal_items_target ON portal_items(target_type, target_user_id);
     """)
     existing_cols = {row[1] for row in cursor.execute("PRAGMA table_info(submissions);").fetchall()}
     if "student_user_id" not in existing_cols:
         cursor.execute("ALTER TABLE submissions ADD COLUMN student_user_id TEXT DEFAULT '';")
     if "is_unlocked" not in existing_cols:
         cursor.execute("ALTER TABLE submissions ADD COLUMN is_unlocked INTEGER DEFAULT 0;")
+    student_cols = {row[1] for row in cursor.execute("PRAGMA table_info(students);").fetchall()}
+    for col_name, col_def in [
+        ("account_type", "TEXT DEFAULT 'student'"),
+        ("company_name", "TEXT DEFAULT ''"),
+        ("designation", "TEXT DEFAULT ''"),
+        ("city", "TEXT DEFAULT ''"),
+        ("bio_notes", "TEXT DEFAULT ''"),
+    ]:
+        if col_name not in student_cols:
+            cursor.execute(f"ALTER TABLE students ADD COLUMN {col_name} {col_def};")
     conn.commit()
     conn.close()
     logger.info("Initialized SQLite database tables successfully.")
@@ -1039,6 +1109,16 @@ def delete_admin_session(token: str):
 # ------------------------------------------------------------------------------
 
 DEFAULT_CMS_DATA: Dict[str, Any] = {
+    "brand": {
+        "institution_name": "Dodia Academy",
+        "display_name": "Mr. Tushar Dodia",
+        "navbar_brand_title": "TUSHAR DODIA",
+        "navbar_tagline": "STRATEGIST · MENTOR · EDUCATIONIST",
+        "logo_url": "/static/img/logo.png",
+        "single_qualification": "CFA (USA)",
+        "show_qualification": True,
+        "tagline": "Modern Strategy. Ancient Wisdom."
+    },
     "announcement": {
         "enabled": True,
         "badge": "ADMISSIONS 2026-27",
@@ -1049,14 +1129,14 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
     },
     "hero": {
         "title": "Modern Strategy.<br><span class=\"gold-gradient\">Ancient Wisdom.</span>",
-        "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through high-stakes Wall Street quantitative discipline and timeless Indian philosophical principles. Led personally by <strong>Mr. Tushar Dodia</strong> (BE Computer Gold Medalist, MBA Finance, CFA USA, FRM USA, Ex-Citicorp Finance Manager &amp; Director of Dhanpragati Urban Nidhi Ltd).",
-        "primary_cta_label": "Free Psychometric Test",
-        "primary_cta_link": "/assessment",
+        "subtitle": "Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through quantitative discipline and timeless Indian philosophical principles. Led personally by <strong>Mr. Tushar Dodia</strong> (Director, Dhanpragati Urban Nidhi Ltd).",
+        "primary_cta_label": "Explore Programs",
+        "primary_cta_link": "/services",
         "secondary_cta_label": "Consult with Tushar Sir",
-        "secondary_cta_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you",
-        "tagline_credentials": "BE Computer (Gold Medalist) | MBA Finance | CFA (USA) | FRM (USA)",
+        "secondary_cta_link": "",
+        "tagline_credentials": "CFA (USA) · Quantitative Strategy & Human Development",
         "cred_1": "Ex-Citicorp, FIS & Persistent",
-        "cred_2": "BE Gold Medalist · CFA · FRM",
+        "cred_2": "CFA (USA) · Quantitative Finance",
         "cred_3": "Director, Dhanpragati Nidhi Ltd",
         "stat_learners": "85000",
         "stat_learners_label": "Learners & Video Viewers",
@@ -1068,15 +1148,15 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "heading": "Leadership Transcends Spreadsheets",
         "quote": "True leadership is not measured in spreadsheets alone — it is forged in character.",
         "summary_p1": "I spent 8 years in the corporate financial nerve centers of Mumbai and Pune — engineering enterprise software at Persistent Systems, optimizing payment networks at FIS Global, and commanding financial workflows at Citicorp.",
-        "summary_p2": "As a Gold Medalist in Computer Engineering and holder of CFA (USA) and FRM (USA), I realized high analytical intelligence without emotional stability and ethical grounding creates fragile institutions. That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development.",
+        "summary_p2": "That realization brought me back to Maharashtra to establish Dodia Academy of Education & Human Development, blending analytical rigor with emotional stability and ethical grounding.",
         "photo_url": "/static/img/tushar_dodia/profile_slide2.jpg",
         "badge": "LEADERSHIP ESSENCE",
         "overlay_title": "Bridging Wall Street Analytics & Ancient Values",
         "overlay_sub": "Directorship · Financial Risk Management · Youth Transformation",
-        "card1_title": "Academic Pedigree",
-        "card1_desc": "BE Comp (Gold Medal) · MBA Finance (CFA Scholar, Mumbai Univ)",
-        "card2_title": "Risk & Governance",
-        "card2_desc": "CFA (USA) · FRM (USA) · Director DIN: 10265315 (MCA India)",
+        "card1_title": "Financial & Analytical Specialization",
+        "card1_desc": "Chartered Financial Analyst (CFA, USA)",
+        "card2_title": "Corporate Governance",
+        "card2_desc": "Director DIN: 10265315 · Dhanpragati Nidhi Ltd",
         "cta_primary_label": "Read My Complete Journey",
         "cta_primary_link": "/about",
         "cta_secondary_label": "Chat with Tushar Sir"
@@ -1086,14 +1166,18 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "quote_strip_author": "— Mr. Tushar Dodia",
         "quote_strip_avatar": "/static/img/tushar_dodia/hero_avatar.jpg",
         "wisdom_heading": "Ancient Wisdom Foundations in Modern Practice",
+        "diagnosis_badge": "Student Diagnostic Center",
+        "diagnosis_heading": "Student Psychometric & Career SWOT Diagnosis",
+        "diagnosis_desc": "Dedicated diagnostic evaluations for School Students (Junior & Senior), Junior/Senior College youth, plus a 5-Question Quick SWOT Snapshot — delivering personalised career clarity inside your student portal.",
+        "diagnosis_cta_label": "Open Student Diagnosis Center",
         "programs_heading": "Institutional Programs Led by Tushar Sir",
-        "video_cta_label": "Access Full 160-Video YouTube Vault",
+        "video_cta_label": "Explore Video Wisdom Vault",
         "final_cta_heading": "Connect Directly with Mr. Tushar Dodia",
         "final_cta_desc": "Whether you represent a financial institution seeking executive leadership development, a school/college organizing student bootcamps, or a parent seeking 1-on-1 psychometric guidance for your child — reach out directly.",
         "final_cta_primary_label": "WhatsApp Direct Consultation",
-        "final_cta_primary_link": "https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs",
-        "final_cta_secondary_label": "Free Psychometric Test",
-        "final_cta_secondary_link": "/assessment",
+        "final_cta_primary_link": "",
+        "final_cta_secondary_label": "Explore Programs",
+        "final_cta_secondary_link": "/services",
         "mosaic_cards": [
             {
                 "tag": "Corporate Banking",
@@ -1189,9 +1273,50 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
     "videos_page": {
         "hero_title": "Video Wisdom Vault & \"2 Mins Thought\"",
         "hero_badge": "85,000+ Viewers · \"2 Mins Thought\" with Tushar Sir",
-        "hero_subtitle": "Explore over 160 video episodes addressing psychological resilience, Ramayana & Mahabharata leadership lessons, study strategies, and cooperative banking excellence.",
+        "hero_subtitle": "Explore curated video episodes addressing psychological resilience, Ramayana & Mahabharata leadership lessons, study strategies, and cooperative banking excellence.",
         "section_title": "Explore Video Archives",
-        "section_subtitle": "Search or filter through 160 curated episodes by topic and category."
+        "section_subtitle": "Search or filter curated video episodes by topic and category."
+    },
+    "tests_config": {
+        "hero_title": "Student Diagnostic Center & Psychometric Assessment",
+        "hero_subtitle": "A diagnostic framework designed by Mr. Tushar Dodia to uncover cognitive strengths, behavioural patterns, execution gaps, and minimum 5 tailored career pathways.",
+        "circular_heading": "Official Academy Circular to Students & Parents",
+        "circular_body": "Please complete the assessment appropriate for your academic level. Every diagnostic captures learning style, execution bottlenecks, and personalized career suitability reviewed under Dodia Academy standards. Free users can start immediately with the Quick 5-Question SWOT Snapshot (10% online preview without PDF) or access the complete multi-page diagnostic.",
+        "circular_quote": "शुरुआत strong करो — और इस बार Finish भी करो।",
+        "cards": [
+            {
+                "id": "swot5",
+                "title": "Quick 5-Question SWOT Snapshot",
+                "badge": "INSTANT 10% SWOT PREVIEW",
+                "duration": "5 Questions · Online Only",
+                "description": "Complimentary 5-question check giving free users an immediate 10% online SWOT glimpse of their focus & execution pattern (online summary only, no PDF).",
+                "is_active": True
+            },
+            {
+                "id": "junior",
+                "title": "Junior Psychometric Assessment",
+                "badge": "CLASSES 1–6 (AGE 4–11)",
+                "duration": "79 Diagnostic Pillars",
+                "description": "Designed for young learners to decode natural learning styles (VARK), curiosity triggers, screen habits, and parent guidance.",
+                "is_active": True
+            },
+            {
+                "id": "senior",
+                "title": "Senior Psychometric Assessment",
+                "badge": "CLASSES 7–10 (AGE 12–16)",
+                "duration": "75 Diagnostic Pillars",
+                "description": "Comprehensive high-school evaluation measuring academic grit, smartphone distraction, Starter-vs-Finisher execution gap, and Top 5+ career paths.",
+                "is_active": True
+            },
+            {
+                "id": "college",
+                "title": "Junior & Senior College Diagnostic",
+                "badge": "11TH–12TH & COLLEGE (AGE 16–22)",
+                "duration": "College Career & Focus Track",
+                "description": "Built for Junior College (11th–12th) and Senior College undergraduates to align entrance focus, deep execution habits, and Top 5+ career/industry tracks.",
+                "is_active": True
+            }
+        ]
     },
     "gallery_page": {
         "hero_title": "Visual Evidence of Transformation",
@@ -1202,9 +1327,9 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
     },
     "footer": {
         "brand_name": "TUSHAR DODIA",
-        "brand_title": "BE COMP GOLD MEDALIST · CFA · FRM · DIRECTOR",
+        "brand_title": "CFA (USA) · FOUNDER & DIRECTOR",
         "quote": "सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।",
-        "tagline": "Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership & Mahabharata situational strategy.",
+        "tagline": "Bridging modern quantitative strategy with classical Ramayana servant leadership & Mahabharata situational clarity.",
         "copyright": "© 2026 Dodia Academy of Education & Human Development. All rights reserved.",
         "disclaimer": "Confidential Diagnostic Frameworks. Evaluated Personally by Mr. Tushar Dodia."
     },
@@ -1213,7 +1338,9 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "id": "banking",
             "title": "Cooperative Bank & Branch Manager Leadership",
             "category": "FLAGSHIP CORPORATE MODULE",
+            "original_fee": "₹50,000",
             "fee": "₹35,000",
+            "discount_badge": "30% OFF",
             "show_price": True,
             "duration": "2-Day Executive Intensive",
             "audience": "Branch Managers, Credit Officers & Senior Banking Staff",
@@ -1226,7 +1353,7 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
                 "Proven across 69 Branch Managers @ Rajarshi Shahu Multistate Bank"
             ],
             "cta_label": "Inquire with Tushar Sir",
-            "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Cooperative%20Bank%20Leadership%20Training",
+            "cta_link": "",
             "is_active": True,
             "order_index": 1
         },
@@ -1234,7 +1361,9 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "id": "teachers",
             "title": "Teacher Faculty & Pedagogy Excellence",
             "category": "FACULTY EMPOWERMENT",
+            "original_fee": "₹48,000",
             "fee": "₹35,000",
+            "discount_badge": "27% OFF",
             "show_price": True,
             "duration": "1-Day Full Immersion Workshop",
             "audience": "School & Junior College Educators, Principals & Trustees",
@@ -1247,7 +1376,7 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
                 "Educator self-care, vocal stamina and burnout prevention"
             ],
             "cta_label": "Inquire for School Workshop",
-            "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Teacher%20Faculty%20Development%20Program",
+            "cta_link": "",
             "is_active": True,
             "order_index": 2
         },
@@ -1255,7 +1384,9 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "id": "students",
             "title": "Student Personality & Career Mastery",
             "category": "YOUTH TRANSFORMATION",
+            "original_fee": "₹45,000",
             "fee": "₹30,000",
+            "discount_badge": "33% OFF",
             "show_price": True,
             "duration": "2-Day High-Impact Bootcamp",
             "audience": "High School, 11th-12th & Undergraduate Students",
@@ -1268,7 +1399,7 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
                 "Strategic career mapping across Science, Engineering, Medicine & CFA"
             ],
             "cta_label": "Inquire for Student Bootcamp",
-            "cta_link": "https://wa.me/917741823212?text=Inquiry%20for%20Student%20Personality%20Workshop",
+            "cta_link": "",
             "is_active": True,
             "order_index": 3
         },
@@ -1276,20 +1407,22 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
             "id": "counselling",
             "title": "1-on-1 Career & Parent Diagnostic Counselling",
             "category": "INDIVIDUAL MENTORSHIP",
+            "original_fee": "₹500 / Hour",
             "fee": "₹150 / Hour",
+            "discount_badge": "70% OFF",
             "show_price": True,
             "duration": "60 Minutes Personalized Consultation",
             "audience": "Students & Parents seeking clarity and alignment",
-            "description": "Personalized in-depth debriefing session based on the student's 8-page psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations and design a daily execution calendar.",
+            "description": "Personalized in-depth debriefing session based on the student's psychometric diagnostic report. Tushar Sir sits directly with the student and parents to align expectations and design a daily execution calendar.",
             "image_url": "/static/img/tushar_dodia/hero_square.jpg",
             "features": [
-                "Deep dive into candidate's 8-page psychometric diagnostic report",
+                "Deep dive into candidate's psychometric diagnostic report",
                 "Actionable resolution of Idea Spark vs. Execution Completion Gap",
                 "Stream alignment (NEET, JEE, CA/CS, Design, Humanities)",
                 "Constructive emotional resolution to remove toxic academic anxiety"
             ],
             "cta_label": "Book 1-on-1 Appointment",
-            "cta_link": "https://wa.me/917741823212?text=I%20would%20like%20to%20book%20a%201-on-1%20Counselling%20Session%20with%20Tushar%20Sir",
+            "cta_link": "",
             "is_active": True,
             "order_index": 4
         }
@@ -1412,7 +1545,9 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "phone": "+91 7741823212",
         "whatsapp": "917741823212",
         "email": "tushar.dodia235@gmail.com",
-        "address": "Buldhana, Maharashtra 443001, India",
+        "address": "Dodia Academy Head Office, Buldhana, Maharashtra 443001, India",
+        "head_office_map_url": "https://www.google.com/maps?q=Buldhana,+Maharashtra+443001,+India&output=embed",
+        "head_office_map_title": "Head Office — Buldhana, Maharashtra",
         "director_din": "10265315",
         "youtube_channel": "https://www.youtube.com/@TusharDodia",
         "instagram_handle": "https://www.instagram.com/2minsthought",
@@ -1424,7 +1559,8 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "form_heading": "Send an Inquiry",
         "form_desc": "Fill the form below and Mr. Tushar Dodia or his executive team will respond within 24 hours.",
         "desk_title": "Dodia Academy of Education & Human Development",
-        "desk_desc": "Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks."
+        "desk_desc": "Serving institutions across Maharashtra, Pune, Mumbai, Punjab, and pan-India with research-backed educational frameworks.",
+        "google_form_webhook_key": "dodia-gform-sync-2026"
     }
 }
 
@@ -2577,28 +2713,34 @@ def get_student_by_id(student_id: str) -> Optional[Dict[str, Any]]:
     )
 
 
-def upsert_google_student(email: str, name: str, google_sub: str, avatar_url: str = "") -> Optional[Dict[str, Any]]:
-    """Creates or refreshes a student account authenticated via Google OAuth."""
+def upsert_google_student(
+    email: str,
+    name: str,
+    google_sub: str,
+    avatar_url: str = "",
+    account_type: str = "student",
+) -> Optional[Dict[str, Any]]:
+    """Creates or refreshes an account authenticated via Google OAuth (student or business)."""
     clean_email = (email or "").strip().lower()
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    acct_type = "business" if str(account_type).lower() == "business" else "student"
     existing = get_student_by_email(clean_email)
     if existing:
+        avatar = avatar_url or ""
         _db_exec(
             "UPDATE students SET name = %s, google_sub = %s, avatar_url = COALESCE(NULLIF(%s, ''), avatar_url), last_login_at = %s WHERE id = %s;",
-            "UPDATE students SET name = ?, google_sub = ?, avatar_url = CASE WHEN ? != '' THEN ? ELSE avatar_url END, last_login_at = ? WHERE id = ?;",
-            (name or existing["name"], google_sub, avatar_url or "", now_str, existing["id"])
-            if is_postgres_configured()
-            else (name or existing["name"], google_sub, avatar_url or "", avatar_url or "", now_str, existing["id"]),
+            "UPDATE students SET name = ?, google_sub = ?, avatar_url = COALESCE(NULLIF(?, ''), avatar_url), last_login_at = ? WHERE id = ?;",
+            (name or existing["name"], google_sub, avatar, now_str, existing["id"]),
         )
         return get_student_by_id(existing["id"])
 
-    sid = f"STU-{uuid.uuid4().hex[:10].upper()}"
+    sid = f"{'BIZ' if acct_type == 'business' else 'STU'}-{uuid.uuid4().hex[:10].upper()}"
     _db_exec(
-        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, created_at, last_login_at)
-           VALUES (%s, %s, %s, %s, %s, '', 'free', %s, %s);""",
-        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, created_at, last_login_at)
-           VALUES (?, ?, ?, ?, ?, '', 'free', ?, ?);""",
-        (sid, clean_email, name or clean_email.split("@")[0], google_sub, avatar_url or "", now_str, now_str),
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, account_type, created_at, last_login_at)
+           VALUES (%s, %s, %s, %s, %s, '', 'free', %s, %s, %s);""",
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, account_type, created_at, last_login_at)
+           VALUES (?, ?, ?, ?, ?, '', 'free', ?, ?, ?);""",
+        (sid, clean_email, name or clean_email.split("@")[0], google_sub, avatar_url or "", acct_type, now_str, now_str),
     )
     return get_student_by_id(sid)
 
@@ -2610,21 +2752,63 @@ def create_email_student(
     student_class: str = "",
     school_name: str = "",
     phone: str = "",
+    account_type: str = "student",
+    company_name: str = "",
+    designation: str = "",
+    city: str = "",
 ) -> Optional[Dict[str, Any]]:
-    """Registers a new student using email & salted password hash on the Free plan."""
+    """Registers a new account using email & salted password hash (student or business)."""
     clean_email = (email or "").strip().lower()
     if not clean_email or get_student_by_email(clean_email):
         return None
-    sid = f"STU-{uuid.uuid4().hex[:10].upper()}"
+    acct_type = "business" if str(account_type).lower() == "business" else "student"
+    sid = f"{'BIZ' if acct_type == 'business' else 'STU'}-{uuid.uuid4().hex[:10].upper()}"
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     ok = _db_exec(
-        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, created_at, last_login_at)
-           VALUES (%s, %s, %s, '', '', %s, 'free', %s, %s, %s, %s, %s);""",
-        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, created_at, last_login_at)
-           VALUES (?, ?, ?, '', '', ?, 'free', ?, ?, ?, ?, ?);""",
-        (sid, clean_email, name.strip(), password_hash, student_class.strip(), school_name.strip(), phone.strip(), now_str, now_str),
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, created_at, last_login_at)
+           VALUES (%s, %s, %s, '', '', %s, 'free', %s, %s, %s, %s, %s, %s, %s, %s, %s);""",
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, created_at, last_login_at)
+           VALUES (?, ?, ?, '', '', ?, 'free', ?, ?, ?, ?, ?, ?, ?, ?, ?);""",
+        (sid, clean_email, name.strip(), password_hash, student_class.strip(), school_name.strip(), phone.strip(), acct_type, company_name.strip(), designation.strip(), city.strip(), now_str, now_str),
     )
     return get_student_by_id(sid) if ok else None
+
+
+def update_student_profile(
+    student_id: str,
+    name: Optional[str] = None,
+    student_class: Optional[str] = None,
+    school_name: Optional[str] = None,
+    phone: Optional[str] = None,
+    company_name: Optional[str] = None,
+    designation: Optional[str] = None,
+    city: Optional[str] = None,
+    bio_notes: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    existing = get_student_by_id(student_id)
+    if not existing:
+        return None
+    vals = {
+        "name": (name if name is not None else existing.get("name", "")).strip(),
+        "student_class": (student_class if student_class is not None else existing.get("student_class", "")).strip(),
+        "school_name": (school_name if school_name is not None else existing.get("school_name", "")).strip(),
+        "phone": (phone if phone is not None else existing.get("phone", "")).strip(),
+        "company_name": (company_name if company_name is not None else existing.get("company_name", "")).strip(),
+        "designation": (designation if designation is not None else existing.get("designation", "")).strip(),
+        "city": (city if city is not None else existing.get("city", "")).strip(),
+        "bio_notes": (bio_notes if bio_notes is not None else existing.get("bio_notes", "")).strip(),
+    }
+    _db_exec(
+        """UPDATE students SET name = %s, student_class = %s, school_name = %s, phone = %s,
+           company_name = %s, designation = %s, city = %s, bio_notes = %s WHERE id = %s;""",
+        """UPDATE students SET name = ?, student_class = ?, school_name = ?, phone = ?,
+           company_name = ?, designation = ?, city = ?, bio_notes = ? WHERE id = ?;""",
+        (
+            vals["name"], vals["student_class"], vals["school_name"], vals["phone"],
+            vals["company_name"], vals["designation"], vals["city"], vals["bio_notes"], student_id,
+        ),
+    )
+    return get_student_by_id(student_id)
 
 
 def touch_student_login(student_id: str):
@@ -2664,10 +2848,10 @@ def get_student_submissions(student_id: str, email: str = "") -> List[Dict[str, 
     ]
 
 
-def get_all_students() -> List[Dict[str, Any]]:
+def get_all_students(account_type: Optional[str] = None) -> List[Dict[str, Any]]:
     rows = _db_fetchall(
-        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, created_at, last_login_at FROM students ORDER BY created_at DESC;",
-        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, created_at, last_login_at FROM students ORDER BY created_at DESC;",
+        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
+        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
     )
     subs = get_all_submissions()
     counts: Dict[str, int] = {}
@@ -2675,10 +2859,16 @@ def get_all_students() -> List[Dict[str, Any]]:
         uid = s.get("student_user_id") or ""
         if uid:
             counts[uid] = counts.get(uid, 0) + 1
+    result = []
     for r in rows:
+        acct = (r.get("account_type") or "student").lower()
+        if account_type and acct != account_type.lower():
+            continue
+        r["account_type"] = acct
         r["assessments_count"] = counts.get(r["id"], 0)
         r["auth_provider"] = "Google" if r.get("google_sub") else "Email"
-    return rows
+        result.append(r)
+    return result
 
 
 def create_student_session(token: str, student_id: str, expires_in_hours: int = 168, ip_address: str = ""):
@@ -2918,6 +3108,132 @@ def delete_admin_setting(setting_key: str) -> bool:
         "DELETE FROM admin_settings WHERE setting_key = ?;",
         (setting_key,),
     )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Portal Offers, Custom Tests & Upskill Assignments (Per-Student / Business / All)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def create_portal_item(
+    title: str,
+    target_type: str = "student",
+    target_user_id: str = "",
+    item_kind: str = "offer",
+    subtitle: str = "",
+    description: str = "",
+    badge_text: str = "",
+    cta_label: str = "",
+    cta_url: str = "",
+    original_price: str = "",
+    discounted_price: str = "",
+    is_active: bool = True,
+) -> Dict[str, Any]:
+    item_id = f"PIT-{uuid.uuid4().hex[:10].upper()}"
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    t_type = target_type if target_type in ("student", "business", "all") else "student"
+    kind = item_kind if item_kind in ("offer", "upskill", "test", "resource") else "offer"
+    active_i = 1 if is_active else 0
+    _db_exec(
+        """INSERT INTO portal_items
+           (id, target_type, target_user_id, item_kind, title, subtitle, description, badge_text, cta_label, cta_url, original_price, discounted_price, is_active, created_at)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);""",
+        """INSERT INTO portal_items
+           (id, target_type, target_user_id, item_kind, title, subtitle, description, badge_text, cta_label, cta_url, original_price, discounted_price, is_active, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);""",
+        (
+            item_id, t_type, (target_user_id or "").strip(), kind,
+            (title or "").strip(), (subtitle or "").strip(), (description or "").strip(),
+            (badge_text or "").strip(), (cta_label or "").strip(), (cta_url or "").strip(),
+            (original_price or "").strip(), (discounted_price or "").strip(), active_i, now_str,
+        ),
+    )
+    return {
+        "id": item_id, "target_type": t_type, "target_user_id": (target_user_id or "").strip(),
+        "item_kind": kind, "title": (title or "").strip(), "subtitle": (subtitle or "").strip(),
+        "description": (description or "").strip(), "badge_text": (badge_text or "").strip(),
+        "cta_label": (cta_label or "").strip(), "cta_url": (cta_url or "").strip(),
+        "original_price": (original_price or "").strip(), "discounted_price": (discounted_price or "").strip(),
+        "is_active": bool(active_i), "created_at": now_str,
+    }
+
+
+def list_portal_items(
+    target_type: Optional[str] = None,
+    target_user_id: Optional[str] = None,
+    active_only: bool = True,
+) -> List[Dict[str, Any]]:
+    rows = _db_fetchall(
+        "SELECT * FROM portal_items ORDER BY created_at DESC;",
+        "SELECT * FROM portal_items ORDER BY created_at DESC;",
+    )
+    out = []
+    for r in rows:
+        r["is_active"] = bool(r.get("is_active", 1))
+        if active_only and not r["is_active"]:
+            continue
+        if target_type and r.get("target_type") not in (target_type, "all"):
+            continue
+        if target_user_id is not None:
+            assigned = (r.get("target_user_id") or "").strip()
+            if assigned and assigned != target_user_id:
+                continue
+        out.append(r)
+    return out
+
+
+def delete_portal_item(item_id: str) -> bool:
+    if not item_id:
+        return False
+    return _db_exec(
+        "DELETE FROM portal_items WHERE id = %s;",
+        "DELETE FROM portal_items WHERE id = ?;",
+        (item_id,),
+    )
+
+
+def export_full_backup() -> Dict[str, Any]:
+    """Exports full portable backup of CMS, submissions, accounts, portal items, and cohort codes."""
+    return {
+        "exported_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "cms_content": get_all_cms_content(),
+        "submissions": get_all_submissions(),
+        "inquiries": get_all_inquiries(),
+        "students": get_all_students(),
+        "portal_items": list_portal_items(active_only=False),
+        "cohort_codes": list_cohort_codes(),
+    }
+
+
+def import_full_backup(snapshot: Dict[str, Any]) -> Dict[str, int]:
+    """Restores CMS, submissions, and portal assignments from a portable JSON snapshot."""
+    counts = {"cms_sections": 0, "submissions": 0, "portal_items": 0}
+    cms = snapshot.get("cms_content") or {}
+    if isinstance(cms, dict):
+        for k, v in cms.items():
+            if save_cms_section(k, v):
+                counts["cms_sections"] += 1
+    for sub in snapshot.get("submissions") or []:
+        if isinstance(sub, dict) and sub.get("id"):
+            if save_new_submission(sub):
+                counts["submissions"] += 1
+    for item in snapshot.get("portal_items") or []:
+        if isinstance(item, dict) and item.get("title"):
+            create_portal_item(
+                title=item["title"],
+                target_type=item.get("target_type", "student"),
+                target_user_id=item.get("target_user_id", ""),
+                item_kind=item.get("item_kind", "offer"),
+                subtitle=item.get("subtitle", ""),
+                description=item.get("description", ""),
+                badge_text=item.get("badge_text", ""),
+                cta_label=item.get("cta_label", ""),
+                cta_url=item.get("cta_url", ""),
+                original_price=item.get("original_price", ""),
+                discounted_price=item.get("discounted_price", ""),
+                is_active=bool(item.get("is_active", True)),
+            )
+            counts["portal_items"] += 1
+    return counts
 
 
 # Auto-initialize database schema on startup

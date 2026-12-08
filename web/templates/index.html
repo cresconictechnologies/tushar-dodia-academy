@@ -15,22 +15,25 @@
   <div class="hero-glow-2"></div>
   <div class="container hero-grid">
     <div class="hero-content">
+      {% set br = cms.brand if cms and cms.brand else {} %}
       <div class="hero-pill-tag" style="display:inline-flex; align-items:center; gap:8px; background:#eff6ff; border:1px solid #bfdbfe; color:var(--royal-blue); font-size:0.78rem; font-weight:800; padding:6px 14px; border-radius:999px; margin-bottom:16px;">
-        <i class="fa-solid fa-sparkles"></i> {{ hero_cfg.tagline_credentials or 'BE Gold Medalist · MBA Finance · CFA (USA) · FRM (USA)' }}
+        <img src="{{ br.logo_url or '/static/img/logo.png' }}" alt="{{ br.institution_name or 'Dodia Academy' }}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
+        <span>{{ br.display_name or 'Mr. Tushar Dodia' }}{% if br.show_qualification is not sameas false and br.single_qualification %} &middot; {{ br.single_qualification }}{% endif %}</span>
       </div>
       <h1 class="hero-title">
-        {{ (hero_cfg.title if hero_cfg.title else 'Modern Strategy.<br><span class="gold-gradient">Ancient Wisdom.</span>') | safe }}
+        {{ (hero_cfg.title if hero_cfg.title else (br.tagline or 'Modern Strategy.<br><span class="gold-gradient">Ancient Wisdom.</span>')) | safe }}
       </h1>
       <p class="hero-desc">
         {{ (hero_cfg.subtitle if hero_cfg.subtitle else 'Empowering executive boardrooms, cooperative banking leaders, educators, and ambitious students through quantitative discipline and timeless Indian values.') | safe }}
       </p>
       <div class="hero-btn-group">
-        <a href="{{ hero_cfg.secondary_cta_link or 'https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you' }}" target="_blank" class="btn btn-primary glow-animation">
+        {% set hero_cta = hero_cfg.secondary_cta_link if (hero_cfg.secondary_cta_link and '917741823212' not in hero_cfg.secondary_cta_link) else ('https://wa.me/' ~ wa_num ~ '?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you') %}
+        <a href="{{ hero_cta }}" target="_blank" class="btn btn-primary glow-animation">
           <i class="fa-brands fa-whatsapp"></i> {{ hero_cfg.secondary_cta_label or 'Consult with Tushar Sir' }}
         </a>
         {% if student %}
-        <a href="/student/dashboard" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
-          <i class="fa-solid fa-user-graduate"></i> My Student Portal
+        <a href="{{ '/business/dashboard' if (student.account_type or 'student') == 'business' else '/student/dashboard' }}" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
+          <i class="fa-solid {{ 'fa-briefcase' if (student.account_type or 'student') == 'business' else 'fa-user-graduate' }}"></i> {{ 'My Business Portal' if (student.account_type or 'student') == 'business' else 'My Student Portal' }}
         </a>
         {% else %}
         <a href="/services" class="btn btn-secondary" style="border: 2px solid var(--royal-blue); color: var(--royal-blue);">
@@ -43,10 +46,12 @@
           <i class="fa-solid fa-building-columns"></i>
           <span>{{ hero_cfg.cred_1 or 'Ex-Citicorp, FIS & Persistent' }}</span>
         </div>
+        {% if br.show_qualification is not sameas false and br.single_qualification %}
         <div class="cred-item">
           <i class="fa-solid fa-graduation-cap"></i>
-          <span>{{ hero_cfg.cred_2 or 'BE Gold Medalist · CFA · FRM' }}</span>
+          <span>{{ br.single_qualification }}</span>
         </div>
+        {% endif %}
         <div class="cred-item">
           <i class="fa-solid fa-briefcase"></i>
           <span>{{ hero_cfg.cred_3 or 'Director, Dhanpragati Nidhi Ltd' }}</span>
@@ -162,12 +167,12 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px;">
           <div class="hover-lift" style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 15px; border-radius: var(--radius-md);">
-            <div style="font-weight: 800; color: var(--primary-navy); font-size: 0.92rem;"><i class="fa-solid fa-graduation-cap" style="color:var(--gold-dark); margin-right:6px;"></i> {{ bio_cfg.card1_title or 'Academic Pedigree' }}</div>
-            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">{{ bio_cfg.card1_desc or 'BE Comp (Gold Medal) · MBA Finance' }}</div>
+            <div style="font-weight: 800; color: var(--primary-navy); font-size: 0.92rem;"><i class="fa-solid fa-graduation-cap" style="color:var(--gold-dark); margin-right:6px;"></i> {{ bio_cfg.card1_title or 'Specialization' }}</div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">{{ (cms.brand.single_qualification if cms and cms.brand and cms.brand.single_qualification else (bio_cfg.card1_desc or 'CFA (USA)')) }}</div>
           </div>
           <div class="hover-lift" style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 15px; border-radius: var(--radius-md);">
             <div style="font-weight: 800; color: var(--primary-navy); font-size: 0.92rem;"><i class="fa-solid fa-shield-halved" style="color:var(--gold-dark); margin-right:6px;"></i> {{ bio_cfg.card2_title or 'Risk & Governance' }}</div>
-            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">{{ bio_cfg.card2_desc or 'CFA (USA) · FRM (USA) · MCA DIN' }}</div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">{{ bio_cfg.card2_desc or 'Director DIN: 10265315 · Dhanpragati Nidhi Ltd' }}</div>
           </div>
         </div>
 
@@ -233,21 +238,21 @@
       </div>
     </div>
 
-    <!-- Student Diagnostic Teaser Band -->
+    <!-- Student Diagnosis Center Teaser Band -->
     <div class="reveal-card" style="background: linear-gradient(135deg, #1e3a8a, #0f172a); color: #ffffff; border-radius: 18px; padding: 28px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; box-shadow: var(--shadow-lg);">
-      <div style="max-width: 620px;">
+      <div style="max-width: 610px;">
         <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(250,204,21,0.16); color:#fde047; border:1px solid rgba(250,204,21,0.38); font-size:0.72rem; font-weight:800; padding:4px 11px; border-radius:999px; margin-bottom:10px; text-transform:uppercase;">
-          <i class="fa-solid fa-crown"></i> Student Diagnostic Portal
+          <i class="fa-solid fa-crown"></i> {{ hp.diagnosis_badge or 'Student Diagnostic Center' }}
         </div>
-        <h3 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin-bottom: 6px;">Psychometric Evaluation for Students (Junior &amp; Senior)</h3>
-        <p style="font-size: 0.92rem; color: #cbd5e1; margin: 0;">Discover natural learning styles, academic consistency drivers, and personalised career readiness inside your student dashboard — with complete 8-page mentorship dossiers available anytime.</p>
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin-bottom: 6px;">{{ hp.diagnosis_heading or 'Student Psychometric & Career SWOT Diagnosis' }}</h3>
+        <p style="font-size: 0.92rem; color: #cbd5e1; margin: 0;">{{ hp.diagnosis_desc or 'Dedicated assessments for School Juniors, Seniors, and Junior/Senior College youth — plus a 5-Question Quick SWOT Snapshot (10% instant online insight) & Top 5+ matched career paths inside your Student Portal.' }}</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="{{ '/assessment' if student else '/student/login?next=/assessment' }}" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 13px 22px;">
-          <i class="fa-solid fa-compass"></i> {{ 'Open Assessment' if student else 'Start Assessment' }}
+        <a href="/assessment?tier=swot5" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 13px 20px;">
+          <i class="fa-solid fa-bolt"></i> 5-Q Quick SWOT (10% Preview)
         </a>
-        <a href="/careers" class="btn btn-secondary" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.4);">
-          Career Pathfinder &rarr;
+        <a href="{{ '/assessment' if student else '/student/login?next=/assessment' }}" class="btn btn-secondary" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45);">
+          <i class="fa-solid fa-compass"></i> {{ hp.diagnosis_cta_label or 'Full Student Diagnosis' }} &rarr;
         </a>
       </div>
     </div>
@@ -259,9 +264,9 @@
 <!-- PROGRAMS & PRICING TEASER (Top Cards + Link to /services) -->
 <section class="services-section" style="padding: 72px 0;">
   <div class="container">
-    <div class="section-header" style="margin-bottom: 36px;">
+    <div class="section-header" style="margin-bottom: 36px; max-width: 960px;">
       <span class="teaser-kicker"><i class="fa-solid fa-chalkboard-user"></i> Consulting &amp; Workshops</span>
-      <h2 class="section-title">{{ hp.programs_heading or 'Institutional Programs Led by Tushar Sir' }}</h2>
+      <h2 class="section-title section-title--singleline">{{ hp.programs_heading or 'Institutional Programs Led by Tushar Sir' }}</h2>
       <p class="section-subtitle">{{ hp.programs_subtitle or 'Modular boardroom, faculty, and student development tracks engineered for measurable execution.' }}</p>
     </div>
 
@@ -276,6 +281,13 @@
             <div class="service-card-price" style="font-size: 0.88rem; color: var(--royal-blue);">{{ prog.duration }}</div>
             {% endif %}
             <h3 class="service-card-title">{{ prog.title }}</h3>
+            {% if prog.show_price is not sameas false and prog.fee %}
+            <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              {% if prog.original_fee %}<span style="font-size:0.84rem; color:#94a3b8; text-decoration:line-through; font-weight:600;">{{ prog.original_fee }}</span>{% endif %}
+              <span style="font-size:1.08rem; font-weight:900; color:#15803d;">{{ prog.fee }}</span>
+              {% if prog.discount_badge %}<span style="background:#dcfce7; color:#166534; font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:999px;">{{ prog.discount_badge }}</span>{% endif %}
+            </div>
+            {% endif %}
             <p class="service-card-desc">
               {{ (prog.description or prog.audience or '')[:135] }}{% if (prog.description or prog.audience or '') | length > 135 %}...{% endif %}
             </p>
@@ -394,7 +406,7 @@
 
     <div style="text-align: center;">
       <a href="/videos" class="btn btn-primary">
-        <i class="fa-brands fa-youtube"></i> {{ hp.video_cta_label or 'Explore Full 160-Video YouTube Vault' }} &rarr;
+        <i class="fa-brands fa-youtube"></i> {{ (hp.video_cta_label | replace('160-Video ', '') | replace('160 ', '')) if (hp and hp.video_cta_label) else 'Explore Video Wisdom Vault' }} &rarr;
       </a>
     </div>
   </div>
@@ -413,7 +425,8 @@
       {{ hp.final_cta_desc or 'Invite Mr. Tushar Dodia for cooperative bank training, faculty workshops, school bootcamps, or 1-on-1 student counselling.' }}
     </p>
     <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
-      <a href="{{ hp.final_cta_primary_link or 'https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs' }}" target="_blank" class="btn btn-primary" style="background:#15803d; color:#ffffff; border:none; padding:14px 28px; font-size:1rem; border-radius: var(--radius-full);">
+      {% set final_cta = hp.final_cta_primary_link if (hp.final_cta_primary_link and '917741823212' not in hp.final_cta_primary_link) else ('https://wa.me/' ~ wa_num ~ '?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20Dodia%20Academy%20programs') %}
+      <a href="{{ final_cta }}" target="_blank" class="btn btn-primary" style="background:#15803d; color:#ffffff; border:none; padding:14px 28px; font-size:1rem; border-radius: var(--radius-full);">
         <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> {{ hp.final_cta_primary_label or 'WhatsApp Direct Consultation' }}
       </a>
       <a href="/contact" class="btn btn-secondary" style="background:#ffffff; color:var(--royal-blue); border:2px solid var(--royal-blue); padding:14px 28px; font-size:1rem; border-radius: var(--radius-full);">

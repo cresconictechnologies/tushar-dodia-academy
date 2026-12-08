@@ -15,8 +15,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from jinja2 import Environment, FileSystemLoader
-from engine.scorer_senior import SeniorScoringEngine
-from engine.scorer_junior import JuniorScoringEngine
+from engine.psychometric_evaluator import evaluate_full_psychometric
 from engine.common import (
     EvaluationReport, StudentProfile, PerformanceSnapshot, BehaviourSnapshot,
     ExecutionFunnel, StrengthItem, RiskItem
@@ -51,12 +50,19 @@ def _get_report_template(template_name: str = "report_senior.html"):
 _PDF_RENDER_LOCK = asyncio.Lock()
 _PLAYWRIGHT_INSTANCE = None
 _CHROMIUM_BROWSER = None
+_BROWSER_LOOP = None
 
 
 async def _get_shared_browser():
     """Returns a warm persistent Chromium browser instance to eliminate cold startup lag."""
-    global _PLAYWRIGHT_INSTANCE, _CHROMIUM_BROWSER
+    global _PLAYWRIGHT_INSTANCE, _CHROMIUM_BROWSER, _BROWSER_LOOP
     from playwright.async_api import async_playwright
+
+    curr_loop = asyncio.get_running_loop()
+    if _BROWSER_LOOP is not curr_loop or (_CHROMIUM_BROWSER is not None and not _CHROMIUM_BROWSER.is_connected()):
+        _CHROMIUM_BROWSER = None
+        _PLAYWRIGHT_INSTANCE = None
+        _BROWSER_LOOP = curr_loop
 
     if _CHROMIUM_BROWSER is not None and _CHROMIUM_BROWSER.is_connected():
         return _CHROMIUM_BROWSER
@@ -64,10 +70,24 @@ async def _get_shared_browser():
     if _PLAYWRIGHT_INSTANCE is None:
         _PLAYWRIGHT_INSTANCE = await async_playwright().start()
 
-    _CHROMIUM_BROWSER = await _PLAYWRIGHT_INSTANCE.chromium.launch(
-        headless=True,
-        args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
-    )
+    try:
+        _CHROMIUM_BROWSER = await _PLAYWRIGHT_INSTANCE.chromium.launch(
+            headless=True,
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+        )
+    except Exception:
+        for ch in ("chrome", "msedge"):
+            try:
+                _CHROMIUM_BROWSER = await _PLAYWRIGHT_INSTANCE.chromium.launch(
+                    channel=ch,
+                    headless=True,
+                    args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+                )
+                break
+            except Exception:
+                continue
+        if _CHROMIUM_BROWSER is None:
+            raise
     return _CHROMIUM_BROWSER
 
 
@@ -89,7 +109,6 @@ async def close_pdf_browser():
 
 def get_benchmark_shardul_report() -> EvaluationReport:
     """Returns the calibrated benchmark report for Shardul Jadhao."""
-    engine = SeniorScoringEngine()
     student_info = {
         "name": "Shardul Jadhao",
         "student_class": "Class IX",
@@ -105,7 +124,8 @@ def get_benchmark_shardul_report() -> EvaluationReport:
         "pressure": "Perform under pressure",
         "feedback": "Feel defensive initially"
     }
-    return engine.evaluate(student_info, responses)
+    report, _ = evaluate_full_psychometric("senior", student_info, responses)
+    return report
 
 def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationReport:
     """
@@ -124,6 +144,8 @@ def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationRep
         "name": student_name,
         "student_class": student_class,
         "academic_score": f"{academic_pct}%",
+        "school_name": record.get("school_name", ""),
+        "company_name": record.get("school_name", ""),
         "father_name": parent_name,
         "father_occupation": f"Guardian / Family ({record.get('school_name', '')})",
         "mother_name": "Family Support",
@@ -135,6 +157,8 @@ def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationRep
     responses = record.get("user_answers", {}) or {}
     meta = responses.get("__meta", {}) if isinstance(responses, dict) else {}
     if isinstance(meta, dict):
+        if meta.get("city"):
+            student_info["city"] = meta["city"]
         if meta.get("last_year_score"):
             student_info["academic_score"] = meta["last_year_score"]
         if meta.get("father_name"):
@@ -150,19 +174,15 @@ def build_evaluation_report_from_record(record: Dict[str, Any]) -> EvaluationRep
         if meta.get("mother_qualification"):
             student_info["mother_qualification"] = meta["mother_qualification"]
 
-    full_answered = sum(1 for k in responses if str(k).startswith(("j", "s")) and str(k)[1:].isdigit()) >= 8
+    full_answered = sum(1 for k in responses if str(k).startswith(("j", "s", "c", "b")) and str(k)[1:].isdigit()) >= 6
 
-    if tier == "junior":
-        engine = JuniorScoringEngine()
-        report = engine.evaluate(student_info, responses)
-    else:
-        engine = SeniorScoringEngine()
-        report = engine.evaluate(student_info, responses)
+    report, _ = evaluate_full_psychometric(tier, student_info, responses)
     
     # Calibrate exact metrics from submission
     report.student.name = student_name
     report.student.student_class = student_class
-    if not (isinstance(meta, dict) and meta.get("last_year_score")):
+    report.student.report_id = report_id
+    if tier != "business" and not (isinstance(meta, dict) and meta.get("last_year_score")):
         report.student.academic_score = f"{academic_pct}%"
     report.student.assessment_date = created_at
     
@@ -233,11 +253,19 @@ async def render_report_to_pdf(report: EvaluationReport, output_filename: str = 
     """Renders report Jinja2 template and generates A4 PDF via warm Playwright Chromium."""
     output_path = OUTPUT_DIR / output_filename
 
-    # 1. Render HTML with cached template & cached base64 logo
+    # 1. Render HTML with live CMS branding & logo (note: do not hardcode stale template cache on dynamic CMS)
+    brand_cfg = {}
+    try:
+        from engine.database import get_cms_section
+        brand_cfg = get_cms_section("brand") or {}
+    except Exception:
+        brand_cfg = {}
+
     template = _get_report_template("report_senior.html")
     rendered_html = template.render(
         report=report,
-        logo_base64=get_logo_base64()
+        logo_base64=get_logo_base64(),
+        brand=brand_cfg,
     )
 
     # 2. Render to A4 PDF using shared warm Chromium browser (prevents OOM & cold boot delay)

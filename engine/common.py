@@ -8,13 +8,20 @@ class StudentProfile(BaseModel):
     name: str = Field(..., description="Student full name")
     student_class: str = Field(..., description="Class e.g. Class IX, 9th Standard")
     academic_score: str = Field("85%", description="Academic score percentage or grade")
-    assessment_type: str = Field("senior", description="'senior' (12-16) or 'junior' (4-11)")
+    assessment_type: str = Field("senior", description="'senior' (12-16), 'junior' (4-11), 'college', 'business', or 'swot5'")
     assessment_date: str = Field("May 2026", description="Month Year")
     assessor_name: str = Field("MR. TUSHAR DODIA", description="Assessor")
-    assessor_title: str = Field("BE COMP [GOLD MEDALIST], MBA [FINANCE], CFA [USA], FRM [USA]", description="Credentials")
+    assessor_title: str = Field("CFA [USA]", description="Credentials")
     assessor_phone: str = Field("7741823212", description="Contact phone")
     
-    # Family Details
+    # Dynamic Executive / Universal Dossier Metadata
+    report_id: Optional[str] = ""
+    role_badge: Optional[str] = ""
+    organization_name: Optional[str] = ""
+    cover_subtitle: Optional[str] = ""
+    cover_theme: Optional[str] = "navy"  # "navy" or "emerald"
+
+    # Family / Context Details
     father_name: Optional[str] = ""
     father_occupation: Optional[str] = ""
     father_qualification: Optional[str] = ""

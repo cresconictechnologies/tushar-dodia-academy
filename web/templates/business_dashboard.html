@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Business Executive Portal | {{ cms.brand.institution_name if cms and cms.brand and cms.brand.institution_name else 'Dodia Academy' }}{% endblock %}
+
+{% block content %}
+<section style="padding: 120px 0 85px; background: #f8fafc; min-height: 85vh;">
+  <div class="container" style="max-width: 1120px;">
+
+    <!-- Business Leader Header Banner -->
+    <div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-bottom: 28px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(250,204,21,0.18); border: 2px solid #fde047; color: #fde047; font-size: 1.45rem; font-weight: 800; display: flex; align-items: center; justify-content: center;">
+          {{ student.name[0] | upper }}
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h1 style="font-size: 1.55rem; font-weight: 800; color: #ffffff; margin: 0;">{{ student.name }}</h1>
+            <span style="background: rgba(250,204,21,0.2); color: #fde047; border: 1px solid rgba(250,204,21,0.45); font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">
+              <i class="fa-solid fa-briefcase"></i> Business Executive Desk
+            </span>
+          </div>
+          <div style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px;">
+            {{ student.company_name or 'Independent Organization' }}{% if student.designation %} &middot; {{ student.designation }}{% endif %} &middot; {{ student.email }}
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="/assessment?tier=business" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 10px 18px; font-size: 0.88rem;">
+          <i class="fa-solid fa-bolt"></i> Take Business Mindset Diagnostic
+        </a>
+        <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I am logging in from the Business Executive Portal (' ~ (student.company_name or student.name) ~ '). I would like to discuss B2B / Executive Leadership.') | urlencode }}" target="_blank" class="btn btn-secondary" style="background: #15803d; color: #fff; border: none; padding: 10px 18px; font-size: 0.88rem;">
+          <i class="fa-brands fa-whatsapp"></i> Executive Advisory Desk
+        </a>
+      </div>
+    </div>
+
+    <!-- Organization Details + Custom Admin Proposals/Resources -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 28px;">
+      <!-- Executive Profile Details Card (Editable) -->
+      <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 22px; box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 1.08rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 12px;">
+          <i class="fa-solid fa-id-card-clip" style="color: var(--royal-blue); margin-right: 6px;"></i> Executive &amp; Organization Profile
+        </h2>
+        <form id="bizProfileForm" style="display: grid; gap: 10px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="font-size:0.74rem; font-weight:700; color:#475569;">Full Name</label>
+              <input type="text" id="bpName" value="{{ student.name }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+            <div>
+              <label style="font-size:0.74rem; font-weight:700; color:#475569;">Phone / WhatsApp</label>
+              <input type="text" id="bpPhone" value="{{ student.phone or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="font-size:0.74rem; font-weight:700; color:#475569;">Organization / Bank</label>
+              <input type="text" id="bpCompany" value="{{ student.company_name or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+            <div>
+              <label style="font-size:0.74rem; font-weight:700; color:#475569;">Designation / Role</label>
+              <input type="text" id="bpDesignation" value="{{ student.designation or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px;">
+            <button type="submit" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.82rem;">Save Profile</button>
+            <span id="bpStatusMsg" style="font-size: 0.78rem; font-weight: 700;"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Institutional B2B Programs with Original + Discounted Price -->
+      <div style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: 16px; padding: 22px; box-shadow: var(--shadow-sm);">
+        <h2 style="font-size: 1.08rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 12px;">
+          <i class="fa-solid fa-building-columns" style="color: #b45309; margin-right: 6px;"></i> Corporate &amp; Banking Training Programs
+        </h2>
+        <div style="display: grid; gap: 10px;">
+          {% if cms and cms.programs %}
+            {% for prog in cms.programs if prog.is_active is not sameas false %}
+            <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div>
+                <div style="font-weight: 800; font-size: 0.9rem; color: var(--royal-navy);">{{ prog.title }}</div>
+                <div style="font-size: 0.76rem; color: #64748b;">{{ prog.duration }} &middot; {{ prog.audience }}</div>
+              </div>
+              <div style="text-align: right;">
+                {% if prog.show_price is not sameas false and prog.fee %}
+                  {% if prog.original_fee %}
+                  <span style="font-size: 0.78rem; color: #94a3b8; text-decoration: line-through; margin-right: 6px;">{{ prog.original_fee }}</span>
+                  {% endif %}
+                  <span style="font-weight: 900; font-size: 0.95rem; color: #15803d;">{{ prog.fee }}</span>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin-Assigned Business Offers, Extra Tests & Upskilling Resources -->
+    {% if portal_items %}
+    <div style="margin-bottom: 28px;">
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">
+        <i class="fa-solid fa-star" style="color: #d97706; margin-right: 6px;"></i> Executive Briefs, Offers &amp; Upskilling Modules
+      </h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        {% for item in portal_items %}
+        <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="background: #eff6ff; color: var(--royal-blue); font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">{{ item.badge_text or item.item_kind }}</span>
+              {% if item.discounted_price %}
+              <div>
+                {% if item.original_price %}<span style="font-size: 0.76rem; color: #94a3b8; text-decoration: line-through; margin-right: 4px;">{{ item.original_price }}</span>{% endif %}
+                <span style="font-weight: 800; color: #15803d; font-size: 0.88rem;">{{ item.discounted_price }}</span>
+              </div>
+              {% endif %}
+            </div>
+            <h3 style="font-size: 1.02rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 6px;">{{ item.title }}</h3>
+            {% if item.description %}
+            <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px;">{{ item.description }}</p>
+            {% endif %}
+          </div>
+          {% if item.cta_url %}
+          <a href="{{ item.cta_url }}" target="{{ '_blank' if item.cta_url.startswith('http') else '_self' }}" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.82rem; justify-content: center;">
+            {{ item.cta_label or 'Open Module' }} &rarr;
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Business Executive Diagnostic Submissions -->
+    <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">
+      Your Business Leadership Evaluations
+    </h2>
+    {% if my_submissions %}
+    <div style="display: grid; gap: 16px;">
+      {% for sub in my_submissions %}
+      <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <div>
+            <span style="font-family: monospace; font-weight: 800; font-size: 0.84rem; background: #eff6ff; color: var(--royal-blue); padding: 3px 9px; border-radius: 6px;">{{ sub.id }}</span>
+            <strong style="margin-left: 8px; color: var(--royal-navy);">{{ sub.student_name }} &middot; {{ sub.school_name }}</strong>
+          </div>
+          {% if sub.is_unlocked or student.plan_tier == 'pro' %}
+          <a href="/api/reports/{{ sub.id }}/pdf" target="_blank" class="btn btn-primary" style="background: #15803d; border-color: #15803d; padding: 8px 16px; font-size: 0.84rem;">
+            <i class="fa-solid fa-file-pdf"></i> Download Executive Report PDF
+          </a>
+          {% else %}
+          <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I completed Business Diagnostic ' ~ sub.id ~ ' and want to book our Executive Debrief.') | urlencode }}" target="_blank" class="btn btn-primary" style="background: #b45309; border: none; padding: 8px 16px; font-size: 0.84rem;">
+            <i class="fa-brands fa-whatsapp"></i> Book Executive Debrief &amp; Full PDF
+          </a>
+          {% endif %}
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+          <div style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
+            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Strategic Rigor</div>
+            <div style="font-size:1.25rem; font-weight:900; color:var(--royal-blue);">{{ sub.academic_score }}%</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
+            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">System Consistency</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#15803d;">{{ sub.consistency_score }}%</div>
+          </div>
+          <div style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
+            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Execution Gap</div>
+            <div style="font-size:1.25rem; font-weight:900; color:#dc2626;">{{ sub.execution_gap }}%</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 40px 24px; text-align: center;">
+      <i class="fa-solid fa-briefcase" style="font-size: 2.2rem; color: var(--royal-blue); margin-bottom: 10px;"></i>
+      <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 8px;">Ready to Benchmark Executive Execution?</h3>
+      <p style="font-size: 0.92rem; color: var(--text-secondary); max-width: 48ch; margin: 0 auto 18px;">
+        Take the 12-question Executive &amp; Business Leadership Diagnostic to uncover cashflow decision filters, delegation bottlenecks, and organization follow-through gaps.
+      </p>
+      <a href="/assessment?tier=business" class="btn btn-primary" style="padding: 11px 24px;">
+        <i class="fa-solid fa-bolt"></i> Start Business Assessment
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('bizProfileForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('bpStatusMsg');
+  try {
+    const res = await fetch('/api/student/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('bpName').value,
+        phone: document.getElementById('bpPhone').value,
+        company_name: document.getElementById('bpCompany').value,
+        designation: document.getElementById('bpDesignation').value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Update failed');
+    if (msg) { msg.style.color = '#15803d'; msg.textContent = 'Saved!'; }
+  } catch (err) {
+    if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
+  }
+});
+</script>
+{% endblock %}

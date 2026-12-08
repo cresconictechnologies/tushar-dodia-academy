@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Tushar Dodia | Modern Strategy. Ancient Wisdom.{% endblock %}</title>
+  <title>{% block title %}{{ cms.brand.display_name if cms and cms.brand and cms.brand.display_name else 'Tushar Dodia' }} | {{ cms.brand.tagline if cms and cms.brand and cms.brand.tagline else 'Modern Strategy. Ancient Wisdom.' }}{% endblock %}</title>
   
   <!-- Favicon -->
-  <link rel="icon" type="image/jpeg" href="/static/img/tushar_dodia/hero_avatar.jpg">
+  <link rel="icon" type="image/png" href="{{ cms.brand.logo_url if cms and cms.brand and cms.brand.logo_url else '/static/img/logo.png' }}">
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,11 +45,11 @@
     <div class="container nav-container">
       <a href="/" class="nav-brand">
         <div class="nav-avatar-box">
-          <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Mr. Tushar Dodia" class="nav-avatar-img">
+          <img src="{{ cms.brand.logo_url if cms and cms.brand and cms.brand.logo_url else '/static/img/logo.png' }}" alt="{{ cms.brand.institution_name if cms and cms.brand and cms.brand.institution_name else 'Dodia Academy' }}" class="nav-avatar-img">
         </div>
         <div class="brand-text-block">
-          <span class="brand-title">TUSHAR DODIA</span>
-          <span class="brand-subtitle">STRATEGIST · MENTOR · EDUCATIONIST</span>
+          <span class="brand-title">{{ cms.brand.navbar_brand_title if cms and cms.brand and cms.brand.navbar_brand_title else 'TUSHAR DODIA' }}</span>
+          <span class="brand-subtitle">{{ cms.brand.navbar_tagline if cms and cms.brand and cms.brand.navbar_tagline else 'STRATEGIST · MENTOR · EDUCATIONIST' }}{% if cms and cms.brand and cms.brand.show_qualification and cms.brand.single_qualification %} · {{ cms.brand.single_qualification }}{% endif %}</span>
         </div>
       </a>
 
@@ -57,14 +57,13 @@
         <li><a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a></li>
         <li><a href="/about" class="nav-link {% if active_page == 'about' %}active{% endif %}">About</a></li>
         <li><a href="/assessment" class="nav-link {% if active_page == 'assessment' %}active{% endif %}">Psychometric Test</a></li>
-        <li><a href="/careers" class="nav-link {% if active_page == 'careers' %}active{% endif %}">Careers</a></li>
         <li><a href="/services" class="nav-link {% if active_page == 'services' %}active{% endif %}">Programs</a></li>
         <li><a href="/gallery" class="nav-link {% if active_page == 'gallery' %}active{% endif %}">Gallery</a></li>
         <li><a href="/videos" class="nav-link {% if active_page == 'videos' %}active{% endif %}">Videos</a></li>
         <li><a href="/contact" class="nav-link {% if active_page == 'contact' %}active{% endif %}">Contact</a></li>
       </ul>
 
-      <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
         {% if is_admin %}
         <div style="display: inline-flex; align-items: center; gap: 6px;">
           <a href="/admin" style="background: var(--royal-navy); color: #ffffff; font-size: 0.76rem; font-weight: 800; padding: 6px 11px; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 5px;" title="Executive Admin Dashboard">
@@ -76,27 +75,30 @@
         </div>
         {% elif student %}
         <div style="display: inline-flex; align-items: center; gap: 6px;">
-          <a href="/student/dashboard" style="background: #eff6ff; color: var(--royal-navy); border: 1px solid #bfdbfe; font-size: 0.78rem; font-weight: 800; padding: 5px 11px; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="Student Dashboard">
+          <a href="{{ '/business/dashboard' if (student.account_type or 'student') == 'business' else '/student/dashboard' }}" style="background: #eff6ff; color: var(--royal-navy); border: 1px solid #bfdbfe; font-size: 0.78rem; font-weight: 800; padding: 5px 11px; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="My Portal">
             {% if student.avatar_url %}
             <img src="{{ student.avatar_url }}" alt="{{ student.name }}" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover;">
             {% else %}
-            <i class="fa-solid fa-user-graduate" style="color: var(--royal-blue);"></i>
+            <i class="fa-solid {{ 'fa-briefcase' if (student.account_type or 'student') == 'business' else 'fa-user-graduate' }}" style="color: var(--royal-blue);"></i>
             {% endif %}
             <span>{{ student.name.split()[0] }}</span>
             {% if student.plan_tier == 'pro' %}
             <span style="background: #10b981; color: #fff; font-size: 0.64rem; padding: 1px 6px; border-radius: 999px; text-transform: uppercase;">PRO</span>
             {% endif %}
           </a>
-          <a href="/student/logout" style="background: #f8fafc; color: #64748b; border: 1px solid #cbd5e1; font-size: 0.74rem; font-weight: 700; padding: 6px 9px; border-radius: var(--radius-full); text-decoration: none;" title="Student Sign Out">
+          <a href="/student/logout" style="background: #f8fafc; color: #64748b; border: 1px solid #cbd5e1; font-size: 0.74rem; font-weight: 700; padding: 6px 9px; border-radius: var(--radius-full); text-decoration: none;" title="Sign Out">
             <i class="fa-solid fa-right-from-bracket"></i>
           </a>
         </div>
         {% else %}
-        <a href="/student/login?next=/assessment" style="background: #eff6ff; color: var(--royal-blue); border: 1.5px solid #bfdbfe; font-size: 0.8rem; font-weight: 800; padding: 7px 14px; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
-          <i class="fa-solid fa-user-circle"></i> Student Login
+        <a href="/student/login?next=/assessment" style="background: #eff6ff; color: var(--royal-blue); border: 1.5px solid #bfdbfe; font-size: 0.76rem; font-weight: 800; padding: 6px 11px; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+          <i class="fa-solid fa-user-graduate"></i> Student
+        </a>
+        <a href="/business/login" style="background: #fefce8; color: #92400e; border: 1.5px solid #fde68a; font-size: 0.76rem; font-weight: 800; padding: 6px 11px; border-radius: var(--radius-full); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+          <i class="fa-solid fa-briefcase"></i> Business
         </a>
         {% endif %}
-        <a href="https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you" target="_blank" class="nav-cta-btn">
+        <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you" target="_blank" class="nav-cta-btn">
           <i class="fa-brands fa-whatsapp"></i>
           <span>Consult</span>
         </a>
@@ -114,7 +116,7 @@
 
   {% if active_page not in ['admin', 'admin_login'] %}
   <!-- Sticky Direct WhatsApp Consultation Pill with Tushar Sir's photo -->
-  <a href="https://wa.me/917741823212?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20your%20programs" target="_blank" class="floating-consult-pill" title="Chat directly with Mr. Tushar Dodia">
+  <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20your%20programs" target="_blank" class="floating-consult-pill" title="Chat directly with Mr. Tushar Dodia">
     <div class="floating-avatar-box">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" class="floating-avatar-img">
       <span class="online-indicator"></span>
@@ -131,22 +133,22 @@
     <div class="container footer-grid">
       <div>
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-          <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" style="width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
+          <img src="{{ cms.brand.logo_url if cms and cms.brand and cms.brand.logo_url else '/static/img/logo.png' }}" alt="{{ cms.brand.institution_name if cms and cms.brand and cms.brand.institution_name else 'Tushar Dodia' }}" style="width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--royal-blue); object-fit: cover;">
           <div>
-            <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--royal-navy);">{{ cms.footer.brand_name if cms and cms.footer and cms.footer.brand_name else 'TUSHAR DODIA' }}</div>
-            <div style="color: var(--saffron-dark); font-size: 0.76rem; letter-spacing: 0.5px; font-weight: 800;">{{ cms.footer.brand_title if cms and cms.footer and cms.footer.brand_title else 'BE COMP GOLD MEDALIST · CFA · FRM · DIRECTOR' }}</div>
+            <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--royal-navy);">{{ cms.brand.display_name if cms and cms.brand and cms.brand.display_name else (cms.footer.brand_name if cms and cms.footer and cms.footer.brand_name else 'TUSHAR DODIA') }}</div>
+            <div style="color: var(--saffron-dark); font-size: 0.76rem; letter-spacing: 0.5px; font-weight: 800;">{% if cms and cms.brand and cms.brand.show_qualification and cms.brand.single_qualification %}{{ cms.brand.single_qualification }} · {% endif %}{{ cms.brand.institution_name if cms and cms.brand and cms.brand.institution_name else 'DODIA ACADEMY' }}</div>
           </div>
         </div>
         <p class="footer-brand-desc">
           "{{ cms.footer.quote if cms and cms.footer and cms.footer.quote else 'सुंदरता सिर्फ नजरों को आकर्षित करती है, पर व्यक्तित्व दिल को छू लेती है।' }}"<br>
-          {{ cms.footer.tagline if cms and cms.footer and cms.footer.tagline else 'Bridging high-stakes Wall Street financial risk with classical Ramayana servant leadership & Mahabharata situational strategy.' }}
+          {{ cms.brand.tagline if cms and cms.brand and cms.brand.tagline else (cms.footer.tagline if cms and cms.footer and cms.footer.tagline else 'Modern Strategy. Ancient Wisdom.') }}
         </p>
         <div class="footer-social-row">
           <a href="{{ cms.contact.youtube_channel if cms and cms.contact and cms.contact.youtube_channel else 'https://www.youtube.com/@TusharDodia' }}" target="_blank" class="footer-social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
           <a href="{{ cms.contact.instagram_handle if cms and cms.contact and cms.contact.instagram_handle else 'https://www.instagram.com/2minsthought' }}" target="_blank" class="footer-social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
           <a href="{{ cms.contact.linkedin_profile if cms and cms.contact and cms.contact.linkedin_profile else 'https://www.linkedin.com/in/tushar-dodia-b4535651' }}" target="_blank" class="footer-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
           <a href="{{ cms.contact.facebook_profile if cms and cms.contact and cms.contact.facebook_profile else 'https://www.facebook.com/share/17kx2XH1wQ/' }}" target="_blank" class="footer-social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="https://wa.me/{{ cms.contact.whatsapp if cms and cms.contact and cms.contact.whatsapp else '917741823212' }}" target="_blank" class="footer-social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="https://wa.me/{{ wa_num }}" target="_blank" class="footer-social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
         </div>
       </div>
 
@@ -156,7 +158,8 @@
           <li><a href="/">Home</a></li>
           <li><a href="/about">About Mr. Tushar Dodia</a></li>
           <li><a href="/assessment">Psychometric Diagnostic</a></li>
-          <li><a href="/careers">Career Pathfinder Library</a></li>
+          <li><a href="/student/login">Student Portal</a></li>
+          <li><a href="/business/login">Business Persons Portal</a></li>
           <li><a href="/services">Institutional Consulting</a></li>
           <li><a href="/gallery">Field Photo Archive</a></li>
           <li><a href="/videos">Video Wisdom Vault</a></li>

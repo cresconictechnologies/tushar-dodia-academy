@@ -1175,8 +1175,8 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "quote_strip_avatar": "/static/img/tushar_dodia/hero_avatar.jpg",
         "wisdom_heading": "Ancient Wisdom Foundations in Modern Practice",
         "diagnosis_badge": "Student Diagnostic Center",
-        "diagnosis_heading": "Student Psychometric & Career SWOT Diagnosis",
-        "diagnosis_desc": "Dedicated diagnostic evaluations for School Students (Junior & Senior), Junior/Senior College youth, plus a 5-Question Quick SWOT Snapshot — delivering personalised career clarity inside your student portal.",
+        "diagnosis_heading": "Student Psychometric & Career Diagnosis",
+        "diagnosis_desc": "Dedicated diagnostic evaluations for School Students (Junior & Senior) and Junior/Senior College youth — sign in to unlock your assessment & Top 5+ matched career pathways.",
         "diagnosis_cta_label": "Open Student Diagnosis Center",
         "programs_heading": "Institutional Programs Led by Tushar Sir",
         "video_cta_label": "Explore Video Wisdom Vault",
@@ -1289,7 +1289,7 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
         "hero_title": "Student Diagnostic Center & Psychometric Assessment",
         "hero_subtitle": "A diagnostic framework designed by Mr. Tushar Dodia to uncover cognitive strengths, behavioural patterns, execution gaps, and minimum 5 tailored career pathways.",
         "circular_heading": "Official Academy Circular to Students & Parents",
-        "circular_body": "Please complete the assessment appropriate for your academic level. Every diagnostic captures learning style, execution bottlenecks, and personalized career suitability reviewed under Dodia Academy standards. Free users can start immediately with the Quick 5-Question SWOT Snapshot (10% online preview without PDF) or access the complete multi-page diagnostic.",
+        "circular_body": "Please sign in and complete the assessment appropriate for your academic or executive track. Every diagnostic captures learning or work style, execution bottlenecks, and personalized recommendations reviewed under Dodia Academy standards. Student and Business portals remain strictly separated.",
         "circular_quote": "शुरुआत strong करो — और इस बार Finish भी करो।",
         "cards": [
             {

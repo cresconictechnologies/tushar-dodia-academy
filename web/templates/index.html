@@ -244,15 +244,17 @@
         <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(250,204,21,0.16); color:#fde047; border:1px solid rgba(250,204,21,0.38); font-size:0.72rem; font-weight:800; padding:4px 11px; border-radius:999px; margin-bottom:10px; text-transform:uppercase;">
           <i class="fa-solid fa-crown"></i> {{ hp.diagnosis_badge or 'Student Diagnostic Center' }}
         </div>
-        <h3 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin-bottom: 6px;">{{ hp.diagnosis_heading or 'Student Psychometric & Career SWOT Diagnosis' }}</h3>
-        <p style="font-size: 0.92rem; color: #cbd5e1; margin: 0;">{{ hp.diagnosis_desc or 'Dedicated assessments for School Juniors, Seniors, and Junior/Senior College youth — plus a 5-Question Quick SWOT Snapshot (10% instant online insight) & Top 5+ matched career paths inside your Student Portal.' }}</p>
+        <h3 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin-bottom: 6px;">{{ hp.diagnosis_heading or 'Student Psychometric & Career Diagnosis' }}</h3>
+        <p style="font-size: 0.92rem; color: #cbd5e1; margin: 0;">{{ hp.diagnosis_desc or 'Dedicated diagnostic assessments for School Juniors, Seniors, and Junior/Senior College youth — sign in to unlock your evaluation & Top 5+ matched career pathways.' }}</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        {% if student or is_admin %}
         <a href="/assessment?tier=swot5" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 13px 20px;">
           <i class="fa-solid fa-bolt"></i> 5-Q Quick SWOT (10% Preview)
         </a>
-        <a href="{{ '/assessment' if student else '/student/login?next=/assessment' }}" class="btn btn-secondary" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45);">
-          <i class="fa-solid fa-compass"></i> {{ hp.diagnosis_cta_label or 'Full Student Diagnosis' }} &rarr;
+        {% endif %}
+        <a href="{{ '/assessment' if (student or is_admin) else '/student/login?next=/assessment' }}" class="btn btn-secondary" style="background: transparent; color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45);">
+          <i class="fa-solid fa-compass"></i> {{ hp.diagnosis_cta_label or 'Open Student Diagnosis Center' }} &rarr;
         </a>
       </div>
     </div>

@@ -1044,29 +1044,43 @@ class AssessmentSubmission(BaseModel):
     user_answers: Optional[Dict[str, Any]] = None
 
 
+def _allowed_tiers_for_session(student: Optional[Dict[str, Any]], is_admin: bool) -> set:
+    """Enforces strict isolation between Business, Student (Junior/Senior/College/SWOT5), and Admin access."""
+    if is_admin:
+        return {"swot5", "junior", "senior", "college", "business"}
+    if not student:
+        return set()
+    acct_type = (student.get("account_type") or "student").lower().strip()
+    if acct_type == "business":
+        return {"business"}
+    return {"swot5", "junior", "senior", "college"}
+
+
 @app.get("/api/assessment/questions")
 async def api_get_assessment_questions(request: Request, tier: Optional[str] = None):
-    """Serves Junior, Senior, College, Business, and Free 5-Question SWOT question banks."""
+    """Serves isolated Junior/Senior/College/SWOT5 (for Students) or Business (for Business accounts) question banks."""
     bank = load_question_bank()
     req_tier = (tier or "").lower().strip()
     student = get_authenticated_student(request)
-    # Allow free 5-question SWOT preview even before signing in; full tests require account or admin
-    if req_tier != "swot5" and not student and not is_admin_authenticated(request):
+    is_admin = is_admin_authenticated(request)
+    allowed = _allowed_tiers_for_session(student, is_admin)
+    if not allowed:
         raise HTTPException(
             status_code=401,
-            detail="Sign-in required. Please sign in with Google or create a free account to take this full diagnostic.",
+            detail="Sign-in required. Please sign in with Google or your Portal account to take any psychometric assessment.",
         )
     if req_tier:
         if req_tier not in bank:
             raise HTTPException(status_code=400, detail="Invalid assessment tier.")
+        if req_tier not in allowed:
+            raise HTTPException(
+                status_code=403,
+                detail="Track access restricted: Business accounts can only access Business assessments, and Student accounts can only access Student assessments.",
+            )
         return {"success": True, "tier": req_tier, **bank[req_tier]}
     return {
         "success": True,
-        "swot5": bank.get("swot5"),
-        "junior": bank.get("junior"),
-        "senior": bank.get("senior"),
-        "college": bank.get("college"),
-        "business": bank.get("business"),
+        **{t_key: bank.get(t_key) for t_key in ("swot5", "junior", "senior", "college", "business") if t_key in allowed and bank.get(t_key)},
     }
 
 
@@ -1083,10 +1097,16 @@ async def api_submit_assessment(data: AssessmentSubmission, request: Request):
     if tier not in ("junior", "senior", "college", "swot5", "business"):
         tier = "senior"
 
-    if tier != "swot5" and not student and not is_admin:
+    allowed = _allowed_tiers_for_session(student, is_admin)
+    if not allowed:
         raise HTTPException(
             status_code=401,
-            detail="Please sign in before submitting your psychometric assessment.",
+            detail="Please sign in before submitting any psychometric assessment.",
+        )
+    if tier not in allowed:
+        raise HTTPException(
+            status_code=403,
+            detail="Track access restricted: Business accounts cannot submit Student assessments, and Student accounts cannot submit Business assessments.",
         )
 
     tier_prefix = {"senior": "SR", "junior": "JR", "college": "CL", "swot5": "SW", "business": "BZ"}.get(tier, "SR")

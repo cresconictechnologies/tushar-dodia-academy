@@ -21,18 +21,25 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const DEFAULT_TIERS = { swot5: null, senior: null, junior: null, college: null, business: null };
 
+  const isAdmin = Boolean(window.DODIA_IS_ADMIN);
+  const stuAcctType = (window.DODIA_STUDENT && window.DODIA_STUDENT.account_type) ? window.DODIA_STUDENT.account_type : "";
+  const isBizAccount = !isAdmin && stuAcctType === "business";
+  const ALLOWED_TIERS = isAdmin
+    ? ["swot5", "junior", "senior", "college", "business"]
+    : (isBizAccount ? ["business"] : (window.DODIA_STUDENT ? ["swot5", "junior", "senior", "college"] : []));
+
   let bank = { ...DEFAULT_TIERS };
-  let activeTier = (window.DODIA_STUDENT || window.DODIA_IS_ADMIN) ? "senior" : "swot5";
+  let activeTier = isBizAccount ? "business" : "senior";
   let draftState = loadDraft();
   let currentPage = 0;
 
-  if (ALL_TIERS.includes(draftState.activeTier)) {
+  if (ALL_TIERS.includes(draftState.activeTier) && (!ALLOWED_TIERS.length || ALLOWED_TIERS.includes(draftState.activeTier))) {
     activeTier = draftState.activeTier;
   }
 
   const params = new URLSearchParams(window.location.search);
   const queryTier = params.get("tier");
-  if (queryTier && ALL_TIERS.includes(queryTier)) {
+  if (queryTier && ALL_TIERS.includes(queryTier) && (!ALLOWED_TIERS.length || ALLOWED_TIERS.includes(queryTier))) {
     activeTier = queryTier;
   }
 
@@ -714,9 +721,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.startAssessment = (tier) => {
-    const targetTier = ALL_TIERS.includes(tier) ? tier : "senior";
-    if (targetTier !== "swot5" && !window.DODIA_STUDENT && !window.DODIA_IS_ADMIN) {
-      window.location.href = `/student/login?next=${encodeURIComponent("/assessment?tier=" + targetTier)}`;
+    const targetTier = ALL_TIERS.includes(tier) ? tier : (isBizAccount ? "business" : "senior");
+    if (!window.DODIA_STUDENT && !window.DODIA_IS_ADMIN) {
+      const loginBase = targetTier === "business" ? "/business/login" : "/student/login";
+      window.location.href = `${loginBase}?next=${encodeURIComponent("/assessment?tier=" + targetTier)}`;
+      return;
+    }
+    if (ALLOWED_TIERS.length && !ALLOWED_TIERS.includes(targetTier)) {
+      alert(isBizAccount ? "Business accounts can only access Business & Executive assessments." : "Student accounts cannot access Business assessments. Please use Business Login.");
       return;
     }
     activeTier = targetTier;
@@ -737,15 +749,31 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   async function initQuestionBank(specificTier = null) {
+    const signedIn = Boolean(window.DODIA_STUDENT || window.DODIA_IS_ADMIN);
+    if (!signedIn) {
+      quizContainer.innerHTML = `
+        <div style="text-align:center; padding: 36px 24px;">
+          <div style="width:56px; height:56px; margin:0 auto 14px; border-radius:50%; background:#eff6ff; color:#1e40af; display:flex; align-items:center; justify-content:center; font-size:1.35rem;">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h3 style="font-size:1.35rem; font-weight:800; color:var(--royal-navy); margin-bottom:8px;">Sign In Required to Access Assessments</h3>
+          <p style="font-size:0.92rem; color:var(--text-secondary); max-width:52ch; margin:0 auto 20px; line-height:1.55;">
+            Sign in with your Google or Dodia Academy account to access your isolated Student or Business psychometric assessment.
+          </p>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <a href="/auth/google?next=/assessment" class="btn btn-primary" style="padding:11px 22px;"><i class="fa-brands fa-google" style="margin-right:6px;"></i> Continue with Google</a>
+            <a href="/student/login?next=/assessment" class="btn btn-secondary" style="padding:11px 20px; border:1.5px solid var(--royal-blue); color:var(--royal-blue);">Student Login</a>
+            <a href="/business/login?next=/assessment" class="btn btn-secondary" style="padding:11px 20px; border:1.5px solid #065f46; color:#065f46;">Business Login</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
     try {
-      const signedIn = Boolean(window.DODIA_STUDENT || window.DODIA_IS_ADMIN);
-      const url = signedIn && !specificTier ? "/api/assessment/questions" : `/api/assessment/questions?tier=${specificTier || "swot5"}`;
+      const url = !specificTier ? "/api/assessment/questions" : `/api/assessment/questions?tier=${specificTier}`;
       const resp = await fetch(url);
       if (resp.status === 401) {
-        if (activeTier !== "swot5") {
-          activeTier = "swot5";
-          return initQuestionBank("swot5");
-        }
+        window.location.href = `/student/login?next=${encodeURIComponent("/assessment?tier=" + activeTier)}`;
         return;
       }
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -758,7 +786,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
       if (!bank[activeTier]) {
-        activeTier = bank.senior ? "senior" : "swot5";
+        activeTier = ALLOWED_TIERS.find((t) => Boolean(bank[t])) || "senior";
       }
       currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
       renderPage();

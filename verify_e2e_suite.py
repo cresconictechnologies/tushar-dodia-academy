@@ -153,13 +153,21 @@ def run_suite(base_url: str):
     test_assert("Authenticated GET /api/assessment/questions returns 200", auth_q.status_code == 200)
     q_json = auth_q.json()
     test_assert(
-        "Question bank returns 5 tiers (79 Junior, 75 Senior, 20 College, 5 SWOT5, 75 Business)",
+        "Student question bank returns Student tiers (79 Junior, 75 Senior, 20 College, 5 SWOT5) & excludes Business",
         q_json.get("junior", {}).get("total_questions") == 79
         and q_json.get("senior", {}).get("total_questions") == 75
         and q_json.get("college", {}).get("total_questions") == 20
         and q_json.get("swot5", {}).get("total_questions") == 5
-        and q_json.get("business", {}).get("total_questions") == 75,
+        and "business" not in q_json,
     )
+    stu_biz_q = stu_sess.get(f"{base_url}/api/assessment/questions?tier=business", timeout=15)
+    test_assert("Student account blocked from Business questions API (403)", stu_biz_q.status_code == 403)
+    stu_biz_sub = stu_sess.post(
+        f"{base_url}/api/submit-assessment",
+        json={"tier": "business", "student_name": "Siddharth Verma", "student_class": "Founder", "school_name": "Org", "parent_phone": "+91 98000 00001"},
+        timeout=15,
+    )
+    test_assert("Student account blocked from submitting Business assessment (403)", stu_biz_sub.status_code == 403)
 
     # Senior Assessment (Free tier)
     sr_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sr_payload, timeout=65)
@@ -214,7 +222,7 @@ def run_suite(base_url: str):
     test_assert("GET /careers removed from public tabs and redirects (302)", careers_redir.status_code == 302)
     test_assert("Student dashboard displays >= 5 matched career options", "Top" in stu_dash.text and "Career" in stu_dash.text)
 
-    # 5-Q SWOT Preview (Guest allowed, 10% online preview ONLY, NO PDF)
+    # 5-Q SWOT Snapshot (Strictly after login, 10% online preview ONLY, NO PDF)
     sw_payload = {
         "tier": "swot5",
         "student_name": "Guest Snapshot",
@@ -224,10 +232,15 @@ def run_suite(base_url: str):
         "parent_phone": "+91 98000 00001",
         "user_answers": {"q1": 1, "q2": 2, "q3": 0, "q4": 2, "q5": 1},
     }
-    sw_res = requests.post(f"{base_url}/api/submit-assessment", json=sw_payload, timeout=20)
+    sw_unauth_q = requests.get(f"{base_url}/api/assessment/questions?tier=swot5", timeout=15)
+    test_assert("Guest GET /api/assessment/questions?tier=swot5 blocked (401)", sw_unauth_q.status_code == 401)
+    sw_unauth = requests.post(f"{base_url}/api/submit-assessment", json=sw_payload, timeout=15)
+    test_assert("Guest POST /api/submit-assessment (swot5) blocked (401)", sw_unauth.status_code == 401)
+
+    sw_res = stu_sess.post(f"{base_url}/api/submit-assessment", json=sw_payload, timeout=20)
     sw_json = sw_res.json() if sw_res.status_code == 200 else {}
-    test_assert("5-Q SWOT Snapshot succeeds without PDF (no_pdf=True)", sw_res.status_code == 200 and sw_json.get("no_pdf") is True and sw_json.get("is_swot_preview") is True)
-    sw_pdf = requests.get(f"{base_url}/api/reports/{sw_json.get('report_id')}/pdf", timeout=15)
+    test_assert("Authenticated 5-Q SWOT Snapshot succeeds without PDF (no_pdf=True)", sw_res.status_code == 200 and sw_json.get("no_pdf") is True and sw_json.get("is_swot_preview") is True)
+    sw_pdf = stu_sess.get(f"{base_url}/api/reports/{sw_json.get('report_id')}/pdf", timeout=15)
     test_assert("5-Q SWOT PDF endpoint blocked (403)", sw_pdf.status_code == 403)
 
     # Business Login & 75-Q Universal Diagnostic
@@ -239,6 +252,22 @@ def run_suite(base_url: str):
         timeout=15,
     )
     test_assert("POST /api/business/signup succeeds (200)", biz_su.status_code == 200)
+    biz_q = biz_sess.get(f"{base_url}/api/assessment/questions", timeout=15).json()
+    test_assert(
+        "Business question bank returns ONLY Business tier (75 Qs) & excludes Student tiers",
+        biz_q.get("business", {}).get("total_questions") == 75
+        and all(t not in biz_q for t in ("junior", "senior", "college", "swot5")),
+    )
+    for blocked_t in ("junior", "senior", "college", "swot5"):
+        r_blk = biz_sess.get(f"{base_url}/api/assessment/questions?tier={blocked_t}", timeout=15)
+        test_assert(f"Business account blocked from {blocked_t} questions (403)", r_blk.status_code == 403)
+    biz_jr_sub = biz_sess.post(
+        f"{base_url}/api/submit-assessment",
+        json={"tier": "senior", "student_name": "Vikramaditya", "student_class": "Class IX", "school_name": "School", "parent_phone": "+91 98111 22334"},
+        timeout=15,
+    )
+    test_assert("Business account blocked from submitting Student assessment (403)", biz_jr_sub.status_code == 403)
+
     biz_ans = {f"b{i}": (0 if i <= 10 else 3) for i in range(1, 76)}
     biz_sub = biz_sess.post(
         f"{base_url}/api/submit-assessment",
@@ -262,9 +291,11 @@ def run_suite(base_url: str):
     test_assert("About page embeds Head Office map", "Buldhana" in pub_about or "google.com/maps" in pub_about)
     test_assert("Videos page free of '160' text", "160" not in pub_videos)
     test_assert("Assessment page removes 'free of cost' and ₹3,000 fee", "free of cost" not in pub_ass.lower() and "3,000" not in pub_ass)
-    test_assert("Business Psychometric Test card hidden on /assessment before login", "Business, Job &amp; Executive Psychometric" not in pub_ass and "startAssessment('business')" not in pub_ass)
+    test_assert("Business & Free SWOT cards hidden on /assessment before login", "Business, Job &amp; Executive Psychometric" not in pub_ass and "Quick 5-Question SWOT Snapshot" not in pub_ass and "startAssessment('business')" not in pub_ass and "startAssessment('swot5')" not in pub_ass)
+    stu_ass = stu_sess.get(f"{base_url}/assessment", timeout=15).text
+    test_assert("Student /assessment shows SWOT & Student cards and hides Business card", "Quick 5-Question SWOT Snapshot" in stu_ass and "Senior Psychometric Assessment" in stu_ass and "Business, Job &amp; Executive Psychometric" not in stu_ass)
     auth_ass = biz_sess.get(f"{base_url}/assessment", timeout=15).text
-    test_assert("Business Psychometric Test card shown on /assessment ONLY after login", "Business, Job &amp; Executive Psychometric" in auth_ass and "startAssessment('business')" in auth_ass)
+    test_assert("Business /assessment shows ONLY Business card & hides Junior/Senior/SWOT", "Business, Job &amp; Executive Psychometric" in auth_ass and "Junior Psychometric Assessment" not in auth_ass and "Senior Psychometric Assessment" not in auth_ass and "Quick 5-Question SWOT Snapshot" not in auth_ass)
     test_assert("Services page shows discounted & crossed-out original fees + Inquiry drawers", "feeDrawer-" in pub_services and "line-through" in pub_services)
 
     leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER", "Free Psychometric Test"]

@@ -1323,6 +1323,14 @@ DEFAULT_CMS_DATA: Dict[str, Any] = {
                 "duration": "College Career & Focus Track",
                 "description": "Built for Junior College (11th–12th) and Senior College undergraduates to align entrance focus, deep execution habits, and Top 5+ career/industry tracks.",
                 "is_active": True
+            },
+            {
+                "id": "business",
+                "title": "Business, Job & Executive Psychometric",
+                "badge": "BUSINESS & PROFESSIONALS",
+                "duration": "75 Universal Questions",
+                "description": "Universal diagnostic for Business Owners, Job Switchers & Aspiring Founders covering cashflow health, delegation risk, mindset & Top 6 sector/career paths.",
+                "is_active": True
             }
         ]
     },

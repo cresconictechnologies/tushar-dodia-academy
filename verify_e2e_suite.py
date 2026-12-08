@@ -262,6 +262,9 @@ def run_suite(base_url: str):
     test_assert("About page embeds Head Office map", "Buldhana" in pub_about or "google.com/maps" in pub_about)
     test_assert("Videos page free of '160' text", "160" not in pub_videos)
     test_assert("Assessment page removes 'free of cost' and ₹3,000 fee", "free of cost" not in pub_ass.lower() and "3,000" not in pub_ass)
+    test_assert("Business Psychometric Test card hidden on /assessment before login", "Business, Job &amp; Executive Psychometric" not in pub_ass and "startAssessment('business')" not in pub_ass)
+    auth_ass = biz_sess.get(f"{base_url}/assessment", timeout=15).text
+    test_assert("Business Psychometric Test card shown on /assessment ONLY after login", "Business, Job &amp; Executive Psychometric" in auth_ass and "startAssessment('business')" in auth_ass)
     test_assert("Services page shows discounted & crossed-out original fees + Inquiry drawers", "feeDrawer-" in pub_services and "line-through" in pub_services)
 
     leaked_terms = ["Freemium Student Portal", "GOOGLE_CLIENT_ID", "Sign In with Google to Unlock the Free 75 / 79", "₹0 FOREVER", "Free Psychometric Test"]

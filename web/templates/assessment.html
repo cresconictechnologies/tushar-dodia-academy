@@ -55,14 +55,16 @@
         {"id": "swot5", "title": "Quick 5-Question SWOT Snapshot", "badge": "10% SWOT ONLINE PREVIEW", "duration": "5 Questions · No PDF", "description": "Fast 5-question check revealing a 10% online SWOT glimpse of focus & execution style without any downloadable PDF.", "is_active": True},
         {"id": "junior", "title": "Junior Psychometric Assessment", "badge": "CLASSES 1–6 (AGE 4–11)", "duration": "79 Diagnostic Items", "description": "Evaluates VARK learning preference, frustration tolerance, attention span & Top 5+ early direction tracks.", "is_active": True},
         {"id": "senior", "title": "Senior Psychometric Assessment", "badge": "CLASSES 7–10 (AGE 12–16)", "duration": "75 Diagnostic Items", "description": "High-school diagnostic measuring academic grit, screen focus, Starter-vs-Finisher execution gap & Top 5+ careers.", "is_active": True},
-        {"id": "college", "title": "Junior & Senior College Diagnostic", "badge": "11TH–12TH & COLLEGE", "duration": "College & Career Mastery", "description": "Designed for Junior College (11th–12th) & Senior College students to align entrance clarity & Top 5+ career paths.", "is_active": True}
+        {"id": "college", "title": "Junior & Senior College Diagnostic", "badge": "11TH–12TH & COLLEGE", "duration": "College & Career Mastery", "description": "Designed for Junior College (11th–12th) & Senior College students to align entrance clarity & Top 5+ career paths.", "is_active": True},
+        {"id": "business", "title": "Business, Job & Executive Psychometric", "badge": "BUSINESS & PROFESSIONALS", "duration": "75 Universal Questions", "description": "Universal diagnostic for Business Owners, Job Switchers & Aspiring Founders covering cashflow health, delegation risk, mindset & Top 6 sector/career paths.", "is_active": True}
       ] %}
       {% set card_list = tc.cards if (tc.cards and tc.cards | length > 0) else default_cards %}
       {% for card in card_list if card.is_active is not sameas false %}
-      <div style="background: {{ '#fffbeb' if card.id == 'swot5' else 'var(--bg-page)' }}; border: 2px solid {{ '#fcd34d' if card.id == 'swot5' else ('var(--border-gold)' if card.id in ['senior', 'college'] else 'var(--border-light)') }}; border-radius: var(--radius-lg); padding: 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm);">
+      {% if card.id != 'business' or student or is_admin %}
+      <div style="background: {{ '#ecfdf5' if card.id == 'business' else ('#fffbeb' if card.id == 'swot5' else 'var(--bg-page)') }}; border: 2px solid {{ '#059669' if card.id == 'business' else ('#fcd34d' if card.id == 'swot5' else ('var(--border-gold)' if card.id in ['senior', 'college'] else 'var(--border-light)')) }}; border-radius: var(--radius-lg); padding: 26px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm);">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-            <span class="{{ 'badge-gold' if card.id in ['swot5', 'senior', 'college'] else 'badge-blue' }}" style="font-size: 0.7rem;">{{ card.badge }}</span>
+            <span class="{{ 'badge-gold' if card.id in ['swot5', 'senior', 'college'] else 'badge-blue' }}" style="font-size: 0.7rem; {% if card.id == 'business' %}background:#065f46; color:#ffffff;{% endif %}">{{ card.badge }}</span>
             <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">{{ card.duration }}</span>
           </div>
           <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 10px;">{{ card.title }}</h3>
@@ -71,8 +73,8 @@
           </p>
         </div>
         <div>
-          <button type="button" onclick="startAssessment('{{ card.id }}')" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 800; font-size: 0.9rem;">
-            <i class="fa-solid fa-bolt" style="margin-right: 6px;"></i> Start {{ card.title.split(' ')[0] }} Track
+          <button type="button" onclick="startAssessment('{{ card.id }}')" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 800; font-size: 0.9rem; {% if card.id == 'business' %}background:#065f46; border-color:#065f46;{% endif %}">
+            <i class="fa-solid fa-{{ 'briefcase' if card.id == 'business' else 'bolt' }}" style="margin-right: 6px;"></i> Start {{ card.title.split(',')[0].split(' ')[0] }} Track
           </button>
           {% if card.id == 'junior' %}
           <div style="text-align: center; margin-top: 8px;">
@@ -82,9 +84,14 @@
           <div style="text-align: center; margin-top: 8px;">
             <a href="https://forms.gle/2hDmQThRtb6CkvpWA" target="_blank" style="font-size: 0.75rem; color: #64748b; text-decoration: underline;">External Google Form</a>
           </div>
+          {% elif card.id == 'business' %}
+          <div style="text-align: center; margin-top: 8px;">
+            <a href="https://forms.gle/YkBasZ8HqDzS1Zt16" target="_blank" style="font-size: 0.75rem; color: #065f46; text-decoration: underline;">External Google Form</a>
+          </div>
           {% endif %}
         </div>
       </div>
+      {% endif %}
       {% endfor %}
     </div>
 
@@ -114,7 +121,7 @@
         <button id="collegeTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: #ffffff; color: var(--text-secondary); border: 2px solid var(--border-light);">
           <i class="fa-solid fa-building-columns" style="margin-right: 5px;"></i> Jr / Sr College
         </button>
-        {% if (student and (student.account_type or 'student') == 'business') or is_admin %}
+        {% if student or is_admin %}
         <button id="businessTierBtn" type="button" class="tier-switch-btn" style="padding: 9px 18px; font-size: 0.86rem; font-weight: 800; border-radius: var(--radius-full); cursor: pointer; background: #ffffff; color: var(--text-secondary); border: 2px solid var(--border-light);">
           <i class="fa-solid fa-briefcase" style="margin-right: 5px;"></i> Business Mindset
         </button>

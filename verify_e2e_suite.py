@@ -313,6 +313,7 @@ def run_suite(base_url: str):
     pub_log = requests.get(f"{base_url}/student/login", timeout=15).text
 
     test_assert("V2 preview routes cleanly removed from V1 public pages", "/v2" not in pub_home)
+    test_assert("Home page removes all pricing & fee labels", not any(p in pub_home for p in ("₹", "35,000", "50,000", "48,000", "30,000", "150 / Hour", "Fee Inquiry")))
     test_assert("About page embeds Head Office map", "Buldhana" in pub_about or "google.com/maps" in pub_about)
     test_assert("Videos page free of '160' text", "160" not in pub_videos)
     test_assert("Assessment page removes 'free of cost' and ₹3,000 fee", "free of cost" not in pub_ass.lower() and "3,000" not in pub_ass)

@@ -263,7 +263,7 @@
 {% endmacro %}
 
 {% macro sec_programs() %}
-<!-- PROGRAMS & PRICING TEASER (Top Cards + Link to /services) -->
+<!-- PROGRAMS TEASER (Top Cards + Link to /services) -->
 <section class="services-section" style="padding: 72px 0;">
   <div class="container">
     <div class="section-header" style="margin-bottom: 36px; max-width: 960px;">
@@ -283,17 +283,10 @@
             <div class="service-card-price" style="font-size: 0.88rem; color: var(--royal-blue);">{{ prog.duration }}</div>
             {% endif %}
             <h3 class="service-card-title">{{ prog.title }}</h3>
-            {% if prog.show_price is not sameas false and prog.fee %}
-            <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              {% if prog.original_fee %}<span style="font-size:0.84rem; color:#94a3b8; text-decoration:line-through; font-weight:600;">{{ prog.original_fee }}</span>{% endif %}
-              <span style="font-size:1.08rem; font-weight:900; color:#15803d;">{{ prog.fee }}</span>
-              {% if prog.discount_badge %}<span style="background:#dcfce7; color:#166534; font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:999px;">{{ prog.discount_badge }}</span>{% endif %}
-            </div>
-            {% endif %}
             <p class="service-card-desc">
               {{ (prog.description or prog.audience or '')[:135] }}{% if (prog.description or prog.audience or '') | length > 135 %}...{% endif %}
             </p>
-            <a href="/services#{{ prog.id }}" class="btn btn-outline-navy" style="width: 100%;">Program Details &amp; Fee Inquiry &rarr;</a>
+            <a href="/services#{{ prog.id }}" class="btn btn-outline-navy" style="width: 100%;">Explore Program Details &rarr;</a>
           </div>
         </div>
         {% endfor %}

@@ -12,7 +12,7 @@
 <!-- Page Hero Banner -->
 <section class="page-hero">
   <div class="container">
-    <h1 class="page-hero-title">{{ 'Executive &amp; Business Psychometric Diagnostic' if (is_biz_user and not is_admin) else (tc.hero_title or 'Student Diagnostic Center &amp; Psychometric Assessment') }}</h1>
+    <h1 class="page-hero-title">{{ 'Executive & Business Psychometric Diagnostic' if (is_biz_user and not is_admin) else (tc.hero_title or 'Student Diagnostic Center & Psychometric Assessment') }}</h1>
     <div style="display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px;">
       <img src="{{ br.logo_url or '/static/img/logo.png' }}" alt="{{ br.display_name or 'Tushar Dodia' }}" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--gold-accent); object-fit: cover;">
       <span style="font-size: 0.92rem; font-weight: 700; color: var(--royal-navy);">Personally Reviewed by {{ br.display_name or 'Mr. Tushar Dodia' }}{% if br.show_qualification is not sameas false and br.single_qualification %} &middot; {{ br.single_qualification }}{% endif %}</span>
@@ -21,7 +21,7 @@
       {% if is_biz_user and not is_admin %}
       A universal diagnostic uncovering leadership agility, business health, delegation bottlenecks, and Top 6 aligned sectors &amp; career paths for founders and working professionals.
       {% else %}
-      {{ tc.hero_subtitle or 'A diagnostic framework uncovering cognitive strengths, behavioural patterns, execution gaps, and minimum 5 tailored career pathways for school &amp; college students.' }}
+      {{ tc.hero_subtitle or 'A diagnostic framework uncovering cognitive strengths, behavioural patterns, execution gaps, and minimum 5 tailored career pathways for school & college students.' }}
       {% endif %}
     </p>
   </div>
@@ -34,7 +34,7 @@
       <div style="display: flex; gap: 18px; align-items: center; margin-bottom: 16px;">
         <img src="/static/img/tushar_dodia/hero_square.jpg" alt="{{ br.display_name or 'Tushar Dodia' }}" style="width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid var(--royal-blue); object-fit: cover; flex-shrink: 0;">
         <div>
-          <h2 style="font-size: 1.32rem; font-weight: 800; color: var(--royal-navy); margin: 0;">{{ 'Official Executive &amp; Business Assessment Brief' if (is_biz_user and not is_admin) else (tc.circular_heading or 'Official Academy Circular to Students &amp; Parents') }}</h2>
+          <h2 style="font-size: 1.32rem; font-weight: 800; color: var(--royal-navy); margin: 0;">{{ 'Official Executive & Business Assessment Brief' if (is_biz_user and not is_admin) else (tc.circular_heading or 'Official Academy Circular to Students & Parents') }}</h2>
           <div style="font-size: 0.84rem; color: var(--saffron-dark); font-weight: 700; margin-top: 3px;">{{ br.institution_name or 'Dodia Academy' }}{% if br.show_qualification is not sameas false and br.single_qualification %} &middot; {{ br.single_qualification }}{% endif %}</div>
         </div>
       </div>
@@ -321,6 +321,10 @@
     "student_class": student.get("student_class", ""),
     "school_name": student.get("school_name", ""),
     "phone": student.get("phone", ""),
+    "company_name": student.get("company_name", ""),
+    "designation": student.get("designation", ""),
+    "city": student.get("city", ""),
+    "auth_provider": "google" if student.get("google_sub") else "email",
     "plan_tier": student.get("plan_tier", "free"),
     "account_type": student.get("account_type", "student")
   } if student else None) | tojson }};

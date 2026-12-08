@@ -1523,10 +1523,70 @@ async def api_admin_unlock_report(report_id: str, request: Request):
 
 @app.get("/api/admin/students")
 async def api_admin_list_students(request: Request, account_type: Optional[str] = None):
-    """Returns registered student and/or business portal accounts for Executive Desk."""
+    """Returns registered student and/or business portal accounts separated by type."""
     if not is_admin_authenticated(request):
         raise HTTPException(status_code=403, detail="Unauthorized")
-    return {"success": True, "students": get_all_students(account_type=account_type)}
+    all_accounts = get_all_students(account_type=account_type)
+    students_only = [u for u in all_accounts if (u.get("account_type") or "student") != "business"]
+    business_only = [u for u in all_accounts if (u.get("account_type") or "student") == "business"]
+    return {
+        "success": True,
+        "students": all_accounts,
+        "students_only": students_only,
+        "business_only": business_only,
+    }
+
+
+@app.get("/api/admin/students/export")
+async def api_admin_export_students_csv(request: Request, account_type: Optional[str] = "all"):
+    """Exports separate or combined Student / Business Person contacts (Name, Email, Phone, Profession, Business Name) as CSV."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    import io
+    acct_filter = None if (not account_type or account_type == "all") else account_type.lower().strip()
+    rows = get_all_students(account_type=acct_filter)
+
+    def _safe_csv_cell(val: Any) -> str:
+        s = str(val or "").strip()
+        if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return "'" + s
+        return s
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "Account ID", "Account Type", "Full Name", "Email", "Phone",
+        "Profession / Designation", "Business / Organization Name",
+        "City", "Class / Grade", "School / College", "Plan Tier",
+        "Login Method", "Tests Taken", "Registered At", "Last Login",
+    ])
+    for u in rows:
+        acct = (u.get("account_type") or "student").lower()
+        writer.writerow([
+            _safe_csv_cell(u.get("id")),
+            _safe_csv_cell("Business" if acct == "business" else "Student"),
+            _safe_csv_cell(u.get("name")),
+            _safe_csv_cell(u.get("email")),
+            _safe_csv_cell(u.get("phone")),
+            _safe_csv_cell(u.get("designation")),
+            _safe_csv_cell(u.get("company_name")),
+            _safe_csv_cell(u.get("city")),
+            _safe_csv_cell(u.get("student_class")),
+            _safe_csv_cell(u.get("school_name")),
+            _safe_csv_cell((u.get("plan_tier") or "free").upper()),
+            _safe_csv_cell(u.get("auth_provider") or ("Google" if u.get("google_sub") else "Email")),
+            int(u.get("assessments_count") or 0),
+            _safe_csv_cell(u.get("created_at")),
+            _safe_csv_cell(u.get("last_login_at")),
+        ])
+
+    csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
+    fname = f"dodia_{acct_filter or 'all'}_contacts.csv"
+    return Response(
+        content=csv_bytes,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={fname}"},
+    )
 
 
 @app.post("/api/admin/students/{student_id}/profile")

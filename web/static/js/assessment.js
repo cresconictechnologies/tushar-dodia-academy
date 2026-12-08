@@ -448,8 +448,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const stu = window.DODIA_STUDENT || null;
     if (stu) {
       if (stu.name) document.getElementById("candName").value = stu.name;
-      if (stu.student_class) document.getElementById("candClass").value = stu.student_class;
-      if (stu.school_name) document.getElementById("candSchool").value = stu.school_name;
+      if (isBiz) {
+        if (stu.designation) document.getElementById("candClass").value = stu.designation;
+        if (stu.company_name) document.getElementById("candSchool").value = stu.company_name;
+        if (stu.city) document.getElementById("candLastScore").value = stu.city;
+      } else {
+        if (stu.student_class) document.getElementById("candClass").value = stu.student_class;
+        if (stu.school_name) document.getElementById("candSchool").value = stu.school_name;
+      }
       if (stu.phone) document.getElementById("candPhone").value = stu.phone;
       if (stu.email) document.getElementById("candEmail").value = stu.email;
     }
@@ -720,6 +726,134 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function needsOnboardingProfile() {
+    const stu = window.DODIA_STUDENT;
+    if (!stu || isAdmin) return false;
+    const phone = (stu.phone || "").trim();
+    if (!phone) return true;
+    if (isBizAccount) {
+      return !(stu.designation || "").trim() || !(stu.company_name || "").trim() || !(stu.city || "").trim();
+    }
+    return !(stu.student_class || "").trim() || !(stu.school_name || "").trim() || !(stu.city || "").trim();
+  }
+
+  function renderPreExamProfileForm(onComplete) {
+    const stu = window.DODIA_STUDENT || {};
+    quizContainer.innerHTML = `
+      <div style="text-align:center; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0; margin-bottom: 18px;">
+        <span style="display:inline-block; background:${isBizAccount ? "#ecfdf5" : "#eff6ff"}; color:${isBizAccount ? "#065f46" : "#1d4ed8"}; padding:5px 14px; border-radius:30px; font-weight:800; font-size:0.78rem; margin-bottom:10px;">
+          <i class="fa-solid fa-user-check"></i> PROFILE DETAILS REQUIRED BEFORE STARTING EXAM
+        </span>
+        <h3 style="font-size:1.42rem; font-weight:800; color:var(--royal-navy); margin-bottom:6px;">
+          ${isBizAccount ? "Complete Your Business &amp; Profession Details" : "Complete Your Student Profile Before Test"}
+        </h3>
+        <p style="font-size:0.9rem; color:var(--text-secondary); max-width:56ch; margin:0 auto;">
+          Please confirm your contact, ${isBizAccount ? "profession, business name, and city" : "class, school/college, career interest, and city"} before beginning your psychometric diagnostic.
+        </p>
+      </div>
+
+      <form id="preExamOnboardingForm" style="display:grid; gap:12px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Full Name *</label>
+            <input type="text" id="onbName" required value="${esc(stu.name || "")}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">WhatsApp / Phone Number *</label>
+            <input type="tel" id="onbPhone" required value="${esc(stu.phone || "")}" placeholder="+91 98XXXXXXXX" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+          </div>
+        </div>
+
+        ${
+          isBizAccount
+            ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Profession / Role *</label>
+                  <input type="text" id="onbDesignation" required value="${esc(stu.designation || "")}" placeholder="e.g. Business Owner / CA / Finance Manager" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Business / Organization Name *</label>
+                  <input type="text" id="onbCompany" required value="${esc(stu.company_name || "")}" placeholder="e.g. Dodia Enterprise Pvt Ltd" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+                </div>
+              </div>`
+            : `<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Current Class / College Year *</label>
+                  <input type="text" id="onbClass" required value="${esc(stu.student_class || "")}" placeholder="e.g. Class 9th / 12th / SY B.Com" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">School / College Name *</label>
+                  <input type="text" id="onbSchool" required value="${esc(stu.school_name || "")}" placeholder="e.g. Delhi Public School" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr; gap:12px;">
+                <div>
+                  <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Aspired Profession / Stream Interest (Optional)</label>
+                  <input type="text" id="onbDesignation" value="${esc(stu.designation || "")}" placeholder="e.g. Engineering / CA / Medicine / Entrepreneurship" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+                </div>
+              </div>`
+        }
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">City / Location *</label>
+            <input type="text" id="onbCity" required value="${esc(stu.city || "")}" placeholder="e.g. Buldhana / Pune / Mumbai" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Registered Email</label>
+            <input type="email" readonly value="${esc(stu.email || "")}" style="width:100%; padding:10px 12px; border:2px solid #f1f5f9; background:#f8fafc; color:#64748b; border-radius:8px; font-size:0.92rem;">
+          </div>
+        </div>
+
+        <button type="submit" id="saveOnbProfileBtn" class="btn btn-primary" style="margin-top:6px; width:100%; padding:13px; font-size:0.96rem; justify-content:center; ${isBizAccount ? "background:#065f46; border-color:#065f46;" : ""}">
+          Save Profile &amp; Start Psychometric Exam <i class="fa-solid fa-arrow-right" style="margin-left:6px;"></i>
+        </button>
+      </form>
+    `;
+
+    document.getElementById("preExamOnboardingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveOnbProfileBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving Details...`;
+
+      const body = {
+        name: document.getElementById("onbName").value.trim(),
+        phone: document.getElementById("onbPhone").value.trim(),
+        city: document.getElementById("onbCity").value.trim(),
+        designation: (document.getElementById("onbDesignation")?.value || "").trim(),
+      };
+      if (isBizAccount) {
+        body.company_name = (document.getElementById("onbCompany")?.value || "").trim();
+      } else {
+        body.student_class = (document.getElementById("onbClass")?.value || "").trim();
+        body.school_name = (document.getElementById("onbSchool")?.value || "").trim();
+      }
+
+      try {
+        const res = await fetch("/api/student/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.student) {
+          window.DODIA_STUDENT = { ...window.DODIA_STUDENT, ...data.student };
+          restoreQuizScaffold();
+          onComplete();
+        } else {
+          alert(data.detail || "Could not save profile. Please verify your fields.");
+          btn.disabled = false;
+          btn.innerHTML = `Save Profile &amp; Start Psychometric Exam <i class="fa-solid fa-arrow-right"></i>`;
+        }
+      } catch (_) {
+        alert("Network error saving profile details.");
+        btn.disabled = false;
+        btn.innerHTML = `Save Profile &amp; Start Psychometric Exam <i class="fa-solid fa-arrow-right"></i>`;
+      }
+    });
+  }
+
   window.startAssessment = (tier) => {
     const targetTier = ALL_TIERS.includes(tier) ? tier : (isBizAccount ? "business" : "senior");
     if (!window.DODIA_STUDENT && !window.DODIA_IS_ADMIN) {
@@ -729,6 +863,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (ALLOWED_TIERS.length && !ALLOWED_TIERS.includes(targetTier)) {
       alert(isBizAccount ? "Business accounts can only access Business & Executive assessments." : "Student accounts cannot access Business assessments. Please use Business Login.");
+      return;
+    }
+    if (needsOnboardingProfile()) {
+      renderPreExamProfileForm(() => window.startAssessment(targetTier));
+      quizContainer.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     activeTier = targetTier;
@@ -789,6 +928,10 @@ document.addEventListener("DOMContentLoaded", () => {
         activeTier = ALLOWED_TIERS.find((t) => Boolean(bank[t])) || "senior";
       }
       currentPage = (draftState.pages && draftState.pages[activeTier]) || 0;
+      if (needsOnboardingProfile()) {
+        renderPreExamProfileForm(() => renderPage());
+        return;
+      }
       renderPage();
     } catch (err) {
       const titleEl = document.getElementById("quizTitle");

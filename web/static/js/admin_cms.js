@@ -92,20 +92,145 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  async function loadAdminStudents() {
-    const tbody = document.getElementById('adminStudentsTbody');
-    const targetUserSel = document.getElementById('portalItemTargetUser');
-    const filterType = document.getElementById('adminAccountTypeFilter')?.value || 'all';
+  let cachedAllAccounts = [];
+
+  function renderDirectoryRows(tbody, list, isBizTable) {
     if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:26px; text-align:center; color:#64748b;">No ${isBizTable ? 'business' : 'student'} accounts match your search.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = '';
+    const targetUserSel = document.getElementById('portalItemTargetUser');
+    list.forEach(u => {
+      const isPro = u.plan_tier === 'pro';
+      const col3 = isBizTable
+        ? escapeHtml(u.designation || '-')
+        : `${escapeHtml(u.student_class || '-')} &middot; <span style="color:#64748b;">${escapeHtml(u.school_name || '-')}</span>`;
+      const col4 = isBizTable
+        ? `<strong>${escapeHtml(u.company_name || '-')}</strong>`
+        : escapeHtml(u.designation || '-');
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      tr.innerHTML = `
+        <td style="padding:11px 16px;">
+          <div style="font-weight:800; color:var(--royal-navy);">${escapeHtml(u.name)}</div>
+          <div style="font-size:0.77rem; color:#64748b;">${escapeHtml(u.email)}</div>
+        </td>
+        <td style="padding:11px 16px; font-weight:600; color:#334155;">${escapeHtml(u.phone || '-')}</td>
+        <td style="padding:11px 16px; color:#334155;">${col3}</td>
+        <td style="padding:11px 16px; color:#334155;">${col4}</td>
+        <td style="padding:11px 16px;">
+          <div style="font-size:0.8rem; font-weight:600; color:#334155;">${escapeHtml(u.city || '-')}</div>
+          <div style="font-size:0.72rem; color:#64748b;">${escapeHtml(u.auth_provider || 'Email')}</div>
+        </td>
+        <td style="padding:11px 16px;">
+          <span style="font-weight:800; margin-right:6px;">${u.assessments_count || 0}</span>
+          <span style="background:${isPro ? '#dcfce7' : '#fef3c7'}; color:${isPro ? '#166534' : '#92400e'}; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; text-transform:uppercase;">${isPro ? 'PRO' : 'FREE'}</span>
+        </td>
+        <td style="padding:11px 16px; text-align:right; white-space:nowrap;">
+          <button type="button" class="btn btn-secondary acc-edit-btn" style="padding:5px 9px; font-size:0.74rem; border:1px solid #cbd5e1; color:#334155; margin-right:4px;">
+            Edit
+          </button>
+          <button type="button" class="btn btn-secondary acc-assign-btn" style="padding:5px 9px; font-size:0.74rem; border:1px solid #cbd5e1; color:#334155; margin-right:4px;">
+            + Offer
+          </button>
+          <button type="button" class="btn btn-secondary acc-plan-btn" style="padding:5px 10px; font-size:0.75rem; border:1px solid var(--royal-blue); color:var(--royal-blue);">
+            ${isPro ? 'Set FREE' : 'PRO'}
+          </button>
+        </td>
+      `;
+
+      tr.querySelector('.acc-edit-btn').addEventListener('click', async () => {
+        const phone = prompt(`Phone / WhatsApp for ${u.name}:`, u.phone || '');
+        if (phone === null) return;
+        const designation = prompt(`Profession / Role for ${u.name}:`, u.designation || '');
+        if (designation === null) return;
+        const company = isBizTable ? prompt(`Business / Organization Name for ${u.name}:`, u.company_name || '') : (u.company_name || '');
+        if (company === null) return;
+        const city = prompt(`City for ${u.name}:`, u.city || '');
+        if (city === null) return;
+        const rUp = await fetch(`/api/admin/students/${u.id}/profile`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, designation, company_name: company, city })
+        });
+        if (rUp.ok) {
+          showCmsToast(`Updated details for ${u.name}`, 'success');
+          loadAdminStudents();
+        }
+      });
+
+      tr.querySelector('.acc-assign-btn').addEventListener('click', () => {
+        if (document.getElementById('portalItemTargetType')) {
+          document.getElementById('portalItemTargetType').value = isBizTable ? 'business' : 'student';
+        }
+        if (targetUserSel) targetUserSel.value = u.id;
+        document.getElementById('portalItemTitle')?.focus();
+        showCmsToast(`Selected ${u.name} for custom offer / test / upskill.`, 'success');
+      });
+
+      tr.querySelector('.acc-plan-btn').addEventListener('click', async () => {
+        const nextPlan = isPro ? 'free' : 'pro';
+        const upRes = await fetch(`/api/admin/students/${u.id}/plan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan_tier: nextPlan })
+        });
+        if (upRes.ok) {
+          showCmsToast(`${u.name} updated to ${nextPlan.toUpperCase()} plan!`, 'success');
+          loadAdminStudents();
+        }
+      });
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterAndRenderDirectories() {
+    const stuQuery = (document.getElementById('adminStudentSearchInput')?.value || '').toLowerCase().trim();
+    const bizQuery = (document.getElementById('adminBusinessSearchInput')?.value || '').toLowerCase().trim();
+
+    const studentsList = cachedAllAccounts.filter(u => {
+      if ((u.account_type || 'student') === 'business') return false;
+      if (!stuQuery) return true;
+      const hay = `${u.name} ${u.email} ${u.phone} ${u.student_class} ${u.school_name} ${u.designation} ${u.city}`.toLowerCase();
+      return hay.includes(stuQuery);
+    });
+
+    const businessList = cachedAllAccounts.filter(u => {
+      if ((u.account_type || 'student') !== 'business') return false;
+      if (!bizQuery) return true;
+      const hay = `${u.name} ${u.email} ${u.phone} ${u.designation} ${u.company_name} ${u.city}`.toLowerCase();
+      return hay.includes(bizQuery);
+    });
+
+    renderDirectoryRows(document.getElementById('adminStudentsOnlyTbody'), studentsList, false);
+    renderDirectoryRows(document.getElementById('adminBusinessOnlyTbody'), businessList, true);
+  }
+
+  async function loadAdminStudents() {
+    const stuTbody = document.getElementById('adminStudentsOnlyTbody');
+    const bizTbody = document.getElementById('adminBusinessOnlyTbody');
+    const targetUserSel = document.getElementById('portalItemTargetUser');
+    if (!stuTbody && !bizTbody) return;
     try {
       const res = await fetch('/api/admin/students');
       if (!res.ok) throw new Error('Failed');
       const data = await res.json();
-      const allUsers = data.students || [];
+      cachedAllAccounts = data.students || [];
+      const stuCount = cachedAllAccounts.filter(u => (u.account_type || 'student') !== 'business').length;
+      const bizCount = cachedAllAccounts.filter(u => (u.account_type || 'student') === 'business').length;
+
+      const sb = document.getElementById('adminStudentsCountBadge');
+      const bb = document.getElementById('adminBusinessCountBadge');
+      if (sb) sb.textContent = `Students: ${stuCount}`;
+      if (bb) bb.textContent = `Business: ${bizCount}`;
+
       if (targetUserSel) {
         const prev = targetUserSel.value;
         targetUserSel.innerHTML = '<option value="">All Users in Selected Portal</option>';
-        allUsers.forEach(u => {
+        cachedAllAccounts.forEach(u => {
           const opt = document.createElement('option');
           opt.value = u.id;
           opt.textContent = `[${(u.account_type || 'student').toUpperCase()}] ${u.name} (${u.email})`;
@@ -113,68 +238,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (prev) targetUserSel.value = prev;
       }
-      const students = filterType === 'all' ? allUsers : allUsers.filter(u => (u.account_type || 'student') === filterType);
-      if (!students.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="padding:28px; text-align:center; color:#64748b;">No registered accounts found for this filter.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = '';
-      students.forEach(stu => {
-        const isPro = stu.plan_tier === 'pro';
-        const isBiz = (stu.account_type || 'student') === 'business';
-        const tr = document.createElement('tr');
-        tr.style.borderBottom = '1px solid #f1f5f9';
-        tr.innerHTML = `
-          <td style="padding:12px 18px;">
-            <div style="font-weight:800; color:var(--royal-navy);">${escapeHtml(stu.name)}</div>
-            <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(stu.email)}</div>
-          </td>
-          <td style="padding:12px 18px;">
-            <span style="background:${isBiz ? '#fef3c7' : '#eff6ff'}; color:${isBiz ? '#92400e' : '#1d4ed8'}; font-size:0.72rem; font-weight:800; padding:3px 9px; border-radius:999px; text-transform:uppercase;">${isBiz ? 'Business' : 'Student'}</span>
-            <span style="font-size:0.72rem; color:#64748b; margin-left:4px;">${escapeHtml(stu.auth_provider || 'Email')}</span>
-          </td>
-          <td style="padding:12px 18px; font-size:0.82rem; color:#475569;">${escapeHtml(isBiz ? (stu.company_name || stu.designation || '-') : (stu.student_class || '-'))} · ${escapeHtml(stu.phone || '-')}</td>
-          <td style="padding:12px 18px; font-weight:800;">${stu.assessments_count || 0}</td>
-          <td style="padding:12px 18px;">
-            <span style="background:${isPro ? '#dcfce7' : '#fef3c7'}; color:${isPro ? '#166534' : '#92400e'}; font-size:0.74rem; font-weight:800; padding:3px 10px; border-radius:999px; text-transform:uppercase;">${isPro ? 'PRO' : 'FREE'}</span>
-          </td>
-          <td style="padding:12px 18px; text-align:right; white-space:nowrap;">
-            <button type="button" class="btn btn-secondary stu-assign-btn" style="padding:5px 10px; font-size:0.75rem; border:1px solid #cbd5e1; color:#334155; margin-right:6px;">
-              + Offer/Test
-            </button>
-            <button type="button" class="btn btn-secondary stu-plan-toggle-btn" style="padding:6px 12px; font-size:0.78rem; border:1px solid var(--royal-blue); color:var(--royal-blue);">
-              ${isPro ? 'Set FREE' : 'Upgrade PRO'}
-            </button>
-          </td>
-        `;
-        tr.querySelector('.stu-assign-btn').addEventListener('click', () => {
-          if (document.getElementById('portalItemTargetType')) {
-            document.getElementById('portalItemTargetType').value = isBiz ? 'business' : 'student';
-          }
-          if (targetUserSel) targetUserSel.value = stu.id;
-          document.getElementById('portalItemTitle')?.focus();
-          showCmsToast(`Selected ${stu.name} for custom offer / test / upskill.`, 'success');
-        });
-        tr.querySelector('.stu-plan-toggle-btn').addEventListener('click', async () => {
-          const nextPlan = isPro ? 'free' : 'pro';
-          const upRes = await fetch(`/api/admin/students/${stu.id}/plan`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan_tier: nextPlan })
-          });
-          if (upRes.ok) {
-            showCmsToast(`${stu.name} updated to ${nextPlan.toUpperCase()} plan!`, 'success');
-            loadAdminStudents();
-          }
-        });
-        tbody.appendChild(tr);
-      });
+
+      filterAndRenderDirectories();
     } catch (_) {
-      tbody.innerHTML = '<tr><td colspan="6" style="padding:24px; text-align:center; color:#b91c1c;">Could not load portal accounts.</td></tr>';
+      if (stuTbody) stuTbody.innerHTML = '<tr><td colspan="7" style="padding:24px; text-align:center; color:#b91c1c;">Could not load student accounts.</td></tr>';
+      if (bizTbody) bizTbody.innerHTML = '<tr><td colspan="7" style="padding:24px; text-align:center; color:#b91c1c;">Could not load business accounts.</td></tr>';
     }
   }
 
-  document.getElementById('adminAccountTypeFilter')?.addEventListener('change', loadAdminStudents);
+  document.getElementById('adminStudentSearchInput')?.addEventListener('input', filterAndRenderDirectories);
+  document.getElementById('adminBusinessSearchInput')?.addEventListener('input', filterAndRenderDirectories);
   document.getElementById('refreshStudentsListBtn')?.addEventListener('click', () => {
     loadAdminStudents();
     loadAdminPortalItems();

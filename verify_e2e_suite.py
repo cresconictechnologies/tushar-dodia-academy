@@ -268,6 +268,14 @@ def run_suite(base_url: str):
     )
     test_assert("Business account blocked from submitting Student assessment (403)", biz_jr_sub.status_code == 403)
 
+    # Pre-Exam Onboarding / Profile Completion Update (captures missing Google signup fields: Phone, Profession, Business Name, City)
+    biz_prof = biz_sess.post(
+        f"{base_url}/api/student/profile",
+        json={"phone": "+91 98111 22334", "designation": "Managing Partner", "company_name": "Meridian Advisory", "city": "Pune"},
+        timeout=15,
+    )
+    test_assert("POST /api/student/profile updates Business profession/company/phone/city (200)", biz_prof.status_code == 200 and biz_prof.json().get("student", {}).get("company_name") == "Meridian Advisory")
+
     biz_ans = {f"b{i}": (0 if i <= 10 else 3) for i in range(1, 76)}
     biz_sub = biz_sess.post(
         f"{base_url}/api/submit-assessment",
@@ -346,11 +354,18 @@ def run_suite(base_url: str):
     test_assert("GET single report details returns 200", detail_res.status_code == 200)
     test_assert("Report details has performance scores", "performance" in detail_res.json())
 
-    # Admin API: Student List & Freemium Unlock Toggle
+    # Admin API: Separate Students vs Business Directories & CSV Contact Extraction
     students_res = session.get(f"{base_url}/api/admin/students", timeout=20)
-    test_assert("GET /api/admin/students returns 200", students_res.status_code == 200)
-    stu_list = students_res.json().get("students", [])
-    test_assert("Newly signed-up student appears in /api/admin/students", any(s.get("email") == test_stu_email for s in stu_list))
+    test_assert("GET /api/admin/students returns separated students_only & business_only arrays", students_res.status_code == 200 and "students_only" in students_res.json() and "business_only" in students_res.json())
+    stu_list = students_res.json().get("students_only", [])
+    biz_list = students_res.json().get("business_only", [])
+    test_assert("Newly signed-up student appears in students_only directory", any(s.get("email") == test_stu_email for s in stu_list) and not any(s.get("email") == biz_email for s in stu_list))
+    test_assert("Newly signed-up business person appears in business_only directory", any(b.get("email") == biz_email and b.get("company_name") == "Meridian Advisory" for b in biz_list))
+
+    csv_stu = session.get(f"{base_url}/api/admin/students/export?account_type=student", timeout=20)
+    csv_biz = session.get(f"{base_url}/api/admin/students/export?account_type=business", timeout=20)
+    test_assert("GET /api/admin/students/export?account_type=student returns UTF-8 CSV with headers", csv_stu.status_code == 200 and "text/csv" in csv_stu.headers.get("content-type", "") and "Profession / Designation" in csv_stu.text and test_stu_email in csv_stu.text and biz_email not in csv_stu.text)
+    test_assert("GET /api/admin/students/export?account_type=business returns UTF-8 CSV with business contacts", csv_biz.status_code == 200 and "Business / Organization Name" in csv_biz.text and biz_email in csv_biz.text and "Meridian Advisory" in csv_biz.text and test_stu_email not in csv_biz.text)
 
     # Master Key verification (Admin set -> Student login with Master Key -> Admin login with Master Key -> Clear)
     test_mkey = f"MasterKeyTest_{int(time.time())}"

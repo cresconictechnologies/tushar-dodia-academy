@@ -556,6 +556,32 @@ document.addEventListener("DOMContentLoaded", () => {
       `Namaste Tushar Sir, I have completed the ${resData.answered_count || ""}-Question Psychometric Assessment (${activeTier.toUpperCase()}) for ${studentData.student_name} (${studentData.student_class}). Reference ID: ${resData.report_id}.`
     );
 
+    if (resData.admin_only || (activeTier === "business" && !isAdmin)) {
+      quizContainer.innerHTML = `
+        <div style="text-align:center; padding: 28px 18px;">
+          <div style="display:inline-flex; align-items:center; gap:6px; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:5px 14px; border-radius:20px; font-size:0.78rem; font-weight:800; margin-bottom:14px;">
+            <i class="fa-solid fa-shield-halved"></i> CONFIDENTIAL SUBMISSION · ADMIN ACCESS ONLY
+          </div>
+          <h3 style="font-size:1.5rem; font-weight:800; color:var(--royal-navy); margin-bottom:8px;">Thank You, ${esc(studentData.student_name)}</h3>
+          <p style="font-size:0.94rem; color:var(--text-secondary); max-width:54ch; margin:0 auto 16px; line-height:1.6;">
+            Your <strong>${resData.answered_count || 75}-Question Business &amp; Executive Diagnostic</strong> has been recorded under Reference ID <strong>${esc(resData.report_id)}</strong> and routed confidentially to Mr. Tushar Dodia's Admin Desk.
+          </p>
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px 18px; max-width:540px; margin:0 auto 20px; font-size:0.86rem; color:#065f46; line-height:1.55;">
+            <i class="fa-solid fa-lock" style="margin-right:6px;"></i> Business psychometric evaluation reports are restricted to Admin review and are discussed personally during your 1-on-1 Executive Debrief.
+          </div>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#065f46; border-color:#065f46; padding:12px 22px;">
+              <i class="fa-brands fa-whatsapp"></i> Schedule Debrief with Tushar Sir
+            </a>
+            <a href="/business/dashboard" class="btn btn-secondary" style="padding:12px 20px; border:1.5px solid var(--royal-blue); color:var(--royal-blue);">
+              <i class="fa-solid fa-briefcase"></i> Executive Portal
+            </a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     if (isSwot) {
       const sw = resData.swot_preview || {};
       quizContainer.innerHTML = `

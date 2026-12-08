@@ -37,6 +37,7 @@ from engine.database import (
     update_submission,
     update_submission_pdf,
     delete_submission,
+    delete_all_submissions,
     get_all_inquiries,
     get_inquiry_by_id,
     save_new_inquiry,
@@ -773,7 +774,20 @@ async def business_dashboard_page(request: Request):
     user = get_authenticated_student(request)
     if not user:
         return RedirectResponse(url="/business/login?next=/business/dashboard", status_code=302)
-    my_subs = get_student_submissions(user["id"], user["email"])
+    raw_subs = get_student_submissions(user["id"], user["email"])
+    # Business evaluation reports are visible only to Admin; expose non-score submission receipts only
+    my_subs = [
+        {
+            "id": s.get("id"),
+            "tier": "business",
+            "student_name": s.get("student_name") or user.get("name"),
+            "school_name": s.get("school_name") or user.get("company_name") or "",
+            "created_at": s.get("created_at") or "",
+            "status": "Submitted for Admin Review",
+        }
+        for s in raw_subs
+        if (s.get("tier") or "").lower() == "business"
+    ]
     biz_items = list_portal_items(target_type="business", target_user_id=user["id"], active_only=True)
     return _render_template(
         request,
@@ -800,7 +814,10 @@ async def student_dashboard_page(request: Request):
         return RedirectResponse(url="/student/login?next=/student/dashboard", status_code=302)
     if (student.get("account_type") or "student") == "business":
         return RedirectResponse(url="/business/dashboard", status_code=302)
-    my_subs = get_student_submissions(student["id"], student["email"])
+    my_subs = [
+        s for s in get_student_submissions(student["id"], student["email"])
+        if (s.get("tier") or "").lower() != "business"
+    ]
     habit_summary = get_student_habits(student["id"])
     latest_sub = next((s for s in my_subs if s.get("tier") != "swot5"), my_subs[0] if my_subs else None)
     recommended_careers = recommend_careers_for_submission(latest_sub, min_count=5)
@@ -1179,7 +1196,8 @@ async def api_submit_assessment(data: AssessmentSubmission, request: Request):
         )
 
     plan_tier = (student or {}).get("plan_tier", "free") if student else ("free" if is_swot5 else "pro")
-    is_unlocked = False if is_swot5 else bool(is_admin or plan_tier == "pro")
+    biz_admin_only = (tier == "business") and not is_admin
+    is_unlocked = False if (is_swot5 or biz_admin_only) else bool(is_admin or plan_tier == "pro")
     student_uid = (student or {}).get("id", "")
     resolved_email = (data.parent_email or "").strip() or (student or {}).get("email", "")
 
@@ -1229,6 +1247,28 @@ async def api_submit_assessment(data: AssessmentSubmission, request: Request):
             for c in lib_recs
         ]
 
+    if biz_admin_only:
+        return {
+            "success": True,
+            "report_id": report_id,
+            "tier": tier,
+            "student_name": data.student_name,
+            "admin_only": True,
+            "is_unlocked": False,
+            "no_pdf": True,
+            "dashboard_url": "/business/dashboard",
+            "pdf_url": None,
+            "answered_count": answered_count,
+            "total_questions": total_questions,
+            "career_fit": [],
+            "section_scores": [],
+            "scores": {},
+            "message": (
+                f"Business Executive Assessment submitted ({answered_count}/{total_questions} responses recorded). "
+                "Full psychometric evaluation reports are confidential and accessible exclusively to Admin / Tushar Dodia."
+            ),
+        }
+
     return {
         "success": True,
         "report_id": report_id,
@@ -1277,6 +1317,11 @@ async def api_download_student_report_pdf(report_id: str, request: Request):
         raise HTTPException(
             status_code=403,
             detail="The 5-Question Free SWOT Snapshot is an online-only 10% preview and has no downloadable PDF.",
+        )
+    if (record.get("tier") or "").lower() == "business" and not is_admin_authenticated(request):
+        raise HTTPException(
+            status_code=403,
+            detail="Business psychometric evaluation reports are confidential and accessible exclusively to Admin.",
         )
 
     if not is_admin_authenticated(request):
@@ -1494,15 +1539,45 @@ async def api_admin_update_status(report_id: str, request: Request):
 
 @app.delete("/api/admin/reports/{report_id}")
 async def api_admin_delete_report(report_id: str, request: Request):
-    """Deletes an assessment record from persistent SQLite database."""
+    """Deletes a single assessment record and any cached PDF."""
     if not is_admin_authenticated(request):
         raise HTTPException(status_code=403, detail="Unauthorized")
-    
+
+    record = get_submission_by_id(report_id)
     success = delete_submission(report_id)
     if not success:
         raise HTTPException(status_code=404, detail="Report ID not found")
-    
+
+    downloads_dir = DOSSIER_DIR / "downloads"
+    if record and record.get("pdf_filename"):
+        pdf_path = downloads_dir / record["pdf_filename"]
+        if pdf_path.exists():
+            pdf_path.unlink(missing_ok=True)
+    for orphan in downloads_dir.glob(f"*{report_id}*.pdf"):
+        orphan.unlink(missing_ok=True)
+
     return {"success": True, "message": f"Report {report_id} permanently deleted from database."}
+
+
+@app.delete("/api/admin/reports")
+async def api_admin_delete_all_reports(request: Request):
+    """Permanently deletes ALL assessment submission records and cached dossier PDFs."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    deleted_count = delete_all_submissions()
+    downloads_dir = DOSSIER_DIR / "downloads"
+    if downloads_dir.exists():
+        for pdf_file in downloads_dir.glob("*.pdf"):
+            if pdf_file.name == "tushar_dodia_brochure.pdf":
+                continue
+            pdf_file.unlink(missing_ok=True)
+
+    return {
+        "success": True,
+        "deleted_count": deleted_count,
+        "message": f"Cleared {deleted_count} report(s) permanently from database and PDF cache.",
+    }
 
 
 @app.post("/api/admin/reports/{report_id}/unlock")

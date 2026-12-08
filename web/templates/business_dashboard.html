@@ -133,42 +133,30 @@
     </div>
     {% endif %}
 
-    <!-- Business Executive Diagnostic Submissions -->
+    <!-- Business Executive Diagnostic Submissions (Confidential — Admin View Only) -->
     <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">
-      Your Business Leadership Evaluations
+      Submitted Business Assessments
     </h2>
     {% if my_submissions %}
-    <div style="display: grid; gap: 16px;">
+    <div style="display: grid; gap: 14px;">
       {% for sub in my_submissions %}
-      <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 20px; box-shadow: var(--shadow-sm);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-          <div>
-            <span style="font-family: monospace; font-weight: 800; font-size: 0.84rem; background: #eff6ff; color: var(--royal-blue); padding: 3px 9px; border-radius: 6px;">{{ sub.id }}</span>
-            <strong style="margin-left: 8px; color: var(--royal-navy);">{{ sub.student_name }} &middot; {{ sub.school_name }}</strong>
+      <div style="background: #ffffff; border: 1.5px solid #a7f3d0; border-radius: 14px; padding: 18px 22px; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+            <span style="font-family: monospace; font-weight: 800; font-size: 0.84rem; background: #ecfdf5; color: #065f46; padding: 3px 9px; border-radius: 6px; border: 1px solid #a7f3d0;">{{ sub.id }}</span>
+            <strong style="color: var(--royal-navy); font-size: 0.96rem;">{{ sub.student_name }} &middot; {{ sub.school_name }}</strong>
           </div>
-          {% if sub.is_unlocked or student.plan_tier == 'pro' %}
-          <a href="/api/reports/{{ sub.id }}/pdf" target="_blank" class="btn btn-primary" style="background: #15803d; border-color: #15803d; padding: 8px 16px; font-size: 0.84rem;">
-            <i class="fa-solid fa-file-pdf"></i> Download Executive Report PDF
-          </a>
-          {% else %}
-          <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I completed Business Diagnostic ' ~ sub.id ~ ' and want to book our Executive Debrief.') | urlencode }}" target="_blank" class="btn btn-primary" style="background: #b45309; border: none; padding: 8px 16px; font-size: 0.84rem;">
-            <i class="fa-brands fa-whatsapp"></i> Book Executive Debrief &amp; Full PDF
-          </a>
-          {% endif %}
+          <div style="font-size: 0.8rem; color: #64748b;">
+            Submitted on {{ sub.created_at }} &middot; Confidential Business Report (Admin Review Only)
+          </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
-          <div style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
-            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Strategic Rigor</div>
-            <div style="font-size:1.25rem; font-weight:900; color:var(--royal-blue);">{{ sub.academic_score }}%</div>
-          </div>
-          <div style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
-            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">System Consistency</div>
-            <div style="font-size:1.25rem; font-weight:900; color:#15803d;">{{ sub.consistency_score }}%</div>
-          </div>
-          <div style="background:#f8fafc; padding:10px; border-radius:8px; text-align:center;">
-            <div style="font-size:0.7rem; font-weight:700; color:#64748b; text-transform:uppercase;">Execution Gap</div>
-            <div style="font-size:1.25rem; font-weight:900; color:#dc2626;">{{ sub.execution_gap }}%</div>
-          </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 0.76rem; font-weight: 800; padding: 5px 12px; border-radius: 999px;">
+            <i class="fa-solid fa-shield-halved" style="margin-right: 4px;"></i> Submitted for Admin Review
+          </span>
+          <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I submitted Business Diagnostic ' ~ sub.id ~ ' (' ~ (sub.school_name or sub.student_name) ~ ') and would like to schedule our Executive Debrief.') | urlencode }}" target="_blank" class="btn btn-primary" style="background: #065f46; border-color: #065f46; padding: 8px 14px; font-size: 0.82rem;">
+            <i class="fa-brands fa-whatsapp"></i> Schedule Executive Debrief
+          </a>
         </div>
       </div>
       {% endfor %}

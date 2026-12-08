@@ -169,13 +169,20 @@
       <!-- Reports Table Card -->
       <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm);">
         
-        <div style="padding: 18px 24px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
-            Confidential Student Diagnostic Records (Restricted Admin Access)
+            Confidential Diagnostic Records (Restricted Admin Access)
           </h2>
-          <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
-            Showing <span id="visibleRowCount">{{ submissions|length }}</span> of {{ submissions|length }} Records
-          </span>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
+              Showing <span id="visibleRowCount">{{ submissions|length }}</span> of <span id="totalRowCount">{{ submissions|length }}</span> Records
+            </span>
+            {% if submissions %}
+            <button type="button" id="clearAllReportsBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
+              <i class="fa-solid fa-trash-can"></i> Delete All Reports
+            </button>
+            {% endif %}
+          </div>
         </div>
 
         <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
@@ -285,6 +292,9 @@
                       <i class="fa-solid fa-envelope"></i> Email
                     </a>
                     {% endif %}
+                    <button type="button" class="btn btn-secondary delete-report-btn" data-id="{{ item.id }}" data-name="{{ item.student_name }}" style="padding: 6px 10px; font-size: 0.8rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;" title="Delete Report Permanently">
+                      <i class="fa-solid fa-trash"></i> Delete
+                    </button>
                   </div>
                 </td>
 
@@ -2413,6 +2423,42 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Failed to update status');
       }
     });
+  });
+
+  // Delete Single Report AJAX
+  document.querySelectorAll('.delete-report-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      const name = btn.getAttribute('data-name') || id;
+      if (!confirm(`Permanently delete report ${id} (${name})? This cannot be undone.`)) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/reports/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Delete failed');
+        const row = btn.closest('.submission-row');
+        if (row) row.remove();
+        const visEl = document.getElementById('visibleRowCount');
+        const totEl = document.getElementById('totalRowCount');
+        const rem = document.querySelectorAll('.submission-row').length;
+        if (visEl) visEl.textContent = String(rem);
+        if (totEl) totEl.textContent = String(rem);
+      } catch (err) {
+        alert('Failed to delete report: ' + err.message);
+        btn.disabled = false;
+      }
+    });
+  });
+
+  // Delete All Reports AJAX
+  document.getElementById('clearAllReportsBtn')?.addEventListener('click', async () => {
+    if (!confirm('Permanently delete ALL psychometric assessment reports from the database? This cannot be undone.')) return;
+    try {
+      const res = await fetch('/api/admin/reports', { method: 'DELETE' });
+      if (!res.ok) throw new Error('Clear all failed');
+      window.location.reload();
+    } catch (err) {
+      alert('Failed to clear all reports: ' + err.message);
+    }
   });
 
   // Modal Detail View

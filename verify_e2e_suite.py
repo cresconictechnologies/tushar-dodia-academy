@@ -283,9 +283,26 @@ def run_suite(base_url: str):
         timeout=65,
     )
     biz_json = biz_sub.json() if biz_sub.status_code == 200 else {}
-    test_assert("75-Q Business Diagnostic succeeds with >= 5 sector/career fits", biz_sub.status_code == 200 and len(biz_json.get("career_fit", [])) >= 5)
+    test_assert(
+        "75-Q Business Diagnostic succeeds as Admin-only submission receipt (no scores/careers/PDF exposed to participant)",
+        biz_sub.status_code == 200
+        and biz_json.get("admin_only") is True
+        and biz_json.get("career_fit") == []
+        and biz_json.get("scores") == {}
+        and biz_json.get("pdf_url") is None,
+    )
+    biz_pdf_blocked = biz_sess.get(f"{base_url}/api/reports/{biz_json.get('report_id')}/pdf", timeout=15)
+    test_assert("Business participant blocked from /api/reports/{id}/pdf (403 Admin-only)", biz_pdf_blocked.status_code == 403)
     biz_dash = biz_sess.get(f"{base_url}/business/dashboard", timeout=15)
-    test_assert("GET /business/dashboard returns 200", biz_dash.status_code == 200 and "Meridian Advisory" in biz_dash.text)
+    test_assert(
+        "GET /business/dashboard returns 200 with Admin-only submission receipt and zero score/PDF leakage",
+        biz_dash.status_code == 200
+        and "Meridian Advisory" in biz_dash.text
+        and (biz_json.get("report_id") or "") in biz_dash.text
+        and "Submitted for Admin Review" in biz_dash.text
+        and "/api/reports/" not in biz_dash.text
+        and "Execution Gap" not in biz_dash.text,
+    )
 
     pub_home = requests.get(f"{base_url}/", timeout=15).text
     pub_services = requests.get(f"{base_url}/services", timeout=15).text
@@ -336,7 +353,12 @@ def run_suite(base_url: str):
     # Dashboard Access
     admin_dash = session.get(f"{base_url}/admin", timeout=20)
     test_assert("Authenticated /admin returns 200", admin_dash.status_code == 200)
-    test_assert("Admin dashboard shows submissions section", "Confidential Student Diagnostic Records" in admin_dash.text)
+    test_assert(
+        "Admin dashboard shows submissions section and Delete controls",
+        "Confidential Diagnostic Records" in admin_dash.text
+        and "clearAllReportsBtn" in admin_dash.text
+        and "delete-report-btn" in admin_dash.text,
+    )
     test_assert("Newly submitted senior report present in dashboard", sr_report_id in admin_dash.text)
 
     # Admin API: Status Update for Report
@@ -413,8 +435,19 @@ def run_suite(base_url: str):
 
     biz_report_id = biz_json.get("report_id")
     if biz_report_id:
+        biz_detail = session.get(f"{base_url}/api/admin/reports/{biz_report_id}", timeout=20)
+        test_assert("Admin CAN view full Business report JSON", biz_detail.status_code == 200 and "performance" in biz_detail.json())
         biz_pdf = session.get(f"{base_url}/api/admin/reports/{biz_report_id}/pdf", timeout=75)
-        test_assert(f"Business Executive PDF ({biz_report_id}) renders 200 OK", biz_pdf.status_code == 200 and biz_pdf.content[:4] == b"%PDF")
+        test_assert(f"Admin Business Executive PDF ({biz_report_id}) renders 200 OK", biz_pdf.status_code == 200 and biz_pdf.content[:4] == b"%PDF")
+        biz_del = session.delete(f"{base_url}/api/admin/reports/{biz_report_id}", timeout=20)
+        test_assert("DELETE /api/admin/reports/{id} deletes single report (200)", biz_del.status_code == 200)
+        biz_after = session.get(f"{base_url}/api/admin/reports/{biz_report_id}", timeout=20)
+        test_assert("Deleted report returns 404 on Admin lookup", biz_after.status_code == 404)
+
+    del_all_res = session.delete(f"{base_url}/api/admin/reports", timeout=20)
+    test_assert("DELETE /api/admin/reports clears remaining reports (200)", del_all_res.status_code == 200 and del_all_res.json().get("success") is True)
+    sr_after = session.get(f"{base_url}/api/admin/reports/{sr_report_id}", timeout=20)
+    test_assert("Senior report returns 404 after DELETE /api/admin/reports", sr_after.status_code == 404)
 
     # -------------------------------------------------------------
     # 9. ADMIN LOGOUT

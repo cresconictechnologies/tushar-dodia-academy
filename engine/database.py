@@ -815,6 +815,33 @@ def delete_submission(report_id: str) -> bool:
     finally:
         conn.close()
 
+
+def delete_all_submissions() -> int:
+    """Permanently deletes all assessment submissions and refreshes JSON backups."""
+    if is_postgres_configured():
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM submissions;")
+            affected = max(0, int(cur.rowcount or 0))
+            conn.commit()
+            conn.close()
+            sync_json_backups()
+            return affected
+        except Exception as e:
+            logger.error("Postgres delete_all_submissions failed: %s", e)
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM submissions WHERE 1=1;")
+        affected = max(0, int(cur.rowcount or 0))
+        conn.commit()
+        sync_json_backups()
+        return affected
+    finally:
+        conn.close()
+
 # ------------------------------------------------------------------------------
 # CRUD: Inquiries
 # ------------------------------------------------------------------------------

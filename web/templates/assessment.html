@@ -336,6 +336,7 @@
     "company_name": student.get("company_name", ""),
     "designation": student.get("designation", ""),
     "city": student.get("city", ""),
+    "address": student.get("address", ""),
     "auth_provider": "google" if student.get("google_sub") else "email",
     "plan_tier": student.get("plan_tier", "free"),
     "account_type": student.get("account_type", "student"),
@@ -343,5 +344,5 @@
   } if student else None) | tojson }};
   window.DODIA_QUESTION_BANK = {{ (initial_question_bank or None) | tojson }};
 </script>
-<script src="/static/js/assessment.js?v=20261208d"></script>
+<script src="/static/js/assessment.js?v=20261210a"></script>
 {% endblock %}

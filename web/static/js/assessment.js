@@ -776,9 +776,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const phone = (stu.phone || "").trim();
     if (!phone) return true;
     if (isBizAccount) {
-      return !(stu.designation || "").trim() || !(stu.company_name || "").trim() || !(stu.city || "").trim();
+      return !(stu.designation || "").trim() || !(stu.company_name || "").trim() || !(stu.city || "").trim() || !(stu.address || "").trim();
     }
-    return !(stu.student_tier || "").trim() || !(stu.student_class || "").trim() || !(stu.school_name || "").trim() || !(stu.city || "").trim();
+    return !(stu.student_tier || "").trim() || !(stu.student_class || "").trim() || !(stu.school_name || "").trim() || !(stu.city || "").trim() || !(stu.address || "").trim();
   }
 
   function renderPreExamProfileForm(onComplete) {
@@ -857,6 +857,10 @@ document.addEventListener("DOMContentLoaded", () => {
             <input type="email" readonly value="${esc(stu.email || "")}" style="width:100%; padding:10px 12px; border:2px solid #f1f5f9; background:#f8fafc; color:#64748b; border-radius:8px; font-size:0.92rem;">
           </div>
         </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">${isBizAccount ? "Office / Business Address *" : "Residential Address *"}</label>
+          <input type="text" id="onbAddress" required value="${esc(stu.address || "")}" placeholder="House/Office No., Street, Area, Pin Code" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
+        </div>
 
         <button type="submit" id="saveOnbProfileBtn" class="btn btn-primary" style="margin-top:6px; width:100%; padding:13px; font-size:0.96rem; justify-content:center; ${isBizAccount ? "background:#065f46; border-color:#065f46;" : ""}">
           Save Profile &amp; Start Psychometric Exam <i class="fa-solid fa-arrow-right" style="margin-left:6px;"></i>
@@ -874,6 +878,7 @@ document.addEventListener("DOMContentLoaded", () => {
         name: document.getElementById("onbName").value.trim(),
         phone: document.getElementById("onbPhone").value.trim(),
         city: document.getElementById("onbCity").value.trim(),
+        address: (document.getElementById("onbAddress")?.value || "").trim(),
         designation: (document.getElementById("onbDesignation")?.value || "").trim(),
       };
       if (isBizAccount) {

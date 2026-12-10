@@ -609,6 +609,7 @@ class StudentSignupRequest(BaseModel):
     student_class: Optional[str] = ""
     school_name: Optional[str] = ""
     phone: Optional[str] = ""
+    address: Optional[str] = ""
     next_url: Optional[str] = "/assessment"
 
 
@@ -639,6 +640,7 @@ async def api_student_signup(data: StudentSignupRequest, request: Request):
         student_class=data.student_class or "",
         school_name=data.school_name or "",
         phone=data.phone or "",
+        address=data.address or "",
     )
     if not student:
         raise HTTPException(status_code=500, detail="Could not create student account.")
@@ -706,6 +708,7 @@ async def api_student_me(request: Request):
             "student_tier": stu_tier,
             "school_name": student.get("school_name", ""),
             "phone": student.get("phone", ""),
+            "address": student.get("address", ""),
         },
     }
 
@@ -725,6 +728,7 @@ class BusinessSignupRequest(BaseModel):
     designation: Optional[str] = ""
     city: Optional[str] = ""
     phone: Optional[str] = ""
+    address: Optional[str] = ""
     next_url: Optional[str] = "/business/dashboard"
 
 
@@ -757,6 +761,7 @@ async def api_business_signup(data: BusinessSignupRequest, request: Request):
         company_name=data.company_name or "",
         designation=data.designation or "",
         city=data.city or "",
+        address=data.address or "",
     )
     if not user:
         raise HTTPException(status_code=500, detail="Could not create business account.")
@@ -820,6 +825,7 @@ async def api_update_my_profile(request: Request):
         company_name=payload.get("company_name"),
         designation=payload.get("designation"),
         city=payload.get("city"),
+        address=payload.get("address"),
     )
     if updated and (updated.get("account_type") or "student") != "business":
         updated["student_tier"] = _student_class_tier(updated.get("student_class"))
@@ -996,6 +1002,8 @@ async def admin_dashboard(request: Request):
         return RedirectResponse(url="/admin/login", status_code=302)
     
     submissions = load_submissions()
+    student_submissions = [s for s in submissions if (s.get("tier") or "").lower() != "business"]
+    business_submissions = [s for s in submissions if (s.get("tier") or "").lower() == "business"]
     inquiries = load_inquiries()
     cms_data = get_all_cms_content()
     
@@ -1010,6 +1018,10 @@ async def admin_dashboard(request: Request):
         context={
             "active_page": "admin",
             "submissions": submissions,
+            "student_submissions": student_submissions,
+            "business_submissions": business_submissions,
+            "total_student_submissions": len(student_submissions),
+            "total_business_submissions": len(business_submissions),
             "inquiries": inquiries,
             "total_submissions": total_submissions,
             "total_inquiries": len(inquiries),
@@ -1713,7 +1725,7 @@ async def api_admin_export_students_csv(request: Request, account_type: Optional
     writer.writerow([
         "Account ID", "Account Type", "Full Name", "Email", "Phone",
         "Profession / Designation", "Business / Organization Name",
-        "City", "Class / Grade", "School / College", "Plan Tier",
+        "City", "Address", "Class / Grade", "School / College", "Plan Tier",
         "Login Method", "Tests Taken", "Registered At", "Last Login",
     ])
     for u in rows:
@@ -1727,6 +1739,7 @@ async def api_admin_export_students_csv(request: Request, account_type: Optional
             _safe_csv_cell(u.get("designation")),
             _safe_csv_cell(u.get("company_name")),
             _safe_csv_cell(u.get("city")),
+            _safe_csv_cell(u.get("address")),
             _safe_csv_cell(u.get("student_class")),
             _safe_csv_cell(u.get("school_name")),
             _safe_csv_cell((u.get("plan_tier") or "free").upper()),
@@ -1762,6 +1775,7 @@ async def api_admin_update_student_profile(student_id: str, request: Request):
         company_name=payload.get("company_name"),
         designation=payload.get("designation"),
         city=payload.get("city"),
+        address=payload.get("address"),
         bio_notes=payload.get("bio_notes"),
     )
     if not updated:

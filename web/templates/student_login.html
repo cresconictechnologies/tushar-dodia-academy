@@ -152,6 +152,10 @@
             </div>
           </div>
           <div>
+            <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Address</label>
+            <input type="text" id="signupAddress" placeholder="Full residential / communication address" class="form-input" style="padding: 9px 12px;">
+          </div>
+          <div>
             <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Password (min 6 chars) *</label>
             <input type="password" id="signupPassword" required minlength="6" placeholder="Create password" class="form-input" style="padding: 9px 12px;">
           </div>
@@ -244,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
           email: document.getElementById("signupEmail").value.trim(),
           student_class: document.getElementById("signupClass").value.trim(),
           phone: document.getElementById("signupPhone").value.trim(),
+          address: (document.getElementById("signupAddress")?.value || "").trim(),
           password: document.getElementById("signupPassword").value,
           next_url: nextUrl,
         }),

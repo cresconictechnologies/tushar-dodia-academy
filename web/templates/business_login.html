@@ -124,6 +124,16 @@
               <input type="tel" id="bizSignupPhone" placeholder="+91 98XXXXXXXX" class="form-input" style="padding: 9px 12px;">
             </div>
           </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">City</label>
+              <input type="text" id="bizSignupCity" placeholder="e.g. Pune / Buldhana" class="form-input" style="padding: 9px 12px;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Office / Business Address</label>
+              <input type="text" id="bizSignupAddress" placeholder="Full office / business address" class="form-input" style="padding: 9px 12px;">
+            </div>
+          </div>
           <div>
             <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Password (min 6 chars) *</label>
             <input type="password" id="bizSignupPassword" required minlength="6" placeholder="Create password" class="form-input" style="padding: 9px 12px;">
@@ -208,6 +218,8 @@ document.addEventListener("DOMContentLoaded", () => {
           designation: document.getElementById("bizSignupDesignation").value,
           email: document.getElementById("bizSignupEmail").value,
           phone: document.getElementById("bizSignupPhone").value,
+          city: (document.getElementById("bizSignupCity")?.value || "").trim(),
+          address: (document.getElementById("bizSignupAddress")?.value || "").trim(),
           password: document.getElementById("bizSignupPassword").value,
           next_url: nextUrl,
         }),

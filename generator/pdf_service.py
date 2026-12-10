@@ -26,6 +26,8 @@ OUTPUT_DIR = BASE_DIR / "dossier" / "downloads"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 LOGO_PATH = BASE_DIR / "web" / "static" / "img" / "logo.png"
+ASSESSOR_PHOTO_PATH = BASE_DIR / "web" / "static" / "img" / "tushar_dodia" / "hero_avatar.jpg"
+ASSESSOR_FALLBACK_PHOTO_PATH = BASE_DIR / "web" / "static" / "img" / "tushar_dodia" / "hero_portrait.jpg"
 
 env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)))
 
@@ -39,6 +41,19 @@ def get_logo_base64() -> str:
                 return base64.b64encode(f.read()).decode("utf-8")
         except Exception:
             return ""
+    return ""
+
+
+@lru_cache(maxsize=1)
+def get_assessor_photo_base64() -> str:
+    """Returns cached base64 encoded portrait of Mr. Tushar Dodia for report covers."""
+    for p in (ASSESSOR_PHOTO_PATH, ASSESSOR_FALLBACK_PHOTO_PATH):
+        if p.exists():
+            try:
+                with open(p, "rb") as f:
+                    return base64.b64encode(f.read()).decode("utf-8")
+            except Exception:
+                continue
     return ""
 
 
@@ -265,6 +280,7 @@ async def render_report_to_pdf(report: EvaluationReport, output_filename: str = 
     rendered_html = template.render(
         report=report,
         logo_base64=get_logo_base64(),
+        assessor_photo_base64=get_assessor_photo_base64(),
         brand=brand_cfg,
     )
 

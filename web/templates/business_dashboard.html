@@ -63,6 +63,16 @@
               <input type="text" id="bpDesignation" value="{{ student.designation or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
             </div>
           </div>
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+            <div>
+              <label style="font-size:0.74rem; font-weight:700; color:#475569;">City</label>
+              <input type="text" id="bpCity" value="{{ student.city or '' }}" placeholder="City" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+            <div>
+              <label style="font-size:0.74rem; font-weight:700; color:#475569;">Office / Business Address</label>
+              <input type="text" id="bpAddress" value="{{ student.address or '' }}" placeholder="Street / Office Address" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
+            </div>
+          </div>
           <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px;">
             <button type="submit" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.82rem;">Save Profile</button>
             <span id="bpStatusMsg" style="font-size: 0.78rem; font-weight: 700;"></span>
@@ -192,6 +202,8 @@ document.getElementById('bizProfileForm')?.addEventListener('submit', async (e) 
         phone: document.getElementById('bpPhone').value,
         company_name: document.getElementById('bpCompany').value,
         designation: document.getElementById('bpDesignation').value,
+        city: document.getElementById('bpCity').value,
+        address: document.getElementById('bpAddress').value,
       }),
     });
     const data = await res.json();

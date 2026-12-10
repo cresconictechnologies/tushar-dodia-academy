@@ -289,6 +289,7 @@ def _init_pg_schema():
     ALTER TABLE students ADD COLUMN IF NOT EXISTS company_name VARCHAR(255) DEFAULT '';
     ALTER TABLE students ADD COLUMN IF NOT EXISTS designation VARCHAR(128) DEFAULT '';
     ALTER TABLE students ADD COLUMN IF NOT EXISTS city VARCHAR(128) DEFAULT '';
+    ALTER TABLE students ADD COLUMN IF NOT EXISTS address TEXT DEFAULT '';
     ALTER TABLE students ADD COLUMN IF NOT EXISTS bio_notes TEXT DEFAULT '';
     CREATE INDEX IF NOT EXISTS idx_pg_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_pg_submissions_created ON submissions(created_at DESC);
@@ -490,6 +491,7 @@ def _init_sqlite_schema():
         ("company_name", "TEXT DEFAULT ''"),
         ("designation", "TEXT DEFAULT ''"),
         ("city", "TEXT DEFAULT ''"),
+        ("address", "TEXT DEFAULT ''"),
         ("bio_notes", "TEXT DEFAULT ''"),
     ]:
         if col_name not in student_cols:
@@ -2799,6 +2801,7 @@ def create_email_student(
     company_name: str = "",
     designation: str = "",
     city: str = "",
+    address: str = "",
 ) -> Optional[Dict[str, Any]]:
     """Registers a new account using email & salted password hash (student or business)."""
     clean_email = (email or "").strip().lower()
@@ -2808,11 +2811,11 @@ def create_email_student(
     sid = f"{'BIZ' if acct_type == 'business' else 'STU'}-{uuid.uuid4().hex[:10].upper()}"
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     ok = _db_exec(
-        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, created_at, last_login_at)
-           VALUES (%s, %s, %s, '', '', %s, 'free', %s, %s, %s, %s, %s, %s, %s, %s, %s);""",
-        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, created_at, last_login_at)
-           VALUES (?, ?, ?, '', '', ?, 'free', ?, ?, ?, ?, ?, ?, ?, ?, ?);""",
-        (sid, clean_email, name.strip(), password_hash, student_class.strip(), school_name.strip(), phone.strip(), acct_type, company_name.strip(), designation.strip(), city.strip(), now_str, now_str),
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, address, created_at, last_login_at)
+           VALUES (%s, %s, %s, '', '', %s, 'free', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);""",
+        """INSERT INTO students (id, email, name, google_sub, avatar_url, password_hash, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, address, created_at, last_login_at)
+           VALUES (?, ?, ?, '', '', ?, 'free', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);""",
+        (sid, clean_email, name.strip(), password_hash, student_class.strip(), school_name.strip(), phone.strip(), acct_type, company_name.strip(), designation.strip(), city.strip(), address.strip(), now_str, now_str),
     )
     return get_student_by_id(sid) if ok else None
 
@@ -2826,6 +2829,7 @@ def update_student_profile(
     company_name: Optional[str] = None,
     designation: Optional[str] = None,
     city: Optional[str] = None,
+    address: Optional[str] = None,
     bio_notes: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     existing = get_student_by_id(student_id)
@@ -2839,16 +2843,17 @@ def update_student_profile(
         "company_name": (company_name if company_name is not None else existing.get("company_name", "")).strip(),
         "designation": (designation if designation is not None else existing.get("designation", "")).strip(),
         "city": (city if city is not None else existing.get("city", "")).strip(),
+        "address": (address if address is not None else existing.get("address", "")).strip(),
         "bio_notes": (bio_notes if bio_notes is not None else existing.get("bio_notes", "")).strip(),
     }
     _db_exec(
         """UPDATE students SET name = %s, student_class = %s, school_name = %s, phone = %s,
-           company_name = %s, designation = %s, city = %s, bio_notes = %s WHERE id = %s;""",
+           company_name = %s, designation = %s, city = %s, address = %s, bio_notes = %s WHERE id = %s;""",
         """UPDATE students SET name = ?, student_class = ?, school_name = ?, phone = ?,
-           company_name = ?, designation = ?, city = ?, bio_notes = ? WHERE id = ?;""",
+           company_name = ?, designation = ?, city = ?, address = ?, bio_notes = ? WHERE id = ?;""",
         (
             vals["name"], vals["student_class"], vals["school_name"], vals["phone"],
-            vals["company_name"], vals["designation"], vals["city"], vals["bio_notes"], student_id,
+            vals["company_name"], vals["designation"], vals["city"], vals["address"], vals["bio_notes"], student_id,
         ),
     )
     return get_student_by_id(student_id)
@@ -2893,8 +2898,8 @@ def get_student_submissions(student_id: str, email: str = "") -> List[Dict[str, 
 
 def get_all_students(account_type: Optional[str] = None) -> List[Dict[str, Any]]:
     rows = _db_fetchall(
-        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
-        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
+        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, address, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
+        "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, address, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
     )
     subs = get_all_submissions()
     counts: Dict[str, int] = {}

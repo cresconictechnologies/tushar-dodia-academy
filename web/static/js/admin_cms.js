@@ -5,19 +5,21 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Tab Switching between Submissions, Inquiries, and CMS
+  // Tab Switching between Student Reports, Business Reports, Inquiries, Directory, and CMS
   const tabSubmissionsBtn = document.getElementById('tabSubmissionsBtn');
+  const tabBizReportsBtn = document.getElementById('tabBizReportsBtn');
   const tabInquiriesBtn = document.getElementById('tabInquiriesBtn');
   const tabStudentsBtn = document.getElementById('tabStudentsBtn');
   const tabCmsBtn = document.getElementById('tabCmsBtn');
 
   const submissionsView = document.getElementById('submissionsViewSection');
+  const bizReportsView = document.getElementById('bizReportsViewSection');
   const inquiriesView = document.getElementById('inquiriesViewSection');
   const studentsView = document.getElementById('studentsViewSection');
   const cmsView = document.getElementById('cmsViewSection');
 
   function switchMainTab(activeTab) {
-    [tabSubmissionsBtn, tabInquiriesBtn, tabStudentsBtn, tabCmsBtn].forEach(btn => {
+    [tabSubmissionsBtn, tabBizReportsBtn, tabInquiriesBtn, tabStudentsBtn, tabCmsBtn].forEach(btn => {
       if (!btn) return;
       btn.style.background = '#ffffff';
       btn.style.color = 'var(--text-secondary)';
@@ -25,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.style.boxShadow = 'none';
     });
 
-    [submissionsView, inquiriesView, studentsView, cmsView].forEach(view => {
+    [submissionsView, bizReportsView, inquiriesView, studentsView, cmsView].forEach(view => {
       if (view) view.style.display = 'none';
     });
 
@@ -35,6 +37,12 @@ document.addEventListener('DOMContentLoaded', () => {
       tabSubmissionsBtn.style.color = '#ffffff';
       tabSubmissionsBtn.style.border = 'none';
       tabSubmissionsBtn.style.boxShadow = '0 4px 10px rgba(37,99,235,0.2)';
+    } else if (activeTab === 'biz-reports' && bizReportsView && tabBizReportsBtn) {
+      bizReportsView.style.display = 'block';
+      tabBizReportsBtn.style.background = '#065f46';
+      tabBizReportsBtn.style.color = '#ffffff';
+      tabBizReportsBtn.style.border = 'none';
+      tabBizReportsBtn.style.boxShadow = '0 4px 10px rgba(6,95,70,0.25)';
     } else if (activeTab === 'inquiries' && inquiriesView && tabInquiriesBtn) {
       inquiriesView.style.display = 'block';
       tabInquiriesBtn.style.background = 'var(--royal-blue)';
@@ -63,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   tabSubmissionsBtn?.addEventListener('click', () => switchMainTab('submissions'));
+  tabBizReportsBtn?.addEventListener('click', () => switchMainTab('biz-reports'));
   tabInquiriesBtn?.addEventListener('click', () => switchMainTab('inquiries'));
   tabStudentsBtn?.addEventListener('click', () => switchMainTab('students'));
   tabCmsBtn?.addEventListener('click', () => switchMainTab('cms'));
@@ -122,6 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <td style="padding:11px 16px; color:#334155;">${col4}</td>
         <td style="padding:11px 16px;">
           <div style="font-size:0.8rem; font-weight:600; color:#334155;">${escapeHtml(u.city || '-')}</div>
+          ${u.address ? `<div style="font-size:0.74rem; color:#475569; max-width:210px; line-height:1.35;">${escapeHtml(u.address)}</div>` : ''}
           <div style="font-size:0.72rem; color:#64748b;">${escapeHtml(u.auth_provider || 'Email')}</div>
         </td>
         <td style="padding:11px 16px;">
@@ -150,10 +160,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (company === null) return;
         const city = prompt(`City for ${u.name}:`, u.city || '');
         if (city === null) return;
+        const address = prompt(`Address for ${u.name}:`, u.address || '');
+        if (address === null) return;
         const rUp = await fetch(`/api/admin/students/${u.id}/profile`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone, designation, company_name: company, city })
+          body: JSON.stringify({ phone, designation, company_name: company, city, address })
         });
         if (rUp.ok) {
           showCmsToast(`Updated details for ${u.name}`, 'success');
@@ -194,14 +206,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const studentsList = cachedAllAccounts.filter(u => {
       if ((u.account_type || 'student') === 'business') return false;
       if (!stuQuery) return true;
-      const hay = `${u.name} ${u.email} ${u.phone} ${u.student_class} ${u.school_name} ${u.designation} ${u.city}`.toLowerCase();
+      const hay = `${u.name} ${u.email} ${u.phone} ${u.student_class} ${u.school_name} ${u.designation} ${u.city} ${u.address}`.toLowerCase();
       return hay.includes(stuQuery);
     });
 
     const businessList = cachedAllAccounts.filter(u => {
       if ((u.account_type || 'student') !== 'business') return false;
       if (!bizQuery) return true;
-      const hay = `${u.name} ${u.email} ${u.phone} ${u.designation} ${u.company_name} ${u.city}`.toLowerCase();
+      const hay = `${u.name} ${u.email} ${u.phone} ${u.designation} ${u.company_name} ${u.city} ${u.address}`.toLowerCase();
       return hay.includes(bizQuery);
     });
 

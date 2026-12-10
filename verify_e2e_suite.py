@@ -143,7 +143,7 @@ def run_suite(base_url: str):
     test_stu_email = f"e2e_{int(time.time())}@example.com"
     su_res = stu_sess.post(
         f"{base_url}/api/student/signup",
-        json={"name": "Siddharth Verma", "email": test_stu_email, "password": "password123", "student_class": "Class 9", "next_url": "/assessment"},
+        json={"name": "Siddharth Verma", "email": test_stu_email, "password": "password123", "student_class": "Class 9", "address": "14 MG Road, Shivajinagar, Pune", "next_url": "/assessment"},
         timeout=15,
     )
     test_assert("POST /api/student/signup returns 200", su_res.status_code == 200, f"Got {su_res.status_code}")
@@ -328,13 +328,13 @@ def run_suite(base_url: str):
     )
     test_assert("Business account blocked from submitting Student assessment (403)", biz_jr_sub.status_code == 403)
 
-    # Pre-Exam Onboarding / Profile Completion Update (captures missing Google signup fields: Phone, Profession, Business Name, City)
+    # Pre-Exam Onboarding / Profile Completion Update (captures missing Google signup fields: Phone, Profession, Business Name, City, Address)
     biz_prof = biz_sess.post(
         f"{base_url}/api/student/profile",
-        json={"phone": "+91 98111 22334", "designation": "Managing Partner", "company_name": "Meridian Advisory", "city": "Pune"},
+        json={"phone": "+91 98111 22334", "designation": "Managing Partner", "company_name": "Meridian Advisory", "city": "Pune", "address": "Suite 402, Bund Garden Rd, Pune"},
         timeout=15,
     )
-    test_assert("POST /api/student/profile updates Business profession/company/phone/city (200)", biz_prof.status_code == 200 and biz_prof.json().get("student", {}).get("company_name") == "Meridian Advisory")
+    test_assert("POST /api/student/profile updates Business profession/company/phone/city/address (200)", biz_prof.status_code == 200 and biz_prof.json().get("student", {}).get("company_name") == "Meridian Advisory" and biz_prof.json().get("student", {}).get("address") == "Suite 402, Bund Garden Rd, Pune")
 
     biz_ans = {f"b{i}": (0 if i <= 10 else 3) for i in range(1, 76)}
     biz_sub = biz_sess.post(
@@ -438,12 +438,18 @@ def run_suite(base_url: str):
     admin_dash = session.get(f"{base_url}/admin", timeout=20)
     test_assert("Authenticated /admin returns 200", admin_dash.status_code == 200)
     test_assert(
-        "Admin dashboard shows submissions section and Delete controls",
-        "Confidential Diagnostic Records" in admin_dash.text
+        "Admin dashboard shows separate Student & Business Report tabs and Delete controls",
+        "Student Diagnostic Reports" in admin_dash.text
+        and "tabBizReportsBtn" in admin_dash.text
+        and "Business Psychometric Reports" in admin_dash.text
+        and "bizReportsViewSection" in admin_dash.text
         and "clearAllReportsBtn" in admin_dash.text
         and "delete-report-btn" in admin_dash.text,
     )
-    test_assert("Newly submitted senior report present in dashboard", sr_report_id in admin_dash.text)
+    stu_sec = admin_dash.text.split('id="bizReportsViewSection"')[0]
+    biz_sec = admin_dash.text.split('id="bizReportsViewSection"')[1].split('id="inquiriesViewSection"')[0]
+    test_assert("Newly submitted senior report present in Student Reports tab (and excluded from Business tab)", sr_report_id in stu_sec and sr_report_id not in biz_sec)
+    test_assert("Newly submitted business report present ONLY in dedicated Business Psychometric Reports tab", (biz_json.get("report_id") or "") in biz_sec and (biz_json.get("report_id") or "") not in stu_sec)
 
     # Admin API: Status Update for Report
     status_update_res = session.post(f"{base_url}/api/admin/reports/{sr_report_id}/status", json={"status": "Evaluated by Tushar Sir"}, timeout=20)
@@ -470,8 +476,8 @@ def run_suite(base_url: str):
 
     csv_stu = session.get(f"{base_url}/api/admin/students/export?account_type=student", timeout=20)
     csv_biz = session.get(f"{base_url}/api/admin/students/export?account_type=business", timeout=20)
-    test_assert("GET /api/admin/students/export?account_type=student returns UTF-8 CSV with headers", csv_stu.status_code == 200 and "text/csv" in csv_stu.headers.get("content-type", "") and "Profession / Designation" in csv_stu.text and test_stu_email in csv_stu.text and biz_email not in csv_stu.text)
-    test_assert("GET /api/admin/students/export?account_type=business returns UTF-8 CSV with business contacts", csv_biz.status_code == 200 and "Business / Organization Name" in csv_biz.text and biz_email in csv_biz.text and "Meridian Advisory" in csv_biz.text and test_stu_email not in csv_biz.text)
+    test_assert("GET /api/admin/students/export?account_type=student returns UTF-8 CSV with Address & student contacts", csv_stu.status_code == 200 and "text/csv" in csv_stu.headers.get("content-type", "") and "Profession / Designation" in csv_stu.text and "Address" in csv_stu.text and "14 MG Road" in csv_stu.text and test_stu_email in csv_stu.text and biz_email not in csv_stu.text)
+    test_assert("GET /api/admin/students/export?account_type=business returns UTF-8 CSV with Address & business contacts", csv_biz.status_code == 200 and "Business / Organization Name" in csv_biz.text and "Address" in csv_biz.text and "Bund Garden Rd" in csv_biz.text and biz_email in csv_biz.text and "Meridian Advisory" in csv_biz.text and test_stu_email not in csv_biz.text)
 
     # Master Key verification (Admin set -> Student login with Master Key -> Admin login with Master Key -> Clear)
     test_mkey = f"MasterKeyTest_{int(time.time())}"

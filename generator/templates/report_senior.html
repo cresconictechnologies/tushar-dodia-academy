@@ -309,6 +309,54 @@
     line-height: 1.45;
     text-transform: uppercase;
   }
+  .cover-mentor-showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 6px auto;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+  .cover-mentor-frame {
+    width: 47mm;
+    height: 57mm;
+    border-radius: 10px;
+    padding: 3px;
+    background: linear-gradient(145deg, #f3d778 0%, #c9a227 55%, #9c7a16 100%);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36);
+    overflow: hidden;
+  }
+  .cover-mentor-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 7px;
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef2f7 100%);
+  }
+  .cover-mentor-caption {
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(201, 162, 39, 0.4);
+    width: 52mm;
+  }
+  .cover-mentor-name {
+    font-size: 8.8pt;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+  .cover-mentor-role {
+    font-size: 7pt;
+    font-weight: 600;
+    color: #e5c96b;
+    margin-top: 2px;
+    letter-spacing: 0.4px;
+  }
   .cover-candidate-org {
     font-size: 8.5pt;
     color: rgba(255, 255, 255, 0.72);
@@ -974,6 +1022,18 @@
           <div class="cover-report-id">ID: {{ report.student.report_id or 'DA-2026-DX' }}</div>
           <div class="cover-eval-date">Evaluation: {{ report.student.assessment_date }}</div>
         </div>
+
+        {% if assessor_photo_base64 %}
+        <div class="cover-mentor-showcase">
+          <div class="cover-mentor-frame">
+            <img src="data:image/jpeg;base64,{{ assessor_photo_base64 }}" alt="Mr. Tushar Dodia">
+          </div>
+          <div class="cover-mentor-caption">
+            <div class="cover-mentor-name">{{ brand.display_name if brand and brand.display_name else report.student.assessor_name }}</div>
+            <div class="cover-mentor-role">{{ brand.single_qualification if brand and brand.single_qualification else 'CFA (USA)' }} &middot; Chief Psychometric Assessor</div>
+          </div>
+        </div>
+        {% endif %}
 
         <div>
           <div class="cover-prepared-label">Prepared Exclusively For</div>

@@ -90,6 +90,10 @@
             <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">School / Junior or Senior College</label>
             <input type="text" id="stuProfSchool" value="{{ student.school_name or '' }}" placeholder="Institution Name" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
           </div>
+          <div>
+            <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Residential Address</label>
+            <input type="text" id="stuProfAddress" value="{{ student.address or '' }}" placeholder="Street / Area / Pin Code" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
+          </div>
           <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
             <button type="submit" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.8rem;">Update Profile</button>
             <span id="stuProfMsg" style="font-size: 0.78rem; font-weight: 700;"></span>
@@ -356,6 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
             student_class: document.getElementById('stuProfClass')?.value || '',
             school_name: document.getElementById('stuProfSchool')?.value || '',
             phone: document.getElementById('stuProfPhone')?.value || '',
+            address: document.getElementById('stuProfAddress')?.value || '',
           })
         });
         const data = await res.json();

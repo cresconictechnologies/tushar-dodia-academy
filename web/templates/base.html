@@ -17,11 +17,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="/static/css/main.css?v=20261211b">
+  <link rel="stylesheet" href="/static/css/main.css?v=20261211c">
   <link rel="stylesheet" href="/static/css/animations.css">
   {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% if cms and cms.announcement and cms.announcement.enabled %}has-announcement{% endif %}">
 
   <!-- Top Announcement Bar (Dynamic from CMS) -->
   {% if cms and cms.announcement and cms.announcement.enabled %}
@@ -53,7 +53,7 @@
         </div>
       </a>
 
-      <ul class="nav-links" style="gap: 14px;">
+      <ul class="nav-links">
         <li><a href="/" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a></li>
         <li><a href="/about" class="nav-link {% if active_page == 'about' %}active{% endif %}">About</a></li>
         <li><a href="/assessment" class="nav-link {% if active_page == 'assessment' %}active{% endif %}">Psychometric Test</a></li>
@@ -174,7 +174,7 @@
 
   {% if active_page not in ['admin', 'admin_login'] %}
   <!-- Sticky Direct WhatsApp Consultation Pill with Tushar Sir's photo -->
-  <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20your%20programs" target="_blank" class="floating-consult-pill" title="Chat directly with Mr. Tushar Dodia">
+  <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20regarding%20your%20programs" target="_blank" class="floating-consult-pill" title="Chat directly with Mr. Tushar Dodia" aria-label="Talk to Tushar Sir on Direct WhatsApp">
     <div class="floating-avatar-box">
       <img src="/static/img/tushar_dodia/hero_avatar.jpg" alt="Tushar Dodia" class="floating-avatar-img">
       <span class="online-indicator"></span>
@@ -339,7 +339,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="/static/js/i18n.js?v=20261211b"></script>
-  <script src="/static/js/main.js?v=20261211a"></script>
+  <script src="/static/js/main.js?v=20261211b"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

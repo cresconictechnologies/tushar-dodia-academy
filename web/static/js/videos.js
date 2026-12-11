@@ -100,7 +100,7 @@ function renderVideos() {
     return `
       <div class="video-card">
         <div class="video-thumb-box" onclick="playVideoModal('${video.id}', '${escapeHtml(video.title)}')">
-          <img src="${thumb}" alt="${escapeHtml(video.title)}" class="video-thumb-img" loading="lazy">
+          <img src="${thumb}" alt="${escapeHtml(video.title)}" class="video-thumb-img" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg';}">
           <div class="video-play-btn"><i class="fa-solid fa-play"></i></div>
           <div class="video-duration-badge">${durationStr}</div>
         </div>

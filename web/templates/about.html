@@ -24,7 +24,7 @@
     <div class="dodia-bio-split" style="margin-bottom: 70px;">
       <div style="position: relative;">
         <img src="/static/img/tushar_dodia/profile_slide2.jpg" alt="About Tushar Dodia" style="width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); border: 2px solid var(--border-gold);">
-        <div style="position: absolute; bottom: -15px; right: -15px; background: #0f172a; color: #fff; padding: 12px 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); border: 1px solid var(--gold-accent);">
+        <div class="din-floating-badge">
           <div style="font-size: 1.15rem; font-weight: 800; color: #fde047;">DIN: {{ cms.about_page.director_din if cms and cms.about_page and cms.about_page.director_din else (cms.contact.director_din if cms and cms.contact and cms.contact.director_din else '10265315') }}</div>
           <div style="font-size: 0.72rem; color: #f8fafc; text-transform: uppercase; font-weight: 600;">MCA Registered Director</div>
         </div>

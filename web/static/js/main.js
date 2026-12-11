@@ -85,21 +85,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (typeof ScrollTrigger !== 'undefined') {
-      gsap.registerPlugin(ScrollTrigger);
-
+      ScrollTrigger.refresh();
       const revealSelectors = ['.pillar-card', '.service-card', '.wisdom-card', '.mosaic-item', '.video-card', '.reveal-card'];
-      revealSelectors.forEach((sel) => {
-        gsap.utils.toArray(sel).forEach((el, i) => {
-          gsap.from(el, {
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-            opacity: 0,
-            y: 26,
-            duration: 0.65,
-            delay: (i % 3) * 0.08,
+      const animateReveal = (el, i) => {
+        gsap.fromTo(
+          el,
+          { y: 18 },
+          {
+            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+            y: 0,
+            duration: 0.55,
+            delay: (i % 3) * 0.06,
             ease: 'power2.out',
-            clearProps: 'transform,opacity'
-          });
-        });
+            clearProps: 'transform'
+          }
+        );
+      };
+      revealSelectors.forEach((sel) => {
+        gsap.utils.toArray(sel).forEach(animateReveal);
       });
     }
   }

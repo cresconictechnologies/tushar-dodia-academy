@@ -69,6 +69,11 @@
   --font-heading: 'Merriweather', 'Playfair Display', Georgia, serif;
   --font-body: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-devanagari: 'Noto Sans Devanagari', 'Hind', sans-serif;
+  --header-offset: 80px;
+}
+
+body.has-announcement {
+  --header-offset: 118px;
 }
 
 /* Global Reset */
@@ -139,18 +144,23 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  max-width: 1380px;
+  gap: 14px;
   height: 80px;
+  padding: 0 20px;
 }
 
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 11px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .nav-avatar-box {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid var(--saffron-dark);
   overflow: hidden;
@@ -166,29 +176,41 @@ img {
 .brand-text-block {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .brand-title {
   font-family: var(--font-heading);
-  font-size: 1.2rem;
+  font-size: 1.02rem;
   font-weight: 800;
   color: var(--royal-navy);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.25px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
 }
 
 .brand-subtitle {
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   font-weight: 800;
   color: var(--saffron-dark);
-  letter-spacing: 1.2px;
+  letter-spacing: 0.7px;
   text-transform: uppercase;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 16px;
   list-style: none;
+  flex-shrink: 0;
 }
 
 .nav-link {
@@ -1056,7 +1078,7 @@ img {
 .page-hero {
   background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 40%, #fef3c7 100%);
   color: var(--text-primary);
-  padding: 140px 0 60px;
+  padding: calc(var(--header-offset) + 34px) 0 56px;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -1941,14 +1963,15 @@ img {
 .lang-mobile-cycle {
   display: none;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   background: #eff6ff;
   border: 1.5px solid #bfdbfe;
   color: var(--royal-navy);
   font-family: var(--font-devanagari), var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  padding: 5px 9px;
+  min-height: 36px;
+  padding: 6px 11px;
   border-radius: var(--radius-full);
   cursor: pointer;
   white-space: nowrap;
@@ -1962,14 +1985,38 @@ img {
   border-radius: 12px;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1220px) {
+  .nav-links { gap: 12px; }
+  .nav-link { font-size: 0.85rem; }
+  .brand-title, .brand-subtitle { max-width: 195px; }
+}
+
+@media (max-width: 1120px) {
+  .nav-links, .nav-cta-btn { display: none; }
   .nav-lang-desktop { display: none; }
   .lang-mobile-cycle { display: inline-flex; }
+  .mobile-menu-toggle { display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; min-width: 40px; min-height: 40px; padding: 8px; }
 }
 
 /* Responsive Layout Helpers & Portal Grids */
 .portal-page-section {
-  padding: 120px 0 85px;
+  padding: calc(var(--header-offset) + 28px) 0 75px;
+}
+
+.admin-hero-band {
+  padding: calc(var(--header-offset) + 24px) 0 36px;
+}
+
+.din-floating-badge {
+  position: absolute;
+  bottom: -15px;
+  right: -15px;
+  background: #0f172a;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gold-accent);
 }
 
 .dodia-form-2col {
@@ -2057,7 +2104,7 @@ img {
 /* Business Finder ("अपना बिज़नेस खोजें") Dodia Theme Styles */
 .bf-prog-sticky {
   position: sticky;
-  top: 76px;
+  top: var(--header-offset);
   background: #ffffff;
   padding: 10px 0 8px;
   z-index: 20;
@@ -2455,11 +2502,6 @@ img {
   gap: 24px;
 }
 
-@media (max-width: 1080px) {
-  .nav-links, .nav-cta-btn { display: none; }
-  .mobile-menu-toggle { display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; padding: 6px; }
-}
-
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; text-align: center; }
   .hero-content { max-width: 100%; margin: 0 auto; }
@@ -2480,15 +2522,20 @@ img {
 }
 
 @media (max-width: 768px) {
+  :root { --header-offset: 66px; }
+  body.has-announcement { --header-offset: 104px; }
   .container { padding: 0 16px; }
-  .portal-page-section { padding: 98px 0 64px; }
-  .page-hero { padding: 112px 0 42px; }
+  .portal-page-section { padding: calc(var(--header-offset) + 20px) 0 64px; }
+  .admin-hero-band { padding: calc(var(--header-offset) + 20px) 0 28px; }
+  .page-hero { padding: calc(var(--header-offset) + 24px) 0 40px; }
   .page-hero-title { font-size: 1.9rem; }
-  .nav-container { height: 66px; padding: 0 14px; gap: 6px; }
+  .nav-container { height: 66px; padding: 0 12px; gap: 8px; }
   .nav-brand { gap: 8px; min-width: 0; flex: 1; }
-  .nav-avatar-box { width: 38px; height: 38px; }
-  .brand-title { font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-avatar-box { width: 34px; height: 34px; }
+  .brand-title { font-size: 0.85rem; max-width: calc(100vw - 185px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-subtitle { display: none; }
+  .din-floating-badge { bottom: 10px; right: 10px; padding: 8px 14px; }
+  .announcement-link { flex-shrink: 0; font-size: 0.72rem; padding: 5px 6px; }
   .hero-title { font-size: 2.05rem; }
   .section-title { font-size: 1.7rem; }
   .quiz-simulator-card { padding: 20px 16px; }
@@ -2509,7 +2556,6 @@ img {
   .announcement-inner { font-size: 0.72rem; gap: 6px; padding: 0 10px; justify-content: flex-start; }
   .announcement-badge { flex-shrink: 0; font-size: 0.62rem; padding: 2px 6px; }
   .announcement-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
-  .announcement-link { flex-shrink: 0; font-size: 0.72rem; }
   .floating-consult-pill { bottom: 14px; right: 14px; padding: 6px 12px 6px 6px; }
   .floating-avatar-box { width: 36px; height: 36px; }
   .floating-pill-title { font-size: 0.76rem; }
@@ -2519,6 +2565,9 @@ img {
 @media (max-width: 600px) {
   .dodia-form-2col, .dodia-form-1_2 { grid-template-columns: 1fr; }
   .nav-auth-inline-desktop { display: none !important; }
+  .floating-consult-pill { padding: 4px; bottom: 14px; right: 14px; border-radius: 50%; gap: 0; }
+  .floating-pill-text { display: none; }
+  .floating-avatar-box { width: 46px; height: 46px; }
 }
 
 /* ==========================================================================

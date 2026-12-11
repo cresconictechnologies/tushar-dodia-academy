@@ -27,7 +27,7 @@
 
       <div style="display: flex; gap: 10px; flex-wrap: wrap; width: auto;">
         <button type="button" id="jumpBizFinderBtn" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 10px 16px; font-size: 0.86rem;">
-          <i class="fa-solid fa-compass"></i> अपना बिज़नेस खोजें · Find Your Business
+          <i class="fa-solid fa-compass"></i> <span id="jumpBizFinderBtnText">Find Your Right Business</span>
         </button>
         <a href="/assessment?tier=business" class="btn btn-secondary" style="background: rgba(255,255,255,0.12); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); font-weight: 700; padding: 10px 16px; font-size: 0.86rem;">
           <i class="fa-solid fa-bolt"></i> 75-Q Executive Diagnostic
@@ -120,11 +120,11 @@
           <span style="display: inline-flex; align-items: center; gap: 6px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; margin-bottom: 6px;">
             <i class="fa-solid fa-sparkles"></i> Personalized Venture Recommender &middot; Instant Result
           </span>
-          <h2 style="font-size: clamp(1.2rem, 2.8vw, 1.48rem); font-weight: 800; color: var(--royal-navy); margin: 0; font-family: var(--font-devanagari), var(--font-heading);">
-            अपना बिज़नेस खोजें · Find Your Right Business
+          <h2 id="bfHeaderTitle" style="font-size: clamp(1.2rem, 2.8vw, 1.48rem); font-weight: 800; color: var(--royal-navy); margin: 0; font-family: var(--font-devanagari), var(--font-heading);">
+            Find Your Right Business
           </h2>
-          <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 4px 0 0; font-family: var(--font-devanagari), var(--font-body);">
-            अपने कौशल, शिक्षा, पूंजी, समय और क्षेत्र के आधार पर तुरंत स्कोर व व्यक्तिगत बिज़नेस आइडिया और 90-दिन की योजना पाएं — सिर्फ 1 बार भरें, रिपोर्ट हमेशा आपके डेस्क पर सुरक्षित रहेगी।
+          <p id="bfHeaderDesc" style="font-size: 0.86rem; color: var(--text-secondary); margin: 4px 0 0; font-family: var(--font-devanagari), var(--font-body);">
+            Get an instant business readiness score, personalized business ideas, and a 90-day action plan tailored to your skills, education, capital, and region — fill once, saved permanently on your Executive Desk.
           </p>
         </div>
 
@@ -145,67 +145,67 @@
       <div id="bfQuizContainer">
         <div class="bf-prog-sticky">
           <div class="bf-prog-track"><i id="bfFill"></i></div>
-          <div id="bfCnt" class="bf-prog-cnt">25 में से 0 भाग पूरे (0%)</div>
+          <div id="bfCnt" class="bf-prog-cnt">0 of 25 sections completed (0%)</div>
         </div>
 
         <div class="bf-q-card bf-accent-emerald" style="margin-top: 12px;">
-          <h3>आपकी बुनियादी जानकारी (आपके बिज़नेस प्रोफ़ाइल से भरी गई)</h3>
-          <p class="bf-sub">इसे एक बार जाँच लें — रिपोर्ट पर यही नाम और संपर्क दिखेगा।</p>
+          <h3 id="bfBasicTitle">Your Basic Details (Prefilled from Business Profile)</h3>
+          <p id="bfBasicSub" class="bf-sub">Confirm once — this name and contact will appear on your recommendation report.</p>
           <div class="dodia-form-2col">
-            <input type="text" id="bfNm" class="form-input" value="{{ student.name or '' }}" placeholder="आपका नाम">
-            <input type="tel" id="bfPh" class="form-input" value="{{ student.phone or '' }}" placeholder="मोबाइल नंबर">
+            <input type="text" id="bfNm" class="form-input" value="{{ student.name or '' }}" placeholder="Your Name">
+            <input type="tel" id="bfPh" class="form-input" value="{{ student.phone or '' }}" placeholder="Mobile Number">
           </div>
         </div>
 
-        <div class="bf-sec-title">भाग 1 · आपकी स्थिति (पूंजी, समय, जोखिम और कमाई की गति)</div>
+        <div id="bfSec1Title" class="bf-sec-title">Part 1 · Your Situation (Capital, Time, Risk &amp; Income Urgency)</div>
         <div id="bfQ1"></div>
 
-        <div class="bf-sec-title">भाग 2 · आपकी क्षमता (विशेषज्ञता, नेटवर्क, लोग और डिजिटल समझ)</div>
+        <div id="bfSec2Title" class="bf-sec-title">Part 2 · Your Capability (Expertise, Network, People &amp; Digital Skills)</div>
         <div id="bfQ2"></div>
 
-        <div class="bf-sec-title">भाग 2ब · आपकी शिक्षा, कार्य-शैली और क्षेत्र</div>
+        <div id="bfSec2bTitle" class="bf-sec-title">Part 2B · Your Education, Work Style &amp; District</div>
         <div id="bfQ3"></div>
 
         <div class="bf-q-card bf-accent-gold">
-          <h3>15ब. आपने किस क्षेत्र या विषय में पढ़ाई / काम किया है?</h3>
-          <p class="bf-sub">जितने लागू हों, सब चुनें (कम से कम 1)। डिग्री न हो तो अनुभव वाला क्षेत्र चुनें।</p>
+          <h3 id="bfEfTitle">15B. Which fields or subjects have you studied or worked in?</h3>
+          <p id="bfEfSub" class="bf-sub">Select all that apply (minimum 1). If no formal degree, choose your field of experience.</p>
           <div class="bf-chips" id="bfEf"></div>
         </div>
 
-        <div class="bf-sec-title">भाग 3 · आपके कौशल, साधन और गुण</div>
+        <div id="bfSec3Title" class="bf-sec-title">Part 3 · Your Skills, Assets &amp; Personal Qualities</div>
         <div class="bf-q-card bf-accent-blue">
-          <h3>आपके पास कौन-कौन से कौशल या कला हैं?</h3>
-          <p class="bf-sub">जितने लागू हों, सब चुनें (कम से कम 1)।</p>
+          <h3 id="bfSkTitle">What skills or crafts do you have?</h3>
+          <p id="bfSkSub" class="bf-sub">Select all that apply (minimum 1).</p>
           <div class="bf-chips" id="bfSk"></div>
         </div>
         <div class="bf-q-card bf-accent-gold">
-          <h3>आपके पास कौन-से साधन हैं? (वैकल्पिक)</h3>
-          <p class="bf-sub">जैसे गाड़ी, ज़मीन, दुकान, कैमरा या उपकरण।</p>
+          <h3 id="bfAsTitle">What resources or assets do you have? (Optional)</h3>
+          <p id="bfAsSub" class="bf-sub">Such as vehicle, land, shop, camera, or equipment.</p>
           <div class="bf-chips" id="bfAs"></div>
         </div>
         <div class="bf-q-card bf-accent-emerald">
-          <h3>आपके गुण और स्वभाव क्या हैं?</h3>
-          <p class="bf-sub">जो भी बातें आप पर सही बैठें, सब चुनें (कम से कम 1)।</p>
+          <h3 id="bfQlTitle">What are your personal qualities and nature?</h3>
+          <p id="bfQlSub" class="bf-sub">Select every quality that truly fits you (minimum 1).</p>
           <div class="bf-chips" id="bfQl"></div>
         </div>
 
-        <div class="bf-sec-title">भाग 4 · आपकी रुचि के क्षेत्र</div>
+        <div id="bfSec4Title" class="bf-sec-title">Part 4 · Your Areas of Interest</div>
         <div class="bf-q-card bf-accent-navy">
-          <h3>किन क्षेत्रों में काम करना पसंद करेंगे? (अधिकतम 4 चुनें)</h3>
-          <p class="bf-sub">जिसमें मन लगे, वही बिज़नेस लंबा चलता है।</p>
+          <h3 id="bfInTitle">Which sectors would you enjoy working in? (Maximum 4)</h3>
+          <p id="bfInSub" class="bf-sub">Businesses you genuinely enjoy last the longest.</p>
           <div class="bf-chips" id="bfIn"></div>
         </div>
 
-        <div class="bf-sec-title">भाग 5 · आपका एटीट्यूड (Entrepreneurial Mindset)</div>
-        <p class="bf-sub" style="margin: 0 4px 10px;">नीचे दिए कथन आप पर कितने सही बैठते हैं? ईमानदारी से चुनें।</p>
+        <div id="bfSec5Title" class="bf-sec-title">Part 5 · Your Entrepreneurial Attitude</div>
+        <p id="bfAttSub" class="bf-sub" style="margin: 0 4px 10px;">How true are these statements for you? Answer honestly.</p>
         <div id="bfQ4"></div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px;">
           <button id="bfGoBtn" type="button" class="btn btn-primary" disabled style="padding: 13px 24px; font-size: 0.98rem; font-weight: 800;">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> मेरा बिज़नेस आइडिया दिखाएँ · Show Recommendations
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Show My Business Ideas · View Recommendations
           </button>
           <button id="bfResetBtn" type="button" class="btn btn-secondary" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 13px 18px; font-size: 0.9rem;">
-            फिर से चुनें · Reset
+            Reset
           </button>
         </div>
       </div>
@@ -296,7 +296,7 @@
   window.DODIA_WA_NUM = {{ wa_num | tojson }};
   window.DODIA_FINDER_HISTORY = {{ (my_finder_reports or []) | tojson }};
 </script>
-<script src="/static/js/business_finder.js?v=20261211a"></script>
+<script src="/static/js/business_finder.js?v=20261211b"></script>
 <script>
 document.getElementById('jumpBizFinderBtn')?.addEventListener('click', () => {
   document.getElementById('bizFinderSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

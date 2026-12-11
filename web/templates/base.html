@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="/static/css/main.css?v=20261211a">
+  <link rel="stylesheet" href="/static/css/main.css?v=20261211b">
   <link rel="stylesheet" href="/static/css/animations.css">
   {% block extra_css %}{% endblock %}
 </head>
@@ -100,6 +100,16 @@
           </a>
         </div>
         {% endif %}
+        <!-- Global Desktop Language Switcher (Default: English) -->
+        <div class="lang-switcher-group nav-lang-desktop" role="group" aria-label="Website Language Selector" title="Switch Language: English / हिंदी / मराठी">
+          <button type="button" class="lang-switch-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-switch-btn" data-lang="hi">हिंदी</button>
+          <button type="button" class="lang-switch-btn" data-lang="mr">मराठी</button>
+        </div>
+        <!-- Compact Mobile Language Switcher -->
+        <button type="button" id="mobileLangCycleBtn" class="lang-mobile-cycle lang-switcher-group" aria-label="Switch Language (English / Hindi / Marathi)" title="Switch Language">
+          <i class="fa-solid fa-globe"></i> <span class="mob-lang-code">EN</span>
+        </button>
         <a href="https://wa.me/{{ wa_num }}?text=Hello%20Tushar%20Sir%2C%20I%20would%20like%20to%20consult%20with%20you" target="_blank" class="nav-cta-btn">
           <i class="fa-brands fa-whatsapp"></i>
           <span>Consult</span>
@@ -112,6 +122,12 @@
 
     <!-- Clean Mobile / Tablet Slide-Down Drawer -->
     <div id="mobileNavDrawer" class="mobile-nav-drawer">
+      <div class="lang-switcher-group mobile-drawer-lang-row" role="group" aria-label="Mobile Language Selector">
+        <span style="font-size:0.74rem; font-weight:800; color:#475569; margin-right:auto;"><i class="fa-solid fa-globe" style="color:var(--royal-blue); margin-right:5px;"></i> Language</span>
+        <button type="button" class="lang-switch-btn active" data-lang="en">English</button>
+        <button type="button" class="lang-switch-btn" data-lang="hi">हिंदी</button>
+        <button type="button" class="lang-switch-btn" data-lang="mr">मराठी</button>
+      </div>
       <ul class="mobile-drawer-links">
         <li><a href="/" class="{% if active_page == 'home' %}active{% endif %}">Home</a></li>
         <li><a href="/about" class="{% if active_page == 'about' %}active{% endif %}">About Mr. Tushar Dodia</a></li>
@@ -322,6 +338,7 @@
   <!-- GSAP & ScrollTrigger CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="/static/js/i18n.js?v=20261211b"></script>
   <script src="/static/js/main.js?v=20261211a"></script>
   {% block extra_js %}{% endblock %}
 </body>

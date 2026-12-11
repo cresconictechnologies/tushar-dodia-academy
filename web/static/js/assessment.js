@@ -89,6 +89,14 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/'/g, "&#39;");
   }
 
+  function trQ(str) {
+    return window.DodiaI18n ? window.DodiaI18n.tq(str) : str;
+  }
+
+  function trUi(enStr) {
+    return window.DodiaI18n ? window.DodiaI18n.t(enStr) : enStr;
+  }
+
   function getTierData() {
     return bank[activeTier] || { questions: [], total_questions: 0 };
   }
@@ -144,8 +152,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderToolbar(totalQs, answeredCount) {
     const toolbar = document.getElementById("quizToolbar");
     if (!toolbar) return;
-    const tierBadge = TIER_LABELS[activeTier] || "Psychometric Diagnostic";
+    const tierBadge = trUi(TIER_LABELS[activeTier] || "Psychometric Diagnostic");
     const pct = totalQs > 0 ? Math.round((answeredCount / totalQs) * 100) : 0;
+    const curLang = window.DodiaI18n ? window.DodiaI18n.getLang() : "en";
+    const ansWord = curLang === "hi" ? "उत्तर दिए" : (curLang === "mr" ? "उत्तरे दिली" : "Answered");
+    const resetWord = curLang === "hi" ? "रीसेट करें" : (curLang === "mr" ? "रीसेट करा" : "Reset");
 
     toolbar.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -153,13 +164,13 @@ document.addEventListener("DOMContentLoaded", () => {
           ${esc(tierBadge)}
         </span>
         <span style="font-size:0.78rem; font-weight:700; color:${answeredCount === totalQs && totalQs > 0 ? "#059669" : "#475569"};">
-          <i class="fa-solid fa-check-double"></i> ${answeredCount}/${totalQs} Answered (${pct}%)
+          <i class="fa-solid fa-check-double"></i> ${answeredCount}/${totalQs} ${esc(ansWord)} (${pct}%)
         </span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" id="quizResetDraftBtn" title="Clear saved answers for this level"
           style="border:1px solid #fecaca; background:#fff5f5; color:#b91c1c; font-size:0.75rem; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;">
-          <i class="fa-solid fa-rotate-left"></i> Reset
+          <i class="fa-solid fa-rotate-left"></i> ${esc(resetWord)}
         </button>
       </div>
     `;
@@ -245,15 +256,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const answeredCount = countAnswered();
     const pct = Math.max(4, Math.round((answeredCount / questions.length) * 100));
-    const tierHeading = TIER_LABELS[activeTier] || "Psychometric Assessment";
+    const tierHeading = trUi(TIER_LABELS[activeTier] || "Psychometric Assessment");
+    const curLang = window.DodiaI18n ? window.DodiaI18n.getLang() : "en";
 
     renderToolbar(questions.length, answeredCount);
     renderValidationNotice("");
 
     if (categoryEl) categoryEl.textContent = tierHeading;
-    if (stepEl) stepEl.textContent = `Part ${currentPage + 1} of ${totalPages} · Questions ${startIdx + 1}–${endIdx} of ${questions.length}`;
+    if (stepEl) {
+      stepEl.textContent = curLang === "hi"
+        ? `भाग ${currentPage + 1}/${totalPages} · प्रश्न ${startIdx + 1}–${endIdx} (${questions.length} में से)`
+        : (curLang === "mr"
+          ? `भाग ${currentPage + 1}/${totalPages} · प्रश्न ${startIdx + 1}–${endIdx} (${questions.length} पैकी)`
+          : `Part ${currentPage + 1} of ${totalPages} · Questions ${startIdx + 1}–${endIdx} of ${questions.length}`);
+    }
     if (fillEl) fillEl.style.width = `${pct}%`;
-    if (titleEl) titleEl.textContent = `Questions ${startIdx + 1} to ${endIdx} (Step ${currentPage + 1} of ${totalPages})`;
+    if (titleEl) {
+      titleEl.textContent = curLang === "hi"
+        ? `प्रश्न ${startIdx + 1} से ${endIdx} (चरण ${currentPage + 1}/${totalPages})`
+        : (curLang === "mr"
+          ? `प्रश्न ${startIdx + 1} ते ${endIdx} (टप्पा ${currentPage + 1}/${totalPages})`
+          : `Questions ${startIdx + 1} to ${endIdx} (Step ${currentPage + 1} of ${totalPages})`);
+    }
 
     const ans = getAnswers();
 
@@ -270,7 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span style="display:inline-block; background:#dbeafe; color:#1d4ed8; font-size:0.74rem; padding:2px 8px; border-radius:999px; margin-right:6px;">
               Q${q.number}/${questions.length}
             </span>
-            ${esc(q.question)}
+            ${esc(trQ(q.question))}
           </div>
           <div class="quiz-batch-options"></div>
         `;
@@ -281,7 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
           btn.className = `quiz-batch-opt ${picked === opt.index ? "selected" : ""}`;
           btn.innerHTML = `
             <span style="font-weight:800; color:var(--royal-blue); min-width:18px;">${esc(opt.letter)}.</span>
-            <span>${esc(opt.label)}</span>
+            <span>${esc(trQ(opt.label))}</span>
           `;
           btn.addEventListener("click", () => {
             setAnswer(q.id, opt.index);
@@ -302,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (prevBtn) {
       prevBtn.style.visibility = currentPage === 0 ? "hidden" : "visible";
-      prevBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> Previous Step`;
+      prevBtn.innerHTML = `<i class="fa-solid fa-chevron-left"></i> ${esc(trUi("Previous Step"))}`;
       prevBtn.onclick = () => {
         if (currentPage > 0) {
           currentPage -= 1;
@@ -315,9 +339,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (nextBtn) {
       const isLastPage = currentPage >= totalPages - 1;
+      const finLabel = curLang === "hi"
+        ? `परीक्षा पूरी करें व विवरण दर्ज करें`
+        : (curLang === "mr"
+          ? `चाचणी पूर्ण करा आणि तपशील भरा`
+          : `Complete &amp; Enter Student Details`);
       nextBtn.innerHTML = isLastPage
-        ? `Complete &amp; Enter Student Details <i class="fa-solid fa-arrow-right"></i>`
-        : `Next Step (${currentPage + 2}/${totalPages}) <i class="fa-solid fa-chevron-right"></i>`;
+        ? `${finLabel} <i class="fa-solid fa-arrow-right"></i>`
+        : `${esc(trUi("Next Step"))} (${currentPage + 2}/${totalPages}) <i class="fa-solid fa-chevron-right"></i>`;
       nextBtn.onclick = () => {
         const curAns = getAnswers();
         const unansweredOnPage = pageQuestions.filter((q) => !isAnswered(curAns[q.id]));
@@ -1027,7 +1056,11 @@ document.addEventListener("DOMContentLoaded", () => {
     bankLoadPromise = (async () => {
       try {
         const url = !specificTier ? "/api/assessment/questions" : `/api/assessment/questions?tier=${specificTier}`;
-        const resp = await fetch(url);
+        const tasks = [fetch(url)];
+        if (window.DodiaI18n && window.DodiaI18n.getLang() !== "en") {
+          tasks.push(window.DodiaI18n.ensureQbDict());
+        }
+        const [resp] = await Promise.all(tasks);
         if (resp.status === 401) {
           window.location.href = `/student/login?next=${encodeURIComponent("/assessment?tier=" + activeTier)}`;
           return;
@@ -1058,6 +1091,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   }
+
+  if (window.DodiaI18n && window.DodiaI18n.getLang() !== "en") {
+    window.DodiaI18n.ensureQbDict().then(() => {
+      if (bank[activeTier]?.questions?.length && document.getElementById("quizOptions")) renderPage();
+    });
+  }
+
+  window.addEventListener("dodia:langchange", async () => {
+    if (window.DodiaI18n && window.DodiaI18n.getLang() !== "en") {
+      await window.DodiaI18n.ensureQbDict();
+    }
+    if (document.getElementById("quizOptions") && bank[activeTier]?.questions?.length && !document.getElementById("preExamOnboardingForm")) {
+      renderPage();
+    }
+  });
 
   initQuestionBank();
 });

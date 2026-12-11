@@ -1,7 +1,7 @@
 /**
- * Dodia Academy — "अपना बिज़नेस खोजें · Find Your Business" Engine
- * Integrated seamlessly inside the Business Executive Portal (/business/dashboard)
- * with instant personal recommendations (no Admin gate) and cloud DB sync for Admin review.
+ * Dodia Academy — Trilingual "Find Your Right Business" Engine (EN default / हिंदी / मराठी)
+ * Renders in English by default, switches instantaneously across EN / HI / MR via DodiaI18n,
+ * preserves answers on language toggle, and persists completed recommendations to DB once.
  */
 (function () {
   "use strict";
@@ -159,7 +159,198 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
   var SP = ["बहुत धीमी", "धीमी", "मध्यम", "तेज़", "बहुत तेज़"];
   var Q4_OPTS = ["बिल्कुल नहीं", "कम", "कुछ हद तक", "ज़्यादातर", "पूरी तरह"];
 
+  var UI_TXT = {
+    en: {
+      jumpBtn: "Find Your Right Business",
+      finderTitle: "Find Your Right Business",
+      finderDesc: "Get an instant business readiness score, personalized business ideas, and a 90-day action plan tailored to your skills, education, capital, and region — fill once, saved permanently on your Executive Desk.",
+      basicTitle: "Your Basic Details (Prefilled from Business Profile)",
+      basicSub: "Confirm once — this name and contact will appear on your recommendation report.",
+      namePh: "Your Name",
+      phonePh: "Mobile Number",
+      sec1: "Part 1 · Your Situation (Capital, Time, Risk & Income Urgency)",
+      sec2: "Part 2 · Your Capability (Expertise, Network, People & Digital Skills)",
+      sec2b: "Part 2B · Your Education, Work Style & District",
+      efTitle: "15B. Which fields or subjects have you studied or worked in?",
+      efSub: "Select all that apply (minimum 1). If no formal degree, choose your field of experience.",
+      sec3: "Part 3 · Your Skills, Assets & Personal Qualities",
+      skTitle: "What skills or crafts do you have?",
+      skSub: "Select all that apply (minimum 1).",
+      asTitle: "What resources or assets do you have? (Optional)",
+      asSub: "Such as vehicle, land, shop, camera, or equipment.",
+      qlTitle: "What are your personal qualities and nature?",
+      qlSub: "Select every quality that truly fits you (minimum 1).",
+      sec4: "Part 4 · Your Areas of Interest",
+      inTitle: "Which sectors would you enjoy working in? (Maximum 4)",
+      inSub: "Businesses you genuinely enjoy last the longest.",
+      sec5: "Part 5 · Your Entrepreneurial Attitude",
+      attSub: "How true are these statements for you? Answer honestly.",
+      goBtn: "Show My Business Ideas · View Recommendations",
+      loadingBtn: "Generating Recommendations...",
+      resetBtn: "Reset",
+      progFmt: function (n, pct) { return n + " of 25 sections completed (" + pct + "%)"; },
+      denom: "/100 Business Readiness",
+      recBadge: "Instant Personal Recommendation · Report ",
+      evaluatedLbl: "Evaluated: ",
+      printBtn: "Print Report",
+      retakeBtn: "Retake Finder",
+      strengthTitle: "Your Strengths & Areas to Improve",
+      strengthsLbl: "Strengths:",
+      improveLbl: "Focus Areas:",
+      attTitle: "Your Attitude Score: ",
+      mineTitle: "Your Skills, Qualities, Education & Assets",
+      noneSelected: "None selected",
+      eduSecTitle: "1. Top Business Ideas Matched to Your Education / Field",
+      eduFallback: "No formal academic stream selected — see skill, quality, and interest recommendations below.",
+      othSecTitle: "2. Business Recommendations Matched to Your Skills, Qualities & Interests",
+      matchWord: "% Match",
+      whyFits: "Why It Fits You:",
+      capitalLbl: "Capital Required:",
+      speedLbl: "Income Speed:",
+      planTitle: "90-Day Action Plan",
+      day1: "Days 1–30 (First Step):",
+      day2: "Days 31–60:",
+      day3: "Days 61–90:",
+      gapPrefix: "Note: Potential gap in ",
+      gapSuffix: ". Bridge it through learning, a partner, or hiring staff.",
+      ctaTitle: "What Is Your Next Step?",
+      ctaSub: "Build your detailed financial model and 90-day mentorship roadmap directly with Mr. Tushar Dodia.",
+      ctaBtn: "Consult Tushar Sir",
+      disclaimer: "This score is preliminary guidance, not a financial guarantee. Businesses such as LPG agency, petrol pump, pharmacy, and food products require statutory licenses and eligibility verification from official authorities. Always speak with 15–20 prospective customers and run a small pilot before deploying capital."
+    },
+    hi: {
+      jumpBtn: "अपना बिज़नेस खोजें · Find Your Business",
+      finderTitle: "अपना बिज़नेस खोजें · Find Your Right Business",
+      finderDesc: "अपने कौशल, शिक्षा, पूंजी, समय और क्षेत्र के आधार पर तुरंत स्कोर, व्यक्तिगत बिज़नेस आइडिया और 90-दिन की योजना पाएं — सिर्फ 1 बार भरें, रिपोर्ट हमेशा आपके डेस्क पर सुरक्षित रहेगी।",
+      basicTitle: "आपकी बुनियादी जानकारी (आपके बिज़नेस प्रोफ़ाइल से भरी गई)",
+      basicSub: "इसे एक बार जाँच लें — रिपोर्ट पर यही नाम और संपर्क दिखेगा।",
+      namePh: "आपका नाम",
+      phonePh: "मोबाइल नंबर",
+      sec1: "भाग 1 · आपकी स्थिति (पूंजी, समय, जोखिम और कमाई की गति)",
+      sec2: "भाग 2 · आपकी क्षमता (विशेषज्ञता, नेटवर्क, लोग और डिजिटल समझ)",
+      sec2b: "भाग 2ब · आपकी शिक्षा, कार्य-शैली और क्षेत्र",
+      efTitle: "15ब. आपने किस क्षेत्र या विषय में पढ़ाई / काम किया है?",
+      efSub: "जितने लागू हों, सब चुनें (कम से कम 1)। डिग्री न हो तो अनुभव वाला क्षेत्र चुनें।",
+      sec3: "भाग 3 · आपके कौशल, साधन और गुण",
+      skTitle: "आपके पास कौन-कौन से कौशल या कला हैं?",
+      skSub: "जितने लागू हों, सब चुनें (कम से कम 1)।",
+      asTitle: "आपके पास कौन-से साधन हैं? (वैकल्पिक)",
+      asSub: "जैसे गाड़ी, ज़मीन, दुकान, कैमरा या उपकरण।",
+      qlTitle: "आपके गुण और स्वभाव क्या हैं?",
+      qlSub: "जो भी बातें आप पर सही बैठें, सब चुनें (कम से कम 1)।",
+      sec4: "भाग 4 · आपकी रुचि के क्षेत्र",
+      inTitle: "किन क्षेत्रों में काम करना पसंद करेंगे? (अधिकतम 4 चुनें)",
+      inSub: "जिसमें मन लगे, वही बिज़नेस लंबा चलता है।",
+      sec5: "भाग 5 · आपका एटीट्यूड (Entrepreneurial Mindset)",
+      attSub: "नीचे दिए कथन आप पर कितने सही बैठते हैं? ईमानदारी से चुनें।",
+      goBtn: "मेरा बिज़नेस आइडिया दिखाएँ · Show Recommendations",
+      loadingBtn: "तैयार हो रहा है...",
+      resetBtn: "फिर से चुनें · Reset",
+      progFmt: function (n, pct) { return "25 में से " + n + " भाग पूरे (" + pct + "%)"; },
+      denom: "/100 बिज़नेस तैयारी",
+      recBadge: "तुरंत व्यक्तिगत अनुशंसा · रिपोर्ट ",
+      evaluatedLbl: "मूल्यांकन: ",
+      printBtn: "रिपोर्ट प्रिंट करें",
+      retakeBtn: "फिर से मूल्यांकन करें",
+      strengthTitle: "आपकी ताकत और सुधार के क्षेत्र",
+      strengthsLbl: "ताकत (Strengths):",
+      improveLbl: "सुधारें (Focus Areas):",
+      attTitle: "आपका एटीट्यूड स्कोर: ",
+      mineTitle: "आपके कौशल, गुण, शिक्षा और साधन",
+      noneSelected: "कोई नहीं चुना",
+      eduSecTitle: "1. आपकी शिक्षा / क्षेत्र के आधार पर शीर्ष बिज़नेस",
+      eduFallback: "औपचारिक डिग्री क्षेत्र नहीं चुना गया — नीचे आपके कौशल, अनुभव और रुचि के आधार पर सुझाव दिए गए हैं।",
+      othSecTitle: "2. आपके कौशल, गुण और रुचि के आधार पर सुझाव",
+      matchWord: "% मैच",
+      whyFits: "आपके लिए क्यों सही:",
+      capitalLbl: "पूंजी की ज़रूरत:",
+      speedLbl: "कमाई गति:",
+      planTitle: "90 दिन की कार्य योजना (90-Day Action Plan)",
+      day1: "1–30 दिन (पहला कदम):",
+      day2: "31–60 दिन:",
+      day3: "61–90 दिन:",
+      gapPrefix: "ध्यान दें: इनमें कमी हो सकती है: ",
+      gapSuffix: "। इसे सीखकर, पार्टनर या कर्मचारी से पूरा करें।",
+      ctaTitle: "अब अगला कदम क्या है?",
+      ctaSub: "अपने टॉप बिज़नेस आइडिया का विस्तृत फाइनेंशियल मॉडल और 90-दिन की मेंटरशिप योजना श्री तुषार डोडिया के साथ तैयार करें।",
+      ctaBtn: "तुषार सर से परामर्श करें",
+      disclaimer: "यह स्कोर एक शुरुआती मार्गदर्शन है, गारंटी नहीं। गैस एजेंसी, पेट्रोल पंप, मेडिकल स्टोर और खाद्य उत्पाद जैसे कामों में लाइसेंस, पात्रता और चयन की शर्तें होती हैं, उन्हें आधिकारिक स्रोत से ज़रूर जाँचें। पैसा लगाने से पहले 15-20 संभावित ग्राहकों से बात करें और पहले एक छोटा पायलट आज़माएँ।"
+    },
+    mr: {
+      jumpBtn: "तुमचा योग्य व्यवसाय शोधा · Find Business",
+      finderTitle: "तुमचा योग्य व्यवसाय शोधा · Find Your Right Business",
+      finderDesc: "तुमची कौशल्ये, शिक्षण, भांडवल, वेळ आणि जिल्ह्यानुसार त्वरित तयारी गुण, वैयक्तिक व्यवसाय कल्पना आणि 90 दिवसांचा कृती आराखडा मिळवा — फक्त 1 वेळ भरा, अहवाल कायमचा सुरक्षित राहील.",
+      basicTitle: "तुमची मूलभूत माहिती (तुमच्या व्यवसाय प्रोफाइलमधून भरलेली)",
+      basicSub: "एकदा तपासा — अहवालावर हेच नाव आणि संपर्क दिसेल.",
+      namePh: "तुमचे नाव",
+      phonePh: "मोबाईल नंबर",
+      sec1: "भाग 1 · तुमची स्थिती (भांडवल, वेळ, जोखीम आणि कमाईची गती)",
+      sec2: "भाग 2 · तुमची क्षमता (तज्ज्ञता, नेटवर्क, लोकसंपर्क आणि डिजिटल समज)",
+      sec2b: "भाग 2ब · तुमचे शिक्षण, कार्यपद्धती आणि जिल्हा",
+      efTitle: "15ब. तुम्ही कोणत्या क्षेत्रात किंवा विषयात शिक्षण / काम केले आहे?",
+      efSub: "लागू असलेले सर्व निवडा (किमान 1). पदवी नसल्यास अनुभवाचे क्षेत्र निवडा.",
+      sec3: "भाग 3 · तुमची कौशल्ये, साधने आणि स्वभावगुण",
+      skTitle: "तुमच्याकडे कोणती कौशल्ये किंवा कला आहेत?",
+      skSub: "लागू असलेले सर्व निवडा (किमान 1).",
+      asTitle: "तुमच्याकडे कोणती साधने किंवा मालमत्ता आहे? (ऐच्छिक)",
+      asSub: "जसे वाहन, जमीन, दुकान, कॅमेरा किंवा उपकरणे.",
+      qlTitle: "तुमचे गुण आणि स्वभाव कसा आहे?",
+      qlSub: "तुम्हाला लागू होणारे सर्व गुण निवडा (किमान 1).",
+      sec4: "भाग 4 · तुमच्या आवडीची क्षेत्रे",
+      inTitle: "कोणत्या क्षेत्रात काम करायला आवडेल? (कमाल 4 निवडा)",
+      inSub: "ज्या कामात मन लागते, तो व्यवसाय दीर्घकाळ टिकतो.",
+      sec5: "भाग 5 · तुमचा दृष्टिकोन (Entrepreneurial Attitude)",
+      attSub: "खालील विधाने तुम्हाला किती लागू पडतात? प्रामाणिकपणे निवडा.",
+      goBtn: "माझ्या व्यवसाय कल्पना दाखवा · Show Recommendations",
+      loadingBtn: "अहवाल तयार होत आहे...",
+      resetBtn: "पुन्हा सुरू करा · Reset",
+      progFmt: function (n, pct) { return "25 पैकी " + n + " भाग पूर्ण (" + pct + "%)"; },
+      denom: "/100 व्यवसाय तयारी",
+      recBadge: "त्वरित वैयक्तिक शिफारस · अहवाल ",
+      evaluatedLbl: "तपासणी: ",
+      printBtn: "अहवाल प्रिंट करा",
+      retakeBtn: "पुन्हा चाचणी घ्या",
+      strengthTitle: "तुमची बलस्थाने आणि सुधारण्याची क्षेत्रे",
+      strengthsLbl: "बलस्थाने (Strengths):",
+      improveLbl: "सुधारणा क्षेत्रे (Focus Areas):",
+      attTitle: "तुमचा दृष्टिकोन गुण: ",
+      mineTitle: "तुमची कौशल्ये, गुण, शिक्षण आणि साधने",
+      noneSelected: "काहीही निवडलेले नाही",
+      eduSecTitle: "1. तुमच्या शिक्षण / क्षेत्रानुसार सर्वोत्तम व्यवसाय",
+      eduFallback: "औपचारिक पदवी क्षेत्र निवडलेले नाही — खाली तुमच्या कौशल्य व आवडीनुसार सूचना दिल्या आहेत.",
+      othSecTitle: "2. तुमची कौशल्ये, गुण आणि आवडीनुसार व्यवसाय कल्पना",
+      matchWord: "% जुळणी",
+      whyFits: "तुमच्यासाठी योग्य का:",
+      capitalLbl: "भांडवल आवश्यकता:",
+      speedLbl: "कमाईची गती:",
+      planTitle: "90 दिवसांचा कृती आराखडा (90-Day Action Plan)",
+      day1: "1–30 दिवस (पहिले पाऊल):",
+      day2: "31–60 दिवस:",
+      day3: "61–90 दिवस:",
+      gapPrefix: "लक्ष द्या: या बाबतीत कमतरता असू शकते: ",
+      gapSuffix: ". ही कमतरता प्रशिक्षण, भागीदार किंवा कर्मचाऱ्यांद्वारे पूर्ण करा.",
+      ctaTitle: "पुढचे पाऊल काय?",
+      ctaSub: "तुमच्या टॉप व्यवसाय कल्पनेचे आर्थिक नियोजन आणि 90 दिवसांचे मार्गदर्शन श्री तुषार डोडिया यांच्यासोबत तयार करा.",
+      ctaBtn: "तुषार सरांशी सल्लामसलत करा",
+      disclaimer: "हा स्कोअर प्राथमिक मार्गदर्शन आहे, हमी नाही. गॅस एजन्सी, पेट्रोल पंप, मेडिकल स्टोअर आणि अन्न व्यवसायासाठी अधिकृत परवाने व पात्रता अटी तपासणे आवश्यक आहे. भांडवल गुंतवण्यापूर्वी 15–20 संभाव्य ग्राहकांशी बोला आणि लहान पायलट प्रयोग करा."
+    }
+  };
+
   var ans = {}, sk = [], ql = [], ef = [], as = [], it = [];
+  var currentRenderedEntry = null;
+
+  function getLang() {
+    return window.DodiaI18n ? window.DodiaI18n.getLang() : "en";
+  }
+
+  function ui() {
+    return UI_TXT[getLang()] || UI_TXT.en;
+  }
+
+  function tb(hiStr) {
+    if (!hiStr) return "";
+    return window.DodiaI18n ? window.DodiaI18n.tbf(hiStr) : hiStr;
+  }
 
   function escapeHtml(s) {
     return String(s == null ? "" : s)
@@ -168,6 +359,22 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function translateWhyLine(line) {
+    var lang = getLang();
+    if (lang === "hi") return line;
+    var sepIdx = line.indexOf(":");
+    if (sepIdx === -1) return tb(line);
+    var rawPrefix = line.slice(0, sepIdx).trim();
+    var rest = line.slice(sepIdx + 1).trim();
+    var prefixMap = {
+      en: { "शिक्षा/क्षेत्र": "Education/Field", "कौशल": "Skills", "रुचि": "Interest", "साधन": "Assets" },
+      mr: { "शिक्षा/क्षेत्र": "शिक्षण/क्षेत्र", "कौशल": "कौशल्ये", "रुचि": "आवड", "साधन": "साधने" }
+    };
+    var trPrefix = (prefixMap[lang] && prefixMap[lang][rawPrefix]) || tb(rawPrefix);
+    var parts = rest.split(",").map(function (p) { return tb(p.trim()); }).filter(Boolean);
+    return trPrefix + ": " + parts.join(", ");
   }
 
   function qb(x) {
@@ -226,43 +433,60 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
   }
 
   function renderIdeaCardHtml(item, idx) {
+    var t = ui();
     var isTop = idx === 0;
     var borderColor = isTop ? "#d97706" : "#1e3a8a";
     var bgColor = isTop ? "#fffbeb" : "#ffffff";
     var badgeBg = isTop ? "#fef3c7" : "#eff6ff";
     var badgeFg = isTop ? "#92400e" : "#1e40af";
-    var whyHtml = (item.why_fit && item.why_fit.length)
-      ? "<p class=\"bf-why\"><b>आपके लिए क्यों सही:</b> " + escapeHtml(item.why_fit.join(" · ")) + "</p>"
+    var whyList = (item.why_fit || []).map(translateWhyLine);
+    var whyHtml = whyList.length
+      ? "<p class=\"bf-why\"><b>" + escapeHtml(t.whyFits) + "</b> " + escapeHtml(whyList.join(" · ")) + "</p>"
       : "";
-    var gapHtml = (item.gaps && item.gaps.length)
-      ? "<div class=\"bf-gap\"><i class=\"fa-solid fa-triangle-exclamation\"></i> ध्यान दें: इनमें कमी हो सकती है: " + escapeHtml(item.gaps.join(", ")) + "। इसे सीखकर, पार्टनर या कर्मचारी से पूरा करें।</div>"
+    var gapNames = (item.gaps || []).map(tb);
+    var gapHtml = gapNames.length
+      ? "<div class=\"bf-gap\"><i class=\"fa-solid fa-triangle-exclamation\"></i> " + escapeHtml(t.gapPrefix + gapNames.join(", ") + t.gapSuffix) + "</div>"
       : "";
     return (
       "<div class=\"bf-idea-card\" style=\"background:" + bgColor + "; border:1.5px solid " + (isTop ? "#fcd34d" : "#e2e8f0") + "; border-top:4px solid " + borderColor + ";\">" +
       "  <div class=\"bf-idea-head\">" +
-      "    <h3>" + (isTop ? "<i class=\"fa-solid fa-star\" style=\"color:#d97706; margin-right:6px;\"></i>" : "") + escapeHtml(item.title) + "</h3>" +
-      "    <span class=\"bf-match-pill\" style=\"background:" + badgeBg + "; color:" + badgeFg + ";\">" + escapeHtml(item.match_pct) + "% मैच</span>" +
+      "    <h3>" + (isTop ? "<i class=\"fa-solid fa-star\" style=\"color:#d97706; margin-right:6px;\"></i>" : "") + escapeHtml(tb(item.title)) + "</h3>" +
+      "    <span class=\"bf-match-pill\" style=\"background:" + badgeBg + "; color:" + badgeFg + ";\">" + escapeHtml(item.match_pct) + escapeHtml(t.matchWord) + "</span>" +
       "  </div>" +
-      "  <p class=\"bf-idea-desc\">" + escapeHtml(item.description) + "</p>" +
+      "  <p class=\"bf-idea-desc\">" + escapeHtml(tb(item.description)) + "</p>" +
       whyHtml +
       "  <div class=\"bf-idea-meta\">" +
-      "    <span><i class=\"fa-solid fa-indian-rupee-sign\"></i> पूंजी: <strong>" + escapeHtml(item.capital_label) + "</strong></span>" +
-      "    <span><i class=\"fa-solid fa-gauge-high\"></i> कमाई गति: <strong>" + escapeHtml(item.speed_label) + "</strong></span>" +
+      "    <span><i class=\"fa-solid fa-indian-rupee-sign\"></i> " + escapeHtml(t.capitalLbl) + " <strong>" + escapeHtml(tb(item.capital_label)) + "</strong></span>" +
+      "    <span><i class=\"fa-solid fa-gauge-high\"></i> " + escapeHtml(t.speedLbl) + " <strong>" + escapeHtml(tb(item.speed_label)) + "</strong></span>" +
       "  </div>" +
       "  <div class=\"bf-plan-box\">" +
-      "    <div class=\"bf-plan-title\"><i class=\"fa-solid fa-calendar-check\"></i> 90 दिन की कार्य योजना (90-Day Action Plan)</div>" +
-      "    <div><strong>1–30 दिन (पहला कदम):</strong> " + escapeHtml(item.day_1_30) + "</div>" +
-      "    <div><strong>31–60 दिन:</strong> " + escapeHtml(item.day_31_60) + "</div>" +
-      "    <div><strong>61–90 दिन:</strong> " + escapeHtml(item.day_61_90) + "</div>" +
+      "    <div class=\"bf-plan-title\"><i class=\"fa-solid fa-calendar-check\"></i> " + escapeHtml(t.planTitle) + "</div>" +
+      "    <div><strong>" + escapeHtml(t.day1) + "</strong> " + escapeHtml(tb(item.day_1_30)) + "</div>" +
+      "    <div><strong>" + escapeHtml(t.day2) + "</strong> " + escapeHtml(tb(item.day_31_60)) + "</div>" +
+      "    <div><strong>" + escapeHtml(t.day3) + "</strong> " + escapeHtml(tb(item.day_61_90)) + "</div>" +
       "  </div>" +
       gapHtml +
       "</div>"
     );
   }
 
+  function translateHeadline(headline, name) {
+    var lang = getLang();
+    if (lang === "hi" || !headline) return headline || "";
+    var cleanName = name ? String(name).trim() : "";
+    var suffix = headline;
+    if (cleanName && headline.indexOf(cleanName + ",") === 0) {
+      suffix = headline.slice(cleanName.length + 1).trim();
+      return cleanName + ", " + tb(suffix);
+    }
+    return tb(headline);
+  }
+
   function renderSavedRecommendation(entry) {
+    currentRenderedEntry = entry;
     var resWrap = document.getElementById("bfResultsView");
     if (!resWrap || !entry) return;
+    var t = ui();
     var sum = entry.result_summary || {};
     var dims = entry.dimensions || {};
     var capDims = dims.capability_dims || [];
@@ -274,15 +498,15 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
 
     var capBarsHtml = capDims.map(function (d) {
       var pct = Math.min(100, Math.max(0, Number(d.score || 0) * 20));
-      return "<div class=\"bf-dim-row\"><span>" + escapeHtml(d.label) + "</span><span class=\"bf-dim-track\"><i style=\"width:" + pct + "%\"></i></span><strong>" + escapeHtml(d.score) + "/5</strong></div>";
+      return "<div class=\"bf-dim-row\"><span>" + escapeHtml(tb(d.label)) + "</span><span class=\"bf-dim-track\"><i style=\"width:" + pct + "%\"></i></span><strong>" + escapeHtml(d.score) + "/5</strong></div>";
     }).join("");
 
     var attBarsHtml = attDims.map(function (d) {
       var pct = Math.min(100, Math.max(0, Number(d.score || 0) * 20));
-      return "<div class=\"bf-dim-row\"><span>" + escapeHtml(d.label) + "</span><span class=\"bf-dim-track bf-att-track\"><i style=\"width:" + pct + "%\"></i></span><strong>" + escapeHtml(d.score) + "/5</strong></div>";
+      return "<div class=\"bf-dim-row\"><span>" + escapeHtml(tb(d.label)) + "</span><span class=\"bf-dim-track bf-att-track\"><i style=\"width:" + pct + "%\"></i></span><strong>" + escapeHtml(d.score) + "/5</strong></div>";
     }).join("");
 
-    var tagsHtml = selTags.map(function (t) {
+    var tagsHtml = selTags.map(function (tg) {
       var palette = {
         profile: "background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe;",
         skill: "background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;",
@@ -290,69 +514,74 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
         edu: "background:#fdf2f8; color:#9d174d; border:1px solid #fbcfe8;",
         quality: "background:#f5f3ff; color:#5b21b6; border:1px solid #ddd6fe;"
       };
-      return "<span class=\"bf-tag-pill\" style=\"" + (palette[t.kind] || palette.profile) + "\">" + escapeHtml(t.label) + "</span>";
+      return "<span class=\"bf-tag-pill\" style=\"" + (palette[tg.kind] || palette.profile) + "\">" + escapeHtml(tb(tg.label)) + "</span>";
     }).join("");
 
     var edHtml = topEdu.length
       ? topEdu.map(renderIdeaCardHtml).join("")
-      : "<div style=\"padding:16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#64748b; font-size:0.88rem;\">औपचारिक डिग्री क्षेत्र नहीं चुना गया — नीचे आपके कौशल, अनुभव और रुचि के आधार पर सुझाव दिए गए हैं।</div>";
+      : "<div style=\"padding:16px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; color:#64748b; font-size:0.88rem;\">" + escapeHtml(t.eduFallback) + "</div>";
     var othHtml = topOth.map(renderIdeaCardHtml).join("");
+
+    var strengthsStr = (sum.strengths || []).map(tb).join(", ");
+    var improveStr = (sum.improvements || []).map(tb).join(", ");
+    var eduNoteStr = sum.education_note ? tb(sum.education_note) : "";
+    var headlineStr = translateHeadline(sum.readiness_headline || entry.participant_name || "", entry.participant_name);
 
     resWrap.innerHTML =
       "<div class=\"bf-score-hero\">" +
       "  <div class=\"bf-score-circle\">" +
       "    <div class=\"bf-score-num\">" + escapeHtml(entry.readiness_score) + "</div>" +
-      "    <div class=\"bf-score-den\">/100 बिज़नेस तैयारी</div>" +
+      "    <div class=\"bf-score-den\">" + escapeHtml(t.denom) + "</div>" +
       "  </div>" +
       "  <div style=\"flex:1; min-width:200px;\">" +
-      "    <div class=\"bf-score-badge\"><i class=\"fa-solid fa-circle-check\"></i> Instant Personal Recommendation · Report " + escapeHtml(entry.id || "") + "</div>" +
-      "    <h3>" + escapeHtml(sum.readiness_headline || entry.participant_name || "") + "</h3>" +
-      "    <p>" + escapeHtml(sum.readiness_message || "") + "</p>" +
+      "    <div class=\"bf-score-badge\"><i class=\"fa-solid fa-circle-check\"></i> " + escapeHtml(t.recBadge + (entry.id || "")) + "</div>" +
+      "    <h3>" + escapeHtml(headlineStr) + "</h3>" +
+      "    <p>" + escapeHtml(tb(sum.readiness_message || "")) + "</p>" +
       "    <div style=\"font-size:0.76rem; color:#cbd5e1; margin-top:6px;\">" +
              (entry.participant_name ? "<strong>" + escapeHtml(entry.participant_name) + "</strong>" : "") +
              (entry.city ? " · " + escapeHtml(entry.city) : "") +
-             (entry.created_at ? " · Evaluated: " + escapeHtml(entry.created_at) : "") +
+             (entry.created_at ? " · " + escapeHtml(t.evaluatedLbl + entry.created_at) : "") +
       "    </div>" +
       "  </div>" +
       "  <div class=\"bf-score-actions noprint\">" +
-      "    <button type=\"button\" id=\"bfPrintBtn\" class=\"btn btn-secondary\" style=\"background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.35); padding:8px 14px; font-size:0.82rem;\"><i class=\"fa-solid fa-print\"></i> Print Report</button>" +
-      "    <button type=\"button\" id=\"bfRetakeBtn\" class=\"btn btn-primary\" style=\"background:#fde047; color:#0f172a; border:none; padding:8px 14px; font-size:0.82rem; font-weight:800;\"><i class=\"fa-solid fa-rotate-right\"></i> Retake Finder</button>" +
+      "    <button type=\"button\" id=\"bfPrintBtn\" class=\"btn btn-secondary\" style=\"background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.35); padding:8px 14px; font-size:0.82rem;\"><i class=\"fa-solid fa-print\"></i> " + escapeHtml(t.printBtn) + "</button>" +
+      "    <button type=\"button\" id=\"bfRetakeBtn\" class=\"btn btn-primary\" style=\"background:#fde047; color:#0f172a; border:none; padding:8px 14px; font-size:0.82rem; font-weight:800;\"><i class=\"fa-solid fa-rotate-right\"></i> " + escapeHtml(t.retakeBtn) + "</button>" +
       "  </div>" +
       "</div>" +
       "<div class=\"bf-res-grid-2\">" +
       "  <div class=\"bf-panel-card\">" +
-      "    <h4><i class=\"fa-solid fa-chart-simple\" style=\"color:var(--royal-blue);\"></i> आपकी ताकत और सुधार के क्षेत्र</h4>" +
+      "    <h4><i class=\"fa-solid fa-chart-simple\" style=\"color:var(--royal-blue);\"></i> " + escapeHtml(t.strengthTitle) + "</h4>" +
            capBarsHtml +
       "    <div class=\"bf-sw-summary\">" +
-      "      <div><strong>ताकत (Strengths):</strong> " + escapeHtml((sum.strengths || []).join(", ")) + "</div>" +
-      "      <div style=\"margin-top:4px;\"><strong>सुधारें (Focus Areas):</strong> " + escapeHtml((sum.improvements || []).join(", ")) + "</div>" +
+      "      <div><strong>" + escapeHtml(t.strengthsLbl) + "</strong> " + escapeHtml(strengthsStr) + "</div>" +
+      "      <div style=\"margin-top:4px;\"><strong>" + escapeHtml(t.improveLbl) + "</strong> " + escapeHtml(improveStr) + "</div>" +
       "    </div>" +
       "  </div>" +
       "  <div class=\"bf-panel-card bf-panel-gold\">" +
-      "    <h4><i class=\"fa-solid fa-fire\" style=\"color:#d97706;\"></i> आपका एटीट्यूड स्कोर: <span style=\"color:#b45309;\">" + escapeHtml(entry.attitude_score) + "/100</span></h4>" +
+      "    <h4><i class=\"fa-solid fa-fire\" style=\"color:#d97706;\"></i> " + escapeHtml(t.attTitle) + "<span style=\"color:#b45309;\">" + escapeHtml(entry.attitude_score) + "/100</span></h4>" +
            attBarsHtml +
-      "    <p style=\"font-size:0.84rem; color:#334155; margin:10px 0 0; line-height:1.5;\">" + escapeHtml(sum.attitude_message || "") + "</p>" +
+      "    <p style=\"font-size:0.84rem; color:#334155; margin:10px 0 0; line-height:1.5;\">" + escapeHtml(tb(sum.attitude_message || "")) + "</p>" +
       "  </div>" +
       "</div>" +
       "<div class=\"bf-panel-card\" style=\"margin-bottom:22px;\">" +
-      "  <h4><i class=\"fa-solid fa-tags\" style=\"color:#059669;\"></i> आपके कौशल, गुण, शिक्षा और साधन</h4>" +
-      "  <div class=\"bf-tags-wrap\">" + (tagsHtml || "<span style=\"color:#64748b;\">कोई नहीं चुना</span>") + "</div>" +
+      "  <h4><i class=\"fa-solid fa-tags\" style=\"color:#059669;\"></i> " + escapeHtml(t.mineTitle) + "</h4>" +
+      "  <div class=\"bf-tags-wrap\">" + (tagsHtml || "<span style=\"color:#64748b;\">" + escapeHtml(t.noneSelected) + "</span>") + "</div>" +
       "</div>" +
-      "<div class=\"bf-sec-heading\">1. आपकी शिक्षा / क्षेत्र के आधार पर शीर्ष बिज़नेस (Education &amp; Field Match)</div>" +
-      "<p class=\"bf-sec-sub\">" + escapeHtml(sum.education_note || "") + "</p>" +
+      "<div class=\"bf-sec-heading\">" + escapeHtml(t.eduSecTitle) + "</div>" +
+      "<p class=\"bf-sec-sub\">" + escapeHtml(eduNoteStr) + "</p>" +
       "<div class=\"bf-ideas-grid\">" + edHtml + "</div>" +
-      "<div class=\"bf-sec-heading\" style=\"margin-top:24px;\">2. आपके कौशल, गुण और रुचि के आधार पर सुझाव (Skills &amp; Interest Match)</div>" +
+      "<div class=\"bf-sec-heading\" style=\"margin-top:24px;\">" + escapeHtml(t.othSecTitle) + "</div>" +
       "<div class=\"bf-ideas-grid\">" + othHtml + "</div>" +
       "<div class=\"bf-res-cta\">" +
       "  <div>" +
-      "    <strong>अब अगला कदम क्या है?</strong>" +
-      "    <p>अपने टॉप बिज़नेस आइडिया का विस्तृत फाइनेंशियल मॉडल और 90-दिन की मेंटरशिप योजना श्री तुषार डोडिया के साथ तैयार करें।</p>" +
+      "    <strong>" + escapeHtml(t.ctaTitle) + "</strong>" +
+      "    <p>" + escapeHtml(t.ctaSub) + "</p>" +
       "  </div>" +
-      "  <a href=\"https://wa.me/" + waNum + "?text=" + encodeURIComponent("नमस्ते तुषार सर, मैंने अपना बिज़नेस खोजें मूल्यांकन (" + (entry.id || "") + ", स्कोर " + entry.readiness_score + "/100) पूरा किया है। मैं अपना बिज़नेस प्लान डिस्कस करना चाहता/चाहती हूँ।") + "\" target=\"_blank\" class=\"btn btn-primary\" style=\"background:#fde047; color:#0f172a; border:none; font-weight:800; padding:10px 18px;\">" +
-      "    <i class=\"fa-brands fa-whatsapp\"></i> Consult Tushar Sir" +
+      "  <a href=\"https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hello Tushar Sir, I completed my Find Your Business assessment (" + (entry.id || "") + ", Readiness Score " + entry.readiness_score + "/100) and would like to discuss my venture roadmap.") + "\" target=\"_blank\" class=\"btn btn-primary\" style=\"background:#fde047; color:#0f172a; border:none; font-weight:800; padding:10px 18px;\">" +
+      "    <i class=\"fa-brands fa-whatsapp\"></i> " + escapeHtml(t.ctaBtn) +
       "  </a>" +
       "</div>" +
-      "<p style=\"font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;\">यह स्कोर एक शुरुआती मार्गदर्शन है, गारंटी नहीं। गैस एजेंसी, पेट्रोल पंप, मेडिकल स्टोर और खाद्य उत्पाद जैसे कामों में लाइसेंस, पात्रता और चयन की शर्तें होती हैं, उन्हें आधिकारिक स्रोत से ज़रूर जाँचें। पैसा लगाने से पहले 15-20 संभावित ग्राहकों से बात करें और पहले एक छोटा पायलट आज़माएँ।</p>";
+      "<p style=\"font-size:0.78rem; color:#64748b; margin-top:12px; line-height:1.5;\">" + escapeHtml(t.disclaimer) + "</p>";
 
     resWrap.style.display = "block";
     document.getElementById("bfPrintBtn")?.addEventListener("click", function () { window.print(); });
@@ -366,9 +595,59 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
     });
   }
 
-  function initQuiz() {
-    var root = document.getElementById("bfQuizContainer");
-    if (!root) return;
+  function applyStaticChromeLanguage() {
+    var t = ui();
+    var mapText = {
+      jumpBizFinderBtnText: t.jumpBtn,
+      bfHeaderTitle: t.finderTitle,
+      bfHeaderDesc: t.finderDesc,
+      bfBasicTitle: t.basicTitle,
+      bfBasicSub: t.basicSub,
+      bfSec1Title: t.sec1,
+      bfSec2Title: t.sec2,
+      bfSec2bTitle: t.sec2b,
+      bfEfTitle: t.efTitle,
+      bfEfSub: t.efSub,
+      bfSec3Title: t.sec3,
+      bfSkTitle: t.skTitle,
+      bfSkSub: t.skSub,
+      bfAsTitle: t.asTitle,
+      bfAsSub: t.asSub,
+      bfQlTitle: t.qlTitle,
+      bfQlSub: t.qlSub,
+      bfSec4Title: t.sec4,
+      bfInTitle: t.inTitle,
+      bfInSub: t.inSub,
+      bfSec5Title: t.sec5,
+      bfAttSub: t.attSub
+    };
+    Object.keys(mapText).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = mapText[id];
+    });
+    var nmEl = document.getElementById("bfNm");
+    var phEl = document.getElementById("bfPh");
+    if (nmEl) nmEl.setAttribute("placeholder", t.namePh);
+    if (phEl) phEl.setAttribute("placeholder", t.phonePh);
+    var goBtn = document.getElementById("bfGoBtn");
+    if (goBtn) goBtn.innerHTML = "<i class=\"fa-solid fa-wand-magic-sparkles\"></i> " + escapeHtml(t.goBtn);
+    var rsBtn = document.getElementById("bfResetBtn");
+    if (rsBtn) rsBtn.textContent = t.resetBtn;
+  }
+
+  function updateProgress() {
+    var n = Object.keys(ans).length + (sk.length ? 1 : 0) + (ql.length ? 1 : 0) + (ef.length ? 1 : 0) + (it.length ? 1 : 0);
+    var fillEl = document.getElementById("bfFill");
+    var cntEl = document.getElementById("bfCnt");
+    var goEl = document.getElementById("bfGoBtn");
+    var pct = Math.round((n / 25) * 100);
+    if (fillEl) fillEl.style.width = (n / 25 * 100) + "%";
+    if (cntEl) cntEl.textContent = ui().progFmt(n, pct);
+    if (goEl) goEl.disabled = n < 25;
+  }
+
+  function renderQuizQuestions() {
+    applyStaticChromeLanguage();
 
     function buildRadioCards(containerId, items, offset, cls, isX, isAtt) {
       var el = document.getElementById(containerId);
@@ -376,13 +655,15 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       var h = "";
       items.forEach(function (q, i) {
         var qNum = offset + i + 1;
-        var title = q[1];
+        var title = tb(q[1]);
         var opts = isX ? q[2] : (isAtt ? Q4_OPTS : q[3]);
+        var curVal = ans[q[0]];
         h += "<div class=\"bf-q-card " + cls + "\"><h3>" + qNum + ". " + escapeHtml(title) + "</h3><div class=\"bf-opts\">";
         opts.forEach(function (o, j) {
           var val = isX ? o[0] : (j + 1);
-          var lbl = isX ? o[1] : o;
-          h += "<label><input type=\"radio\" name=\"bf_" + q[0] + "\" data-k=\"" + q[0] + "\" value=\"" + escapeHtml(val) + "\"><span>" + escapeHtml(lbl) + "</span></label>";
+          var lbl = tb(isX ? o[1] : o);
+          var checkedAttr = (curVal !== undefined && String(curVal) === String(val)) ? " checked" : "";
+          h += "<label><input type=\"radio\" name=\"bf_" + q[0] + "\" data-k=\"" + q[0] + "\" value=\"" + escapeHtml(val) + "\"" + checkedAttr + "><span>" + escapeHtml(lbl) + "</span></label>";
         });
         h += "</div></div>";
       });
@@ -399,23 +680,27 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       if (!el) return;
       var h = "";
       Object.keys(obj).forEach(function (k) {
-        h += "<label class=\"bf-chip\"><input type=\"checkbox\" value=\"" + k + "\"><span>" + escapeHtml(obj[k]) + "</span></label>";
+        var checkedAttr = arr.indexOf(k) > -1 ? " checked" : "";
+        h += "<label class=\"bf-chip\"><input type=\"checkbox\" value=\"" + k + "\"" + checkedAttr + "><span>" + escapeHtml(tb(obj[k])) + "</span></label>";
       });
       el.innerHTML = h;
-      el.addEventListener("change", function (e) {
-        var v = e.target.value;
-        if (e.target.checked) {
-          if (max && arr.length >= max) {
-            e.target.checked = false;
-            return;
+      if (!el.dataset.bound) {
+        el.dataset.bound = "1";
+        el.addEventListener("change", function (e) {
+          var v = e.target.value;
+          if (e.target.checked) {
+            if (max && arr.length >= max) {
+              e.target.checked = false;
+              return;
+            }
+            if (arr.indexOf(v) < 0) arr.push(v);
+          } else {
+            var idx = arr.indexOf(v);
+            if (idx > -1) arr.splice(idx, 1);
           }
-          if (arr.indexOf(v) < 0) arr.push(v);
-        } else {
-          var idx = arr.indexOf(v);
-          if (idx > -1) arr.splice(idx, 1);
-        }
-        upd();
-      });
+          updateProgress();
+        });
+      }
     }
 
     mountChips("bfSk", SK, sk, 0);
@@ -423,32 +708,28 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
     mountChips("bfIn", IN, it, 4);
     mountChips("bfQl", QT, ql, 0);
     mountChips("bfEf", EFL, ef, 0);
+    updateProgress();
+  }
 
-    function upd() {
-      var n = Object.keys(ans).length + (sk.length ? 1 : 0) + (ql.length ? 1 : 0) + (ef.length ? 1 : 0) + (it.length ? 1 : 0);
-      var fillEl = document.getElementById("bfFill");
-      var cntEl = document.getElementById("bfCnt");
-      var goEl = document.getElementById("bfGoBtn");
-      if (fillEl) fillEl.style.width = (n / 25 * 100) + "%";
-      if (cntEl) cntEl.textContent = "25 में से " + n + " भाग पूरे (" + Math.round((n / 25) * 100) + "%)";
-      if (goEl) goEl.disabled = n < 25;
-    }
+  function initQuiz() {
+    var root = document.getElementById("bfQuizContainer");
+    if (!root) return;
+
+    renderQuizQuestions();
 
     root.addEventListener("change", function (e) {
       if (e.target && e.target.type === "radio" && e.target.dataset.k) {
         var v = e.target.value;
         ans[e.target.dataset.k] = isNaN(v) ? v : +v;
-        upd();
+        updateProgress();
       }
     });
-    upd();
 
     var goBtn = document.getElementById("bfGoBtn");
     if (goBtn) {
       goBtn.addEventListener("click", async function () {
         goBtn.disabled = true;
-        var origHtml = goBtn.innerHTML;
-        goBtn.innerHTML = "<i class=\"fa-solid fa-spinner fa-spin\"></i> तैयार हो रहा है...";
+        goBtn.innerHTML = "<i class=\"fa-solid fa-spinner fa-spin\"></i> " + escapeHtml(ui().loadingBtn);
         try {
           var tot = 0;
           K.forEach(function (k) { tot += ans[k]; });
@@ -585,8 +866,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
           var resEl = document.getElementById("bfResultsView");
           if (resEl) resEl.scrollIntoView({ behavior: "smooth" });
         } finally {
-          goBtn.innerHTML = origHtml;
-          upd();
+          applyStaticChromeLanguage();
+          updateProgress();
         }
       });
     }
@@ -596,8 +877,7 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       rsBtn.addEventListener("click", function () {
         ans = {};
         sk.length = 0; ql.length = 0; ef.length = 0; as.length = 0; it.length = 0;
-        root.querySelectorAll("input[type=radio], input[type=checkbox]").forEach(function (inp) { inp.checked = false; });
-        upd();
+        renderQuizQuestions();
         root.scrollIntoView({ behavior: "smooth" });
       });
     }
@@ -607,27 +887,42 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
     renderSavedRecommendation: renderSavedRecommendation,
     renderIdeaCardHtml: renderIdeaCardHtml,
     init: function () {
-      initQuiz();
-      var hist = window.DODIA_FINDER_HISTORY || [];
-      if (hist.length > 0) {
-        var quizEl = document.getElementById("bfQuizContainer");
-        if (quizEl) quizEl.style.display = "none";
-        renderSavedRecommendation(hist[0]);
-      }
-      var histSel = document.getElementById("bfHistorySelect");
-      if (histSel) {
-        histSel.addEventListener("change", function () {
-          var chosenId = histSel.value;
-          var found = hist.find(function (h) { return h.id === chosenId; });
-          if (found) {
-            var quizEl = document.getElementById("bfQuizContainer");
-            if (quizEl) quizEl.style.display = "none";
-            renderSavedRecommendation(found);
-          }
-        });
-      }
+      var dictReady = window.DodiaI18n ? window.DodiaI18n.ensureBfDict() : Promise.resolve();
+      dictReady.then(function () {
+        initQuiz();
+        var hist = window.DODIA_FINDER_HISTORY || [];
+        if (hist.length > 0) {
+          var quizEl = document.getElementById("bfQuizContainer");
+          if (quizEl) quizEl.style.display = "none";
+          renderSavedRecommendation(hist[0]);
+        }
+        var histSel = document.getElementById("bfHistorySelect");
+        if (histSel) {
+          histSel.addEventListener("change", function () {
+            var chosenId = histSel.value;
+            var found = hist.find(function (h) { return h.id === chosenId; });
+            if (found) {
+              var quizEl = document.getElementById("bfQuizContainer");
+              if (quizEl) quizEl.style.display = "none";
+              renderSavedRecommendation(found);
+            }
+          });
+        }
+      });
     }
   };
+
+  window.addEventListener("dodia:langchange", function () {
+    if (!document.getElementById("bfQuizContainer")) return;
+    var ready = window.DodiaI18n ? window.DodiaI18n.ensureBfDict() : Promise.resolve();
+    ready.then(function () {
+      renderQuizQuestions();
+      var resEl = document.getElementById("bfResultsView");
+      if (currentRenderedEntry && resEl && resEl.style.display !== "none") {
+        renderSavedRecommendation(currentRenderedEntry);
+      }
+    });
+  });
 
   document.addEventListener("DOMContentLoaded", function () {
     if (document.getElementById("bfQuizContainer")) {

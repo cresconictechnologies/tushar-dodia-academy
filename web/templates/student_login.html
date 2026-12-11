@@ -3,9 +3,9 @@
 {% block title %}Student Portal | Dodia Academy{% endblock %}
 
 {% block content %}
-<section style="padding: 130px 0 85px; background: linear-gradient(135deg, #f0f7ff 0%, #fefce8 60%, #ffffff 100%); min-height: 88vh;">
+<section class="portal-page-section" style="background: linear-gradient(135deg, #f0f7ff 0%, #fefce8 60%, #ffffff 100%); min-height: 88vh;">
   <div class="container" style="max-width: 1060px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 36px; align-items: start;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; align-items: start;">
 
       <!-- Left: Student Portal Benefits -->
       <div class="reveal-card" style="padding: 16px 6px;">
@@ -120,7 +120,7 @@
             <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Email Address *</label>
             <input type="email" id="signupEmail" required placeholder="student@example.com" class="form-input" style="padding: 9px 12px;">
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="dodia-form-2col">
             <div>
               <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Class / Grade *</label>
               <select id="signupClass" required class="form-input" style="padding: 9px 12px; background:#ffffff;">

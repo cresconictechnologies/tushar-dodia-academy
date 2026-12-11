@@ -7,6 +7,7 @@ and Local SQLite with WAL mode, with automatic JSON mirror synchronization.
 import os
 import re
 import csv
+import secrets
 import base64
 import uuid
 import sqlite3
@@ -283,6 +284,28 @@ def _init_pg_schema():
         is_active INT DEFAULT 1,
         created_at VARCHAR(64) NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS business_finder_submissions (
+        id VARCHAR(64) PRIMARY KEY,
+        student_id VARCHAR(64),
+        participant_name TEXT NOT NULL,
+        phone VARCHAR(64) DEFAULT '',
+        email VARCHAR(255) DEFAULT '',
+        company_name VARCHAR(255) DEFAULT '',
+        designation VARCHAR(128) DEFAULT '',
+        city VARCHAR(128) DEFAULT '',
+        address TEXT DEFAULT '',
+        readiness_score INT DEFAULT 0,
+        attitude_score INT DEFAULT 0,
+        education_level VARCHAR(64) DEFAULT '',
+        current_status VARCHAR(64) DEFAULT '',
+        region VARCHAR(64) DEFAULT '',
+        top_education_ideas_json TEXT DEFAULT '[]',
+        top_other_ideas_json TEXT DEFAULT '[]',
+        dimensions_json TEXT DEFAULT '{}',
+        answers_json TEXT DEFAULT '{}',
+        result_summary_json TEXT DEFAULT '{}',
+        created_at VARCHAR(64) NOT NULL
+    );
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS student_user_id VARCHAR(64) DEFAULT '';
     ALTER TABLE submissions ADD COLUMN IF NOT EXISTS is_unlocked INT DEFAULT 0;
     ALTER TABLE students ADD COLUMN IF NOT EXISTS account_type VARCHAR(32) DEFAULT 'student';
@@ -301,6 +324,7 @@ def _init_pg_schema():
     CREATE INDEX IF NOT EXISTS idx_pg_students_type ON students(account_type);
     CREATE INDEX IF NOT EXISTS idx_pg_habits_student_date ON student_habits(student_id, habit_date DESC);
     CREATE INDEX IF NOT EXISTS idx_pg_portal_items_target ON portal_items(target_type, target_user_id);
+    CREATE INDEX IF NOT EXISTS idx_pg_biz_finder_student ON business_finder_submissions(student_id, created_at DESC);
     """)
     if "supabase" in DATABASE_URL.lower():
         for tbl in (
@@ -308,6 +332,7 @@ def _init_pg_schema():
             "cms_content", "videos", "photos", "uploaded_assets",
             "students", "student_sessions", "cohort_codes",
             "student_habits", "admin_settings", "portal_items",
+            "business_finder_submissions",
         ):
             cur.execute(f"ALTER TABLE {tbl} ENABLE ROW LEVEL SECURITY;")
     conn.commit()
@@ -471,6 +496,28 @@ def _init_sqlite_schema():
         is_active INTEGER DEFAULT 1,
         created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS business_finder_submissions (
+        id TEXT PRIMARY KEY,
+        student_id TEXT,
+        participant_name TEXT NOT NULL,
+        phone TEXT DEFAULT '',
+        email TEXT DEFAULT '',
+        company_name TEXT DEFAULT '',
+        designation TEXT DEFAULT '',
+        city TEXT DEFAULT '',
+        address TEXT DEFAULT '',
+        readiness_score INTEGER DEFAULT 0,
+        attitude_score INTEGER DEFAULT 0,
+        education_level TEXT DEFAULT '',
+        current_status TEXT DEFAULT '',
+        region TEXT DEFAULT '',
+        top_education_ideas_json TEXT DEFAULT '[]',
+        top_other_ideas_json TEXT DEFAULT '[]',
+        dimensions_json TEXT DEFAULT '{}',
+        answers_json TEXT DEFAULT '{}',
+        result_summary_json TEXT DEFAULT '{}',
+        created_at TEXT NOT NULL
+    );
     CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts(ip_address, attempted_at);
     CREATE INDEX IF NOT EXISTS idx_submissions_created ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_inquiries_created ON inquiries(created_at DESC);
@@ -479,6 +526,7 @@ def _init_sqlite_schema():
     CREATE INDEX IF NOT EXISTS idx_students_email ON students(email);
     CREATE INDEX IF NOT EXISTS idx_habits_student_date ON student_habits(student_id, habit_date DESC);
     CREATE INDEX IF NOT EXISTS idx_portal_items_target ON portal_items(target_type, target_user_id);
+    CREATE INDEX IF NOT EXISTS idx_biz_finder_student ON business_finder_submissions(student_id, created_at DESC);
     """)
     existing_cols = {row[1] for row in cursor.execute("PRAGMA table_info(submissions);").fetchall()}
     if "student_user_id" not in existing_cols:
@@ -3239,6 +3287,129 @@ def delete_portal_item(item_id: str) -> bool:
     )
 
 
+def _row_to_business_finder(row: Dict[str, Any]) -> Dict[str, Any]:
+    def _loads(val, default):
+        if not val:
+            return default
+        if isinstance(val, (dict, list)):
+            return val
+        try:
+            return json.loads(val)
+        except Exception:
+            return default
+
+    return {
+        "id": row.get("id") or "",
+        "student_id": str(row.get("student_id") or ""),
+        "participant_name": row.get("participant_name") or "",
+        "phone": row.get("phone") or "",
+        "email": row.get("email") or "",
+        "company_name": row.get("company_name") or "",
+        "designation": row.get("designation") or "",
+        "city": row.get("city") or "",
+        "address": row.get("address") or "",
+        "readiness_score": int(row.get("readiness_score") or 0),
+        "attitude_score": int(row.get("attitude_score") or 0),
+        "education_level": row.get("education_level") or "",
+        "current_status": row.get("current_status") or "",
+        "region": row.get("region") or "",
+        "top_education_ideas": _loads(row.get("top_education_ideas_json"), []),
+        "top_other_ideas": _loads(row.get("top_other_ideas_json"), []),
+        "dimensions": _loads(row.get("dimensions_json"), {}),
+        "answers": _loads(row.get("answers_json"), {}),
+        "result_summary": _loads(row.get("result_summary_json"), {}),
+        "created_at": row.get("created_at") or "",
+    }
+
+
+def save_business_finder_submission(student: Dict[str, Any], payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    rand_num = secrets.randbelow(9000) + 1000
+    entry_id = f"BF-{datetime.now().strftime('%Y')}-{rand_num}"
+    student_id = str(student.get("id") or "")
+    participant_name = (payload.get("participant_name") or student.get("name") or "").strip()[:160]
+    phone = (payload.get("phone") or student.get("phone") or "").strip()[:64]
+    email = (student.get("email") or payload.get("email") or "").strip().lower()[:255]
+    company_name = (payload.get("company_name") or student.get("company_name") or "").strip()[:255]
+    designation = (payload.get("designation") or student.get("designation") or "").strip()[:128]
+    city = (payload.get("city") or student.get("city") or "").strip()[:128]
+    address = (payload.get("address") or student.get("address") or "").strip()[:400]
+    readiness_score = max(0, min(100, int(payload.get("readiness_score") or 0)))
+    attitude_score = max(0, min(100, int(payload.get("attitude_score") or 0)))
+    education_level = str(payload.get("education_level") or "")[:64]
+    current_status = str(payload.get("current_status") or "")[:64]
+    region = str(payload.get("region") or "")[:64]
+    top_edu_json = json.dumps(payload.get("top_education_ideas") or [], ensure_ascii=False)
+    top_oth_json = json.dumps(payload.get("top_other_ideas") or [], ensure_ascii=False)
+    dims_json = json.dumps(payload.get("dimensions") or {}, ensure_ascii=False)
+    ans_json = json.dumps(payload.get("answers") or {}, ensure_ascii=False)
+    summary_json = json.dumps(payload.get("result_summary") or {}, ensure_ascii=False)
+
+    ok = _db_exec(
+        """
+        INSERT INTO business_finder_submissions (
+            id, student_id, participant_name, phone, email, company_name, designation,
+            city, address, readiness_score, attitude_score, education_level, current_status,
+            region, top_education_ideas_json, top_other_ideas_json, dimensions_json,
+            answers_json, result_summary_json, created_at
+        ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);
+        """,
+        """
+        INSERT INTO business_finder_submissions (
+            id, student_id, participant_name, phone, email, company_name, designation,
+            city, address, readiness_score, attitude_score, education_level, current_status,
+            region, top_education_ideas_json, top_other_ideas_json, dimensions_json,
+            answers_json, result_summary_json, created_at
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+        """,
+        (
+            entry_id, student_id, participant_name, phone, email, company_name, designation,
+            city, address, readiness_score, attitude_score, education_level, current_status,
+            region, top_edu_json, top_oth_json, dims_json, ans_json, summary_json, now_str,
+        ),
+    )
+    return get_business_finder_by_id(entry_id) if ok else None
+
+
+def get_business_finder_by_id(entry_id: str) -> Optional[Dict[str, Any]]:
+    if not entry_id:
+        return None
+    row = _db_fetchone(
+        "SELECT * FROM business_finder_submissions WHERE id = %s;",
+        "SELECT * FROM business_finder_submissions WHERE id = ?;",
+        (entry_id,),
+    )
+    return _row_to_business_finder(row) if row else None
+
+
+def get_business_finder_for_student(student_id: str, email: str = "") -> List[Dict[str, Any]]:
+    rows = _db_fetchall(
+        "SELECT * FROM business_finder_submissions WHERE student_id = %s OR (LOWER(email) = LOWER(%s) AND %s != '') ORDER BY created_at DESC;",
+        "SELECT * FROM business_finder_submissions WHERE student_id = ? OR (LOWER(email) = LOWER(?) AND ? != '') ORDER BY created_at DESC;",
+        (str(student_id or ""), (email or "").strip(), (email or "").strip()),
+    )
+    return [_row_to_business_finder(r) for r in rows]
+
+
+def get_all_business_finder_submissions() -> List[Dict[str, Any]]:
+    rows = _db_fetchall(
+        "SELECT * FROM business_finder_submissions ORDER BY created_at DESC;",
+        "SELECT * FROM business_finder_submissions ORDER BY created_at DESC;",
+        (),
+    )
+    return [_row_to_business_finder(r) for r in rows]
+
+
+def delete_business_finder_submission(entry_id: str) -> bool:
+    if not entry_id:
+        return False
+    return _db_exec(
+        "DELETE FROM business_finder_submissions WHERE id = %s;",
+        "DELETE FROM business_finder_submissions WHERE id = ?;",
+        (entry_id,),
+    )
+
+
 def export_full_backup() -> Dict[str, Any]:
     """Exports full portable backup of CMS, submissions, accounts, portal items, and cohort codes."""
     return {
@@ -3249,6 +3420,7 @@ def export_full_backup() -> Dict[str, Any]:
         "students": get_all_students(),
         "portal_items": list_portal_items(active_only=False),
         "cohort_codes": list_cohort_codes(),
+        "business_finder_submissions": get_all_business_finder_submissions(),
     }
 
 

@@ -361,8 +361,38 @@ def run_suite(base_url: str):
         and (biz_json.get("report_id") or "") in biz_dash.text
         and "Submitted for Admin Review" in biz_dash.text
         and "/api/reports/" not in biz_dash.text
-        and "Execution Gap" not in biz_dash.text,
+        and "Execution Gap" not in biz_dash.text
+        and "bizFinderSection" in biz_dash.text,
     )
+
+    # Business Finder ("अपना बिज़नेस खोजें") instant personal recommendation + single-fill persistence + Student isolation
+    stu_bf_blocked = stu_sess.post(
+        f"{base_url}/api/business/finder",
+        json={"participant_name": "Student Blocked", "readiness_score": 50, "attitude_score": 50, "answers": {"radios": {"cap": 2}}},
+        timeout=15,
+    )
+    test_assert("Student account blocked from POST /api/business/finder (403)", stu_bf_blocked.status_code == 403)
+
+    bf_payload = {
+        "participant_name": "Vikramaditya Mehta",
+        "phone": "+91 98111 22334 · Pune",
+        "readiness_score": 85,
+        "attitude_score": 90,
+        "education_level": "pg",
+        "current_status": "व्यवसायी",
+        "region": "pun",
+        "top_education_ideas": [{"title": "IT सर्विस: वेबसाइट, ऐप और सॉफ्टवेयर डेवलपमेंट", "match_pct": 94, "description": "कंपनियों व दुकानों के लिए वेबसाइट और सॉफ्टवेयर बनाना।", "capital_label": "कम", "speed_label": "मध्यम", "day_1_30": "3 डेमो वेबसाइट बनाएं", "day_31_60": "पहला पेड क्लाइंट", "day_61_90": "स्केल निर्णय", "why_fit": ["शिक्षा/क्षेत्र: कंप्यूटर / IT"], "gaps": []}],
+        "top_other_ideas": [{"title": "कंसल्टिंग / HR / बिज़नेस सलाह", "match_pct": 89, "description": "संस्थाओं को रणनीति व HR सेवाएँ।", "capital_label": "कम", "speed_label": "तेज़", "day_1_30": "10 संस्थाओं को डायग्नोसिस दें", "day_31_60": "पहला पैकेज", "day_61_90": "रिटेनर बनाएं", "why_fit": ["कौशल: वित्त, प्रशिक्षण"], "gaps": []}],
+        "dimensions": {"capability_dims": [{"key": "cap", "label": "पूंजी", "score": 4}], "attitude_dims": [{"key": "at1", "label": "लगन", "score": 5}]},
+        "answers": {"radios": {"cap": 4, "reg": "pun"}, "skills": ["computer", "teach"], "education_fields": ["it"]},
+        "result_summary": {"readiness_headline": "Vikramaditya Mehta, आपकी तैयारी मज़बूत है।", "strengths": ["पूंजी"], "improvements": ["नेटवर्क"], "selected_tags": [{"kind": "edu", "label": "कंप्यूटर / IT"}]},
+    }
+    bf_post = biz_sess.post(f"{base_url}/api/business/finder", json=bf_payload, timeout=15)
+    bf_entry = (bf_post.json() or {}).get("entry", {}) if bf_post.status_code == 200 else {}
+    bf_id = bf_entry.get("id", "")
+    test_assert("POST /api/business/finder saves evaluation and returns personal recommendation immediately (200)", bf_post.status_code == 200 and bf_id.startswith("BF-") and bf_entry.get("readiness_score") == 85)
+    biz_dash_after_bf = biz_sess.get(f"{base_url}/business/dashboard", timeout=15)
+    test_assert("GET /business/dashboard persists saved Business Finder history across reloads (no repeat fill required)", biz_dash_after_bf.status_code == 200 and bf_id in biz_dash_after_bf.text and ("IT सर्विस: वेबसाइट, ऐप और सॉफ्टवेयर डेवलपमेंट" in biz_dash_after_bf.text or r"IT \u0938\u0930\u094d\u0935\u093f\u0938" in biz_dash_after_bf.text))
 
     pub_home = requests.get(f"{base_url}/", timeout=15).text
     pub_services = requests.get(f"{base_url}/services", timeout=15).text
@@ -450,6 +480,9 @@ def run_suite(base_url: str):
     biz_sec = admin_dash.text.split('id="bizReportsViewSection"')[1].split('id="inquiriesViewSection"')[0]
     test_assert("Newly submitted senior report present in Student Reports tab (and excluded from Business tab)", sr_report_id in stu_sec and sr_report_id not in biz_sec)
     test_assert("Newly submitted business report present ONLY in dedicated Business Psychometric Reports tab", (biz_json.get("report_id") or "") in biz_sec and (biz_json.get("report_id") or "") not in stu_sec)
+    test_assert("Business Finder submission appears in Admin Business tab and detail endpoint works", bf_id in biz_sec and session.get(f"{base_url}/api/admin/business-finder/{bf_id}", timeout=15).status_code == 200)
+    bf_del_res = session.delete(f"{base_url}/api/admin/business-finder/{bf_id}", timeout=15)
+    test_assert("DELETE /api/admin/business-finder/{id} deletes test Business Finder record", bf_del_res.status_code == 200 and session.get(f"{base_url}/api/admin/business-finder/{bf_id}", timeout=15).status_code == 404)
 
     # Admin API: Status Update for Report
     status_update_res = session.post(f"{base_url}/api/admin/reports/{sr_report_id}/status", json={"status": "Evaluated by Tushar Sir"}, timeout=20)

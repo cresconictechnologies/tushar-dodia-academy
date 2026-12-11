@@ -1,25 +1,29 @@
 // Main Frontend Interactions & Motion Logic
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Mobile Nav Toggle
+  // Mobile Nav Drawer Toggle
   const toggleBtn = document.querySelector('.mobile-menu-toggle');
-  const navLinks = document.querySelector('.nav-links');
-  
-  if (toggleBtn && navLinks) {
-    toggleBtn.addEventListener('click', () => {
-      const isVisible = navLinks.style.display === 'flex';
-      navLinks.style.display = isVisible ? 'none' : 'flex';
-      if (!isVisible) {
-        navLinks.style.flexDirection = 'column';
-        navLinks.style.position = 'absolute';
-        navLinks.style.top = '72px';
-        navLinks.style.left = '0';
-        navLinks.style.right = '0';
-        navLinks.style.background = '#ffffff';
-        navLinks.style.padding = '24px';
-        navLinks.style.boxShadow = '0 12px 30px rgba(0,0,0,0.1)';
-        navLinks.style.borderBottom = '2px solid #e2e8f0';
+  const mobileDrawer = document.getElementById('mobileNavDrawer');
+
+  if (toggleBtn && mobileDrawer) {
+    const closeDrawer = () => {
+      mobileDrawer.classList.remove('open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !mobileDrawer.classList.contains('open');
+      mobileDrawer.classList.toggle('open', willOpen);
+      toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    mobileDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+    document.addEventListener('click', (e) => {
+      if (mobileDrawer.classList.contains('open') && !mobileDrawer.contains(e.target) && !toggleBtn.contains(e.target)) {
+        closeDrawer();
       }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) closeDrawer();
     });
   }
 

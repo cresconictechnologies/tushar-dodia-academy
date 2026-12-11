@@ -804,7 +804,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
 
       <form id="preExamOnboardingForm" style="display:grid; gap:12px;">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="dodia-form-2col" style="gap:12px;">
           <div>
             <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Full Name *</label>
             <input type="text" id="onbName" required value="${esc(stu.name || "")}" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
@@ -817,7 +817,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ${
           isBizAccount
-            ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            ? `<div class="dodia-form-2col" style="gap:12px;">
                 <div>
                   <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Profession / Role *</label>
                   <input type="text" id="onbDesignation" required value="${esc(stu.designation || "")}" placeholder="e.g. Business Owner / CA / Finance Manager" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
@@ -827,7 +827,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   <input type="text" id="onbCompany" required value="${esc(stu.company_name || "")}" placeholder="e.g. Dodia Enterprise Pvt Ltd" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">
                 </div>
               </div>`
-            : `<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            : `<div class="dodia-form-2col" style="gap:12px;">
                 <div>
                   <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">Current Class / Grade *</label>
                   <select id="onbClass" required style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem; background:#ffffff;">
@@ -847,7 +847,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </div>`
         }
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="dodia-form-2col" style="gap:12px;">
           <div>
             <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:4px;">City / Location *</label>
             <input type="text" id="onbCity" required value="${esc(stu.city || "")}" placeholder="e.g. Buldhana / Pune / Mumbai" style="width:100%; padding:10px 12px; border:2px solid #e2e8f0; border-radius:8px; font-size:0.92rem;">

@@ -130,7 +130,7 @@
       <button id="tabBizReportsBtn" type="button" class="btn" style="background: #ffffff; color: #065f46; border: 1px solid #a7f3d0; padding: 10px 20px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-full);">
         <i class="fa-solid fa-briefcase"></i>
         Business Psychometric Reports
-        <span style="background: #dcfce7; color: #065f46; padding: 2px 8px; border-radius: var(--radius-full); font-size: 0.78rem;">{{ total_business_submissions | default(business_submissions|length) }}</span>
+        <span style="background: #dcfce7; color: #065f46; padding: 2px 8px; border-radius: var(--radius-full); font-size: 0.78rem;">{{ (total_business_submissions | default(business_submissions|length)) + (total_business_finder | default(business_finder_submissions|length)) }}</span>
       </button>
       <button id="tabInquiriesBtn" type="button" class="btn" style="background: #ffffff; color: var(--text-secondary); border: 1px solid var(--border-light); padding: 10px 20px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-full);">
         <i class="fa-solid fa-envelope-open-text"></i>
@@ -411,6 +411,85 @@
                       <i class="fa-solid fa-file-pdf"></i> PDF
                     </a>
                     <button type="button" class="btn btn-secondary delete-report-btn" data-id="{{ item.id }}" data-name="{{ item.student_name }}" style="padding: 6px 10px; font-size: 0.8rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
+                      <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 1B-2: Business Finder Submissions ("अपना बिज़नेस खोजें" Personal Venture Recommendations) -->
+      <div style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); margin-top: 26px;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid #fde68a; background: #fffbeb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 800; color: #78350f; margin: 0;">
+              <i class="fa-solid fa-compass" style="color: #d97706; margin-right: 6px;"></i> Business Finder Assessments ("अपना बिज़नेस खोजें · Venture Recommendations")
+            </h2>
+            <p style="font-size: 0.8rem; color: #92400e; margin: 3px 0 0;">Instant recommendations shown directly inside each Business Leader's Portal — full scores, answers &amp; matched ideas are also logged here for Admin review.</p>
+          </div>
+          <span style="font-size: 0.82rem; color: #92400e; font-weight: 700;">
+            Showing <span id="bfVisibleCount">{{ (business_finder_submissions or [])|length }}</span> of <span id="bfTotalCount">{{ (business_finder_submissions or [])|length }}</span> Finder Reports
+          </span>
+        </div>
+
+        <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.84rem;">
+            <thead>
+              <tr style="background: #f8fafc; border-bottom: 1px solid #fde68a; color: #78350f; font-size: 0.74rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.4px;">
+                <th style="padding: 12px 14px;">Finder ID</th>
+                <th style="padding: 12px 14px;">Participant &amp; Organization</th>
+                <th style="padding: 12px 14px;">Contact &amp; City</th>
+                <th style="padding: 12px 14px;">Readiness &amp; Attitude</th>
+                <th style="padding: 12px 14px;">Top Matched Businesses</th>
+                <th style="padding: 12px 14px; text-align: right;">Admin Action</th>
+              </tr>
+            </thead>
+            <tbody id="bizFinderTableBody">
+              {% if not business_finder_submissions %}
+              <tr id="emptyBizFinderRow">
+                <td colspan="6" style="padding: 40px 20px; text-align: center; color: var(--text-secondary);">
+                  <div style="font-size: 2rem; color: #f59e0b; margin-bottom: 10px;"><i class="fa-solid fa-compass"></i></div>
+                  <div style="font-weight: 800; font-size: 1rem; color: #78350f; margin-bottom: 4px;">No Business Finder Submissions Yet</div>
+                  <div style="font-size: 0.85rem; max-width: 480px; margin: 0 auto;">When a Business Executive completes the 25-part "अपना बिज़नेस खोजें" evaluation in their Business Portal, all matched ideas &amp; scores appear here.</div>
+                </td>
+              </tr>
+              {% endif %}
+              {% for bf in (business_finder_submissions or []) %}
+              <tr class="biz-finder-row" data-id="{{ bf.id }}" data-text="{{ bf.participant_name }} {{ bf.company_name }} {{ bf.designation }} {{ bf.city }} {{ bf.phone }} {{ bf.email }} {{ bf.id }}" style="border-bottom: 1px solid #fef3c7;">
+                <td style="padding: 14px 18px; font-weight: 800; color: #92400e; white-space: nowrap;">
+                  <code>{{ bf.id }}</code>
+                  <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">{{ bf.created_at[:10] }}</div>
+                </td>
+                <td style="padding: 14px 18px;">
+                  <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.94rem;">{{ bf.participant_name }}</div>
+                  <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">{{ bf.company_name or 'Independent' }}{% if bf.designation %} &middot; {{ bf.designation }}{% endif %}</div>
+                </td>
+                <td style="padding: 14px 18px;">
+                  <div style="font-weight: 700; color: #1e293b;">{{ bf.phone or '-' }}</div>
+                  <div style="font-size: 0.76rem; color: #64748b;">{{ bf.city or '-' }}{% if bf.email %} &middot; {{ bf.email }}{% endif %}</div>
+                </td>
+                <td style="padding: 14px 18px; white-space: nowrap;">
+                  <div style="font-size: 0.84rem; font-weight: 800; color: var(--royal-blue);">Readiness: {{ bf.readiness_score }}/100</div>
+                  <div style="font-size: 0.78rem; font-weight: 700; color: #059669; margin-top: 2px;">Attitude: {{ bf.attitude_score }}/100</div>
+                </td>
+                <td style="padding: 14px 18px; max-width: 280px;">
+                  {% if bf.top_education_ideas %}
+                  <div style="font-size: 0.78rem; font-weight: 700; color: var(--royal-navy);"><i class="fa-solid fa-graduation-cap" style="color:#d97706;"></i> {{ bf.top_education_ideas[0].title }} ({{ bf.top_education_ideas[0].match_pct }}%)</div>
+                  {% endif %}
+                  {% if bf.top_other_ideas %}
+                  <div style="font-size: 0.76rem; color: #475569; margin-top: 2px;"><i class="fa-solid fa-lightbulb" style="color:#059669;"></i> {{ bf.top_other_ideas[0].title }} ({{ bf.top_other_ideas[0].match_pct }}%)</div>
+                  {% endif %}
+                </td>
+                <td style="padding: 12px 14px; text-align: right; white-space: nowrap;">
+                  <div style="display: inline-flex; gap: 6px; align-items: center;">
+                    <button type="button" class="btn btn-secondary view-bf-details-btn" data-id="{{ bf.id }}" style="padding: 6px 10px; font-size: 0.78rem; background: #ffffff; color: #92400e; border: 1px solid #f59e0b;">
+                      <i class="fa-solid fa-eye"></i> View Ideas
+                    </button>
+                    <button type="button" class="btn btn-secondary delete-bf-btn" data-id="{{ bf.id }}" data-name="{{ bf.participant_name }}" style="padding: 6px 10px; font-size: 0.78rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
                       <i class="fa-solid fa-trash"></i> Delete
                     </button>
                   </div>
@@ -2444,11 +2523,136 @@ document.addEventListener('DOMContentLoaded', () => {
         row.style.display = 'none';
       }
     });
+    let bfVisible = 0;
+    const bfVisibleCountEl = document.getElementById('bfVisibleCount');
+    document.querySelectorAll('.biz-finder-row').forEach(row => {
+      const text = (row.getAttribute('data-text') || '').toLowerCase();
+      if (text.includes(q)) {
+        row.style.display = '';
+        bfVisible++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+    if (bfVisibleCountEl) bfVisibleCountEl.textContent = bfVisible;
     if (bizVisibleCountEl) bizVisibleCountEl.textContent = visible;
   }
 
   bizSearchInput?.addEventListener('input', applyBizReportFilter);
   bizStatusFilter?.addEventListener('change', applyBizReportFilter);
+
+  // Business Finder Admin View & Delete Handlers
+  function escBf(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  document.querySelectorAll('.view-bf-details-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      try {
+        const res = await fetch(`/api/admin/business-finder/${id}`);
+        if (!res.ok) throw new Error('Failed to load Business Finder record');
+        const payload = await res.json();
+        const entry = payload.entry || {};
+        const sum = entry.result_summary || {};
+        const dims = entry.dimensions || {};
+        const capDims = dims.capability_dims || [];
+        const attDims = dims.attitude_dims || [];
+        const topEdu = entry.top_education_ideas || [];
+        const topOth = entry.top_other_ideas || [];
+        const tags = sum.selected_tags || [];
+
+        document.getElementById('modalStudentName').textContent = `${entry.participant_name || 'Business Leader'} · ${entry.company_name || 'Independent'}`;
+        document.getElementById('modalReportIdBadge').textContent = `Business Finder ID: ${entry.id}`;
+        const saveNotesBtn = document.getElementById('saveNotesBtn');
+        const pdfLink = document.getElementById('modalPdfDownloadLink');
+        const emailLink = document.getElementById('modalEmailShareLink');
+        const waLink = document.getElementById('modalWhatsAppShareLink');
+        if (saveNotesBtn) saveNotesBtn.style.display = 'none';
+        if (pdfLink) pdfLink.style.display = 'none';
+        if (emailLink) emailLink.style.display = 'none';
+        if (waLink) {
+          const cleanPh = (entry.phone || '').replace(/[^0-9]/g, '');
+          waLink.href = `https://wa.me/${cleanPh}?text=${encodeURIComponent(`Hello ${entry.participant_name || ''}, regarding your Business Finder evaluation (${entry.id}, Readiness Score ${entry.readiness_score}/100) at Dodia Academy.`)}`;
+          waLink.style.display = cleanPh ? 'inline-flex' : 'none';
+        }
+
+        const renderIdeaList = (list) => (list || []).map((item, idx) => `
+          <div style="border:1px solid #e2e8f0; border-left:4px solid ${idx === 0 ? '#d97706' : '#1e3a8a'}; border-radius:10px; padding:12px; margin-bottom:10px; background:${idx === 0 ? '#fffbeb' : '#ffffff'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="color:var(--royal-navy);">${escBf(item.title)}</strong>
+              <span style="background:#dcfce7; color:#166534; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:999px;">${escBf(item.match_pct)}% मैच</span>
+            </div>
+            <div style="font-size:0.82rem; color:#334155; margin-top:4px;">${escBf(item.description)}</div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:4px;"><strong>पूंजी:</strong> ${escBf(item.capital_label)} · <strong>कमाई गति:</strong> ${escBf(item.speed_label)}</div>
+            <div style="font-size:0.78rem; color:#1e293b; margin-top:4px;"><strong>1–30 दिन:</strong> ${escBf(item.day_1_30)}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('modalBodyContent').innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:18px;">
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px;">
+              <div style="font-size:0.72rem; font-weight:800; color:#1e40af; text-transform:uppercase;">Readiness Score</div>
+              <div style="font-size:1.6rem; font-weight:900; color:var(--royal-navy);">${escBf(entry.readiness_score)}/100</div>
+            </div>
+            <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:12px;">
+              <div style="font-size:0.72rem; font-weight:800; color:#065f46; text-transform:uppercase;">Attitude Score</div>
+              <div style="font-size:1.6rem; font-weight:900; color:#065f46;">${escBf(entry.attitude_score)}/100</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+              <div style="font-size:0.72rem; font-weight:800; color:#475569; text-transform:uppercase;">Contact &amp; City</div>
+              <div style="font-size:0.86rem; font-weight:700; color:#0f172a;">${escBf(entry.phone || '-')} · ${escBf(entry.city || '-')}</div>
+              <div style="font-size:0.74rem; color:#64748b;">${escBf(entry.email || '')}</div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px; font-size:0.86rem; color:#1e293b;">
+            <strong>Headline:</strong> ${escBf(sum.readiness_headline || '')}<br>
+            <strong>Strengths:</strong> ${escBf((sum.strengths || []).join(', '))} &nbsp;|&nbsp;
+            <strong>Focus Areas:</strong> ${escBf((sum.improvements || []).join(', '))}
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:16px;">
+            <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+              <div style="font-size:0.78rem; font-weight:800; color:var(--royal-navy); margin-bottom:6px;">Capability Dimensions</div>
+              ${capDims.map(d => `<div style="font-size:0.8rem; display:flex; justify-content:space-between; margin-bottom:3px;"><span>${escBf(d.label)}</span><strong>${escBf(d.score)}/5</strong></div>`).join('')}
+            </div>
+            <div style="background:#fffbeb; padding:12px; border-radius:10px; border:1px solid #fde68a;">
+              <div style="font-size:0.78rem; font-weight:800; color:#92400e; margin-bottom:6px;">Attitude Dimensions</div>
+              ${attDims.map(d => `<div style="font-size:0.8rem; display:flex; justify-content:space-between; margin-bottom:3px;"><span>${escBf(d.label)}</span><strong>${escBf(d.score)}/5</strong></div>`).join('')}
+            </div>
+          </div>
+          ${tags.length ? `<div style="margin-bottom:16px;"><div style="font-size:0.78rem; font-weight:800; color:#475569; margin-bottom:6px;">Selected Profile, Skills, Education &amp; Assets</div><div style="display:flex; flex-wrap:wrap; gap:6px;">${tags.map(t => `<span style="background:#f1f5f9; color:#334155; padding:3px 9px; border-radius:999px; font-size:0.76rem; font-weight:600;">${escBf(t.label)}</span>`).join('')}</div></div>` : ''}
+          <h4 style="font-size:0.95rem; font-weight:800; color:var(--royal-navy); margin:0 0 8px;">1. Education &amp; Field Matched Ideas (${topEdu.length})</h4>
+          ${renderIdeaList(topEdu) || '<p style="font-size:0.82rem; color:#64748b;">None matched</p>'}
+          <h4 style="font-size:0.95rem; font-weight:800; color:#065f46; margin:14px 0 8px;">2. Skills, Qualities &amp; Interests Matched Ideas (${topOth.length})</h4>
+          ${renderIdeaList(topOth)}
+        `;
+        if (modal) modal.style.display = 'block';
+      } catch (err) {
+        alert('Error opening Business Finder details: ' + err.message);
+      }
+    });
+  });
+
+  document.querySelectorAll('.delete-bf-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      const name = btn.getAttribute('data-name') || id;
+      if (!confirm(`Delete Business Finder evaluation ${id} (${name})?`)) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/business-finder/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Delete failed');
+        btn.closest('.biz-finder-row')?.remove();
+        const rem = document.querySelectorAll('.biz-finder-row').length;
+        const visEl = document.getElementById('bfVisibleCount');
+        const totEl = document.getElementById('bfTotalCount');
+        if (visEl) visEl.textContent = String(rem);
+        if (totEl) totEl.textContent = String(rem);
+      } catch (err) {
+        alert('Failed to delete: ' + err.message);
+        btn.disabled = false;
+      }
+    });
+  });
 
   // Inquiries Search & Filter
   const inqSearchInput = document.getElementById('inquirySearchInput');
@@ -2584,7 +2788,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('modalStudentName').textContent = `${data.student_name} (${data.student_class})`;
         document.getElementById('modalReportIdBadge').textContent = `Report ID: ${data.id}`;
-        document.getElementById('modalPdfDownloadLink').href = `/api/admin/reports/${data.id}/pdf`;
+        const saveNotesBtn = document.getElementById('saveNotesBtn');
+        const pdfLink = document.getElementById('modalPdfDownloadLink');
+        if (saveNotesBtn) saveNotesBtn.style.display = 'inline-flex';
+        if (pdfLink) {
+          pdfLink.style.display = 'inline-flex';
+          pdfLink.href = `/api/admin/reports/${data.id}/pdf`;
+        }
 
         // Configure WhatsApp & Email sharing links
         const cleanPhone = (data.parent_phone || '').replace(/[^0-9]/g, '');

@@ -3,9 +3,9 @@
 {% block title %}Business &amp; Executive Portal Login | {{ cms.brand.institution_name if cms and cms.brand and cms.brand.institution_name else 'Dodia Academy' }}{% endblock %}
 
 {% block content %}
-<section style="padding: 130px 0 85px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #f8fafc 45%, #ffffff 100%); min-height: 88vh;">
+<section class="portal-page-section" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #f8fafc 45%, #ffffff 100%); min-height: 88vh;">
   <div class="container" style="max-width: 1080px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 36px; align-items: start;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; align-items: start;">
 
       <!-- Left: Executive & Business Portal Proposition -->
       <div class="reveal-card" style="background: rgba(15, 23, 42, 0.94); color: #ffffff; border: 1.5px solid rgba(250, 204, 21, 0.45); border-radius: 20px; padding: 32px; box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);">
@@ -104,7 +104,7 @@
             <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Full Name *</label>
             <input type="text" id="bizSignupName" required placeholder="e.g. Rajesh Deshmukh" class="form-input" style="padding: 9px 12px;">
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="dodia-form-2col">
             <div>
               <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Company / Bank *</label>
               <input type="text" id="bizSignupCompany" required placeholder="e.g. Shahu Co-op Bank" class="form-input" style="padding: 9px 12px;">
@@ -114,7 +114,7 @@
               <input type="text" id="bizSignupDesignation" placeholder="Director / CEO / MD" class="form-input" style="padding: 9px 12px;">
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="dodia-form-2col">
             <div>
               <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">Business Email *</label>
               <input type="email" id="bizSignupEmail" required placeholder="founder@company.com" class="form-input" style="padding: 9px 12px;">
@@ -124,7 +124,7 @@
               <input type="tel" id="bizSignupPhone" placeholder="+91 98XXXXXXXX" class="form-input" style="padding: 9px 12px;">
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="dodia-form-2col">
             <div>
               <label style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px;">City</label>
               <input type="text" id="bizSignupCity" placeholder="e.g. Pune / Buldhana" class="form-input" style="padding: 9px 12px;">

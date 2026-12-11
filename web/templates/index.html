@@ -165,7 +165,7 @@
           {{ (bio_cfg.summary_p1 or '8 years across Citicorp, FIS Global & Persistent Systems — paired with CFA (USA), FRM (USA), and grassroots educational reform across Maharashtra.') | safe }}
         </p>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px;">
+        <div class="dodia-form-2col" style="gap: 12px; margin-bottom: 22px;">
           <div class="hover-lift" style="background: var(--bg-page); border: 1px solid var(--border-light); padding: 12px 15px; border-radius: var(--radius-md);">
             <div style="font-weight: 800; color: var(--primary-navy); font-size: 0.92rem;"><i class="fa-solid fa-graduation-cap" style="color:var(--gold-dark); margin-right:6px;"></i> {{ bio_cfg.card1_title or 'Specialization' }}</div>
             <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">{{ (cms.brand.single_qualification if cms and cms.brand and cms.brand.single_qualification else (bio_cfg.card1_desc or 'CFA (USA)')) }}</div>

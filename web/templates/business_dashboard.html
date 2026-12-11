@@ -3,47 +3,50 @@
 {% block title %}Business Executive Portal | {{ cms.brand.institution_name if cms and cms.brand and cms.brand.institution_name else 'Dodia Academy' }}{% endblock %}
 
 {% block content %}
-<section style="padding: 120px 0 85px; background: #f8fafc; min-height: 85vh;">
+<section class="portal-page-section" style="background: #f8fafc; min-height: 85vh;">
   <div class="container" style="max-width: 1120px;">
 
     <!-- Business Leader Header Banner -->
-    <div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; border-radius: 16px; padding: 26px 28px; box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-bottom: 28px;">
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(250,204,21,0.18); border: 2px solid #fde047; color: #fde047; font-size: 1.45rem; font-weight: 800; display: flex; align-items: center; justify-content: center;">
+    <div style="background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #ffffff; border-radius: 16px; padding: 24px 22px; box-shadow: var(--shadow-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-bottom: 24px;">
+      <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+        <div style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; background: rgba(250,204,21,0.18); border: 2px solid #fde047; color: #fde047; font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; justify-content: center;">
           {{ student.name[0] | upper }}
         </div>
-        <div>
+        <div style="min-width: 0;">
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <h1 style="font-size: 1.55rem; font-weight: 800; color: #ffffff; margin: 0;">{{ student.name }}</h1>
-            <span style="background: rgba(250,204,21,0.2); color: #fde047; border: 1px solid rgba(250,204,21,0.45); font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">
+            <h1 style="font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 800; color: #ffffff; margin: 0;">{{ student.name }}</h1>
+            <span style="background: rgba(250,204,21,0.2); color: #fde047; border: 1px solid rgba(250,204,21,0.45); font-size: 0.7rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">
               <i class="fa-solid fa-briefcase"></i> Business Executive Desk
             </span>
           </div>
-          <div style="font-size: 0.88rem; color: #cbd5e1; margin-top: 4px;">
+          <div style="font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; word-break: break-word;">
             {{ student.company_name or 'Independent Organization' }}{% if student.designation %} &middot; {{ student.designation }}{% endif %} &middot; {{ student.email }}
           </div>
         </div>
       </div>
 
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <a href="/assessment?tier=business" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 10px 18px; font-size: 0.88rem;">
-          <i class="fa-solid fa-bolt"></i> Take Business Mindset Diagnostic
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; width: auto;">
+        <button type="button" id="jumpBizFinderBtn" class="btn btn-primary" style="background: #facc15; color: #0f172a; border: none; font-weight: 800; padding: 10px 16px; font-size: 0.86rem;">
+          <i class="fa-solid fa-compass"></i> अपना बिज़नेस खोजें · Find Your Business
+        </button>
+        <a href="/assessment?tier=business" class="btn btn-secondary" style="background: rgba(255,255,255,0.12); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); font-weight: 700; padding: 10px 16px; font-size: 0.86rem;">
+          <i class="fa-solid fa-bolt"></i> 75-Q Executive Diagnostic
         </a>
-        <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I am logging in from the Business Executive Portal (' ~ (student.company_name or student.name) ~ '). I would like to discuss B2B / Executive Leadership.') | urlencode }}" target="_blank" class="btn btn-secondary" style="background: #15803d; color: #fff; border: none; padding: 10px 18px; font-size: 0.88rem;">
+        <a href="https://wa.me/{{ wa_num }}?text={{ ('Hello Tushar Sir, I am logging in from the Business Executive Portal (' ~ (student.company_name or student.name) ~ '). I would like to discuss B2B / Executive Leadership.') | urlencode }}" target="_blank" class="btn btn-secondary" style="background: #15803d; color: #fff; border: none; padding: 10px 16px; font-size: 0.86rem;">
           <i class="fa-brands fa-whatsapp"></i> Executive Advisory Desk
         </a>
       </div>
     </div>
 
     <!-- Organization Details + Custom Admin Proposals/Resources -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 28px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-bottom: 28px;">
       <!-- Executive Profile Details Card (Editable) -->
-      <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 22px; box-shadow: var(--shadow-sm);">
+      <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); min-width: 0;">
         <h2 style="font-size: 1.08rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 12px;">
           <i class="fa-solid fa-id-card-clip" style="color: var(--royal-blue); margin-right: 6px;"></i> Executive &amp; Organization Profile
         </h2>
         <form id="bizProfileForm" style="display: grid; gap: 10px;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="dodia-form-2col">
             <div>
               <label style="font-size:0.74rem; font-weight:700; color:#475569;">Full Name</label>
               <input type="text" id="bpName" value="{{ student.name }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
@@ -53,7 +56,7 @@
               <input type="text" id="bpPhone" value="{{ student.phone or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="dodia-form-2col">
             <div>
               <label style="font-size:0.74rem; font-weight:700; color:#475569;">Organization / Bank</label>
               <input type="text" id="bpCompany" value="{{ student.company_name or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
@@ -63,7 +66,7 @@
               <input type="text" id="bpDesignation" value="{{ student.designation or '' }}" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+          <div class="dodia-form-1_2">
             <div>
               <label style="font-size:0.74rem; font-weight:700; color:#475569;">City</label>
               <input type="text" id="bpCity" value="{{ student.city or '' }}" placeholder="City" class="form-input" style="padding: 8px 10px; font-size: 0.84rem;">
@@ -81,7 +84,7 @@
       </div>
 
       <!-- Institutional B2B Programs with Original + Discounted Price -->
-      <div style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: 16px; padding: 22px; box-shadow: var(--shadow-sm);">
+      <div style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); min-width: 0;">
         <h2 style="font-size: 1.08rem; font-weight: 800; color: var(--royal-navy); margin: 0 0 12px;">
           <i class="fa-solid fa-building-columns" style="color: #b45309; margin-right: 6px;"></i> Corporate &amp; Banking Training Programs
         </h2>
@@ -89,7 +92,7 @@
           {% if cms and cms.programs %}
             {% for prog in cms.programs if prog.is_active is not sameas false %}
             <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <div>
+              <div style="min-width: 0; flex: 1;">
                 <div style="font-weight: 800; font-size: 0.9rem; color: var(--royal-navy);">{{ prog.title }}</div>
                 <div style="font-size: 0.76rem; color: #64748b;">{{ prog.duration }} &middot; {{ prog.audience }}</div>
               </div>
@@ -108,13 +111,113 @@
       </div>
     </div>
 
+    <!-- ================================================================ -->
+    <!-- BUSINESS IDEA FINDER ("अपना बिज़नेस खोजें") — Instant Personal View -->
+    <!-- ================================================================ -->
+    <section id="bizFinderSection" style="background: #ffffff; border: 1.5px solid #fde68a; border-radius: 18px; padding: 24px 20px; box-shadow: var(--shadow-sm); margin-bottom: 30px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 16px; margin-bottom: 20px;">
+        <div style="min-width: 0;">
+          <span style="display: inline-flex; align-items: center; gap: 6px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; margin-bottom: 6px;">
+            <i class="fa-solid fa-sparkles"></i> Personalized Venture Recommender &middot; Instant Result
+          </span>
+          <h2 style="font-size: clamp(1.2rem, 2.8vw, 1.48rem); font-weight: 800; color: var(--royal-navy); margin: 0; font-family: var(--font-devanagari), var(--font-heading);">
+            अपना बिज़नेस खोजें · Find Your Right Business
+          </h2>
+          <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 4px 0 0; font-family: var(--font-devanagari), var(--font-body);">
+            अपने कौशल, शिक्षा, पूंजी, समय और क्षेत्र के आधार पर तुरंत स्कोर व व्यक्तिगत बिज़नेस आइडिया और 90-दिन की योजना पाएं — सिर्फ 1 बार भरें, रिपोर्ट हमेशा आपके डेस्क पर सुरक्षित रहेगी।
+          </p>
+        </div>
+
+        <div style="display: {{ 'flex' if my_finder_reports else 'none' }}; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <label for="bfHistorySelect" style="font-size: 0.76rem; font-weight: 800; color: #475569;">Saved Evaluations:</label>
+          <select id="bfHistorySelect" class="form-select" style="padding: 7px 10px; font-size: 0.82rem; width: auto; max-width: 260px;">
+            {% for fr in my_finder_reports %}
+            <option value="{{ fr.id }}">{{ fr.id }} · Score {{ fr.readiness_score }}/100 ({{ fr.created_at[:16] }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Instant Personal Recommendation View (Shown right after 1st submission & on all future logins) -->
+      <div id="bfResultsView" style="display: none;"></div>
+
+      <!-- 25-Part Interactive Business Finder Quiz (Prefilled from Business Profile; Shown initially only if not submitted yet or when Retake clicked) -->
+      <div id="bfQuizContainer">
+        <div class="bf-prog-sticky">
+          <div class="bf-prog-track"><i id="bfFill"></i></div>
+          <div id="bfCnt" class="bf-prog-cnt">25 में से 0 भाग पूरे (0%)</div>
+        </div>
+
+        <div class="bf-q-card bf-accent-emerald" style="margin-top: 12px;">
+          <h3>आपकी बुनियादी जानकारी (आपके बिज़नेस प्रोफ़ाइल से भरी गई)</h3>
+          <p class="bf-sub">इसे एक बार जाँच लें — रिपोर्ट पर यही नाम और संपर्क दिखेगा।</p>
+          <div class="dodia-form-2col">
+            <input type="text" id="bfNm" class="form-input" value="{{ student.name or '' }}" placeholder="आपका नाम">
+            <input type="tel" id="bfPh" class="form-input" value="{{ student.phone or '' }}" placeholder="मोबाइल नंबर">
+          </div>
+        </div>
+
+        <div class="bf-sec-title">भाग 1 · आपकी स्थिति (पूंजी, समय, जोखिम और कमाई की गति)</div>
+        <div id="bfQ1"></div>
+
+        <div class="bf-sec-title">भाग 2 · आपकी क्षमता (विशेषज्ञता, नेटवर्क, लोग और डिजिटल समझ)</div>
+        <div id="bfQ2"></div>
+
+        <div class="bf-sec-title">भाग 2ब · आपकी शिक्षा, कार्य-शैली और क्षेत्र</div>
+        <div id="bfQ3"></div>
+
+        <div class="bf-q-card bf-accent-gold">
+          <h3>15ब. आपने किस क्षेत्र या विषय में पढ़ाई / काम किया है?</h3>
+          <p class="bf-sub">जितने लागू हों, सब चुनें (कम से कम 1)। डिग्री न हो तो अनुभव वाला क्षेत्र चुनें।</p>
+          <div class="bf-chips" id="bfEf"></div>
+        </div>
+
+        <div class="bf-sec-title">भाग 3 · आपके कौशल, साधन और गुण</div>
+        <div class="bf-q-card bf-accent-blue">
+          <h3>आपके पास कौन-कौन से कौशल या कला हैं?</h3>
+          <p class="bf-sub">जितने लागू हों, सब चुनें (कम से कम 1)।</p>
+          <div class="bf-chips" id="bfSk"></div>
+        </div>
+        <div class="bf-q-card bf-accent-gold">
+          <h3>आपके पास कौन-से साधन हैं? (वैकल्पिक)</h3>
+          <p class="bf-sub">जैसे गाड़ी, ज़मीन, दुकान, कैमरा या उपकरण।</p>
+          <div class="bf-chips" id="bfAs"></div>
+        </div>
+        <div class="bf-q-card bf-accent-emerald">
+          <h3>आपके गुण और स्वभाव क्या हैं?</h3>
+          <p class="bf-sub">जो भी बातें आप पर सही बैठें, सब चुनें (कम से कम 1)।</p>
+          <div class="bf-chips" id="bfQl"></div>
+        </div>
+
+        <div class="bf-sec-title">भाग 4 · आपकी रुचि के क्षेत्र</div>
+        <div class="bf-q-card bf-accent-navy">
+          <h3>किन क्षेत्रों में काम करना पसंद करेंगे? (अधिकतम 4 चुनें)</h3>
+          <p class="bf-sub">जिसमें मन लगे, वही बिज़नेस लंबा चलता है।</p>
+          <div class="bf-chips" id="bfIn"></div>
+        </div>
+
+        <div class="bf-sec-title">भाग 5 · आपका एटीट्यूड (Entrepreneurial Mindset)</div>
+        <p class="bf-sub" style="margin: 0 4px 10px;">नीचे दिए कथन आप पर कितने सही बैठते हैं? ईमानदारी से चुनें।</p>
+        <div id="bfQ4"></div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px;">
+          <button id="bfGoBtn" type="button" class="btn btn-primary" disabled style="padding: 13px 24px; font-size: 0.98rem; font-weight: 800;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> मेरा बिज़नेस आइडिया दिखाएँ · Show Recommendations
+          </button>
+          <button id="bfResetBtn" type="button" class="btn btn-secondary" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 13px 18px; font-size: 0.9rem;">
+            फिर से चुनें · Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- Admin-Assigned Business Offers, Extra Tests & Upskilling Resources -->
     {% if portal_items %}
     <div style="margin-bottom: 28px;">
       <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--royal-navy); margin-bottom: 14px;">
         <i class="fa-solid fa-star" style="color: #d97706; margin-right: 6px;"></i> Executive Briefs, Offers &amp; Upskilling Modules
       </h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px;">
         {% for item in portal_items %}
         <div style="background: #ffffff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
           <div>
@@ -190,6 +293,14 @@
 
 {% block extra_js %}
 <script>
+  window.DODIA_WA_NUM = {{ wa_num | tojson }};
+  window.DODIA_FINDER_HISTORY = {{ (my_finder_reports or []) | tojson }};
+</script>
+<script src="/static/js/business_finder.js?v=20261211a"></script>
+<script>
+document.getElementById('jumpBizFinderBtn')?.addEventListener('click', () => {
+  document.getElementById('bizFinderSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 document.getElementById('bizProfileForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('bpStatusMsg');

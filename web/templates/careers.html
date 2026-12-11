@@ -38,7 +38,7 @@
     </div>
 
     <!-- Careers Grid -->
-    <div id="careersGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px;">
+    <div id="careersGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 22px;">
       {% for item in careers %}
       <article class="career-card reveal-card" data-cluster="{{ item.cluster_key }}" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm);">
         <div>

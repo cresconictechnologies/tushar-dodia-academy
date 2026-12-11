@@ -91,6 +91,11 @@ from engine.database import (
     create_portal_item,
     list_portal_items,
     delete_portal_item,
+    save_business_finder_submission,
+    get_business_finder_by_id,
+    get_business_finder_for_student,
+    get_all_business_finder_submissions,
+    delete_business_finder_submission,
     export_full_backup,
     import_full_backup,
 )
@@ -837,6 +842,8 @@ async def business_dashboard_page(request: Request):
     user = get_authenticated_student(request)
     if not user:
         return RedirectResponse(url="/business/login?next=/business/dashboard", status_code=302)
+    if (user.get("account_type") or "student").lower() != "business":
+        return RedirectResponse(url="/student/dashboard", status_code=302)
     raw_subs = get_student_submissions(user["id"], user["email"])
     # Business evaluation reports are visible only to Admin; expose non-score submission receipts only
     my_subs = [
@@ -851,6 +858,8 @@ async def business_dashboard_page(request: Request):
         for s in raw_subs
         if (s.get("tier") or "").lower() == "business"
     ]
+    my_finder_reports = get_business_finder_for_student(user["id"], user["email"])
+    latest_finder = my_finder_reports[0] if my_finder_reports else None
     biz_items = list_portal_items(target_type="business", target_user_id=user["id"], active_only=True)
     return _render_template(
         request,
@@ -858,9 +867,31 @@ async def business_dashboard_page(request: Request):
         "business_dashboard",
         {
             "my_submissions": my_subs,
+            "my_finder_reports": my_finder_reports,
+            "latest_finder": latest_finder,
             "portal_items": biz_items,
         },
     )
+
+
+@app.post("/api/business/finder")
+async def api_business_finder_submit(request: Request):
+    """Saves a Business User's 'Apna Business Khojein / Find Your Business' evaluation & instant recommendation."""
+    user = get_authenticated_student(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Please sign in to your Business account first.")
+    if (user.get("account_type") or "student").lower() != "business":
+        raise HTTPException(status_code=403, detail="This evaluation is strictly for Business Portal accounts.")
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload.")
+    if not isinstance(payload, dict) or not payload.get("answers"):
+        raise HTTPException(status_code=400, detail="Assessment answers are required.")
+    saved = save_business_finder_submission(user, payload)
+    if not saved:
+        raise HTTPException(status_code=500, detail="Failed to save Business Finder evaluation.")
+    return {"success": True, "entry": saved}
 
 
 @app.get("/business/logout")
@@ -1004,6 +1035,7 @@ async def admin_dashboard(request: Request):
     submissions = load_submissions()
     student_submissions = [s for s in submissions if (s.get("tier") or "").lower() != "business"]
     business_submissions = [s for s in submissions if (s.get("tier") or "").lower() == "business"]
+    business_finder_submissions = get_all_business_finder_submissions()
     inquiries = load_inquiries()
     cms_data = get_all_cms_content()
     
@@ -1020,8 +1052,10 @@ async def admin_dashboard(request: Request):
             "submissions": submissions,
             "student_submissions": student_submissions,
             "business_submissions": business_submissions,
+            "business_finder_submissions": business_finder_submissions,
             "total_student_submissions": len(student_submissions),
             "total_business_submissions": len(business_submissions),
+            "total_business_finder": len(business_finder_submissions),
             "inquiries": inquiries,
             "total_submissions": total_submissions,
             "total_inquiries": len(inquiries),
@@ -1687,6 +1721,34 @@ async def api_admin_unlock_report(report_id: str, request: Request):
     if not ok:
         raise HTTPException(status_code=404, detail="Report ID not found")
     return {"success": True, "report_id": report_id, "is_unlocked": unlocked}
+
+
+@app.get("/api/admin/business-finder")
+async def api_admin_list_business_finder(request: Request):
+    """Returns all Business Finder ('Apna Business Khojein') submissions for Admin review."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return {"success": True, "items": get_all_business_finder_submissions()}
+
+
+@app.get("/api/admin/business-finder/{entry_id}")
+async def api_admin_get_business_finder(entry_id: str, request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    entry = get_business_finder_by_id(entry_id)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Business Finder submission not found")
+    return {"success": True, "entry": entry}
+
+
+@app.delete("/api/admin/business-finder/{entry_id}")
+async def api_admin_delete_business_finder(entry_id: str, request: Request):
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    ok = delete_business_finder_submission(entry_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Business Finder submission not found")
+    return {"success": True, "deleted_id": entry_id}
 
 
 @app.get("/api/admin/students")

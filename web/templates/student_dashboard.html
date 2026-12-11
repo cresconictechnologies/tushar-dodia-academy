@@ -3,7 +3,7 @@
 {% block title %}Student Portal &amp; Psychometric Reports | Dodia Academy{% endblock %}
 
 {% block content %}
-<section style="padding: 120px 0 85px; background: #f8fafc; min-height: 85vh;">
+<section class="portal-page-section" style="background: #f8fafc; min-height: 85vh;">
   <div class="container" style="max-width: 1120px;">
 
     <!-- Student Header Banner -->
@@ -68,7 +68,7 @@
             <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Full Name</label>
             <input type="text" id="stuProfName" value="{{ student.name }}" class="form-input" style="padding: 7px 10px; font-size: 0.83rem;">
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="dodia-form-2col" style="gap: 8px;">
             <div>
               <label style="font-size: 0.72rem; font-weight: 700; color: #475569;">Class / Grade</label>
               <select id="stuProfClass" class="form-input" style="padding: 7px 10px; font-size: 0.83rem; background:#ffffff;">
@@ -210,7 +210,7 @@
           </p>
         </div>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px;">
         {% for car in recommended_careers %}
         <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-left: 4px solid {{ car.badge_color | default('#1d4ed8') }}; border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">

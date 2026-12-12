@@ -14,6 +14,7 @@ import sqlite3
 import json
 import copy
 import logging
+import time
 import threading
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -38,12 +39,67 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
 # Try importing psycopg2 for Postgres support
 HAS_PSYCOPG2 = False
+ThreadedConnectionPool = None
 try:
     import psycopg2
     from psycopg2.extras import RealDictCursor
+    from psycopg2.pool import ThreadedConnectionPool
     HAS_PSYCOPG2 = True
 except ImportError:
     HAS_PSYCOPG2 = False
+
+_PG_POOL_LOCK = threading.Lock()
+_PG_POOL = None
+
+
+class _PooledPGConnection:
+    """Thin proxy returning psycopg2 connections back to ThreadedConnectionPool on .close()."""
+    __slots__ = ("_pool", "_conn", "_returned", "_broken")
+
+    def __init__(self, pool, raw_conn):
+        self._pool = pool
+        self._conn = raw_conn
+        self._returned = False
+        self._broken = False
+
+    def cursor(self, *args, **kwargs):
+        return self._conn.cursor(*args, **kwargs)
+
+    def commit(self):
+        return self._conn.commit()
+
+    def rollback(self):
+        return self._conn.rollback()
+
+    def mark_broken(self):
+        self._broken = True
+
+    @property
+    def closed(self):
+        return self._returned or getattr(self._conn, "closed", 1)
+
+    def close(self):
+        if self._returned:
+            return
+        self._returned = True
+        try:
+            is_dead = self._broken or bool(getattr(self._conn, "closed", 0))
+            if not is_dead:
+                try:
+                    self._conn.rollback()
+                except Exception:
+                    is_dead = True
+            self._pool.putconn(self._conn, close=is_dead)
+        except Exception:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+
+    def __del__(self):
+        if not self._returned:
+            self.close()
+
 
 def is_postgres_configured() -> bool:
     """Returns True if a valid PostgreSQL DATABASE_URL is provided and psycopg2 is available."""
@@ -51,18 +107,61 @@ def is_postgres_configured() -> bool:
         DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("postgresql://")
     ))
 
-def get_pg_connection():
-    """Establishes a connection to PostgreSQL with SSL handling (Render / Neon / Supabase)."""
+
+def _pg_dsn() -> str:
     conn_url = DATABASE_URL
     if conn_url.startswith("postgres://"):
         conn_url = conn_url.replace("postgres://", "postgresql://", 1)
-    
-    # Auto-add sslmode=require for cloud instances if not specified and not local
     if "sslmode=" not in conn_url and "localhost" not in conn_url and "127.0.0.1" not in conn_url:
         sep = "&" if "?" in conn_url else "?"
         conn_url = f"{conn_url}{sep}sslmode=require"
+    return conn_url
 
-    return psycopg2.connect(conn_url, cursor_factory=RealDictCursor, connect_timeout=8)
+
+def _get_pg_pool():
+    global _PG_POOL
+    if _PG_POOL is not None:
+        return _PG_POOL
+    with _PG_POOL_LOCK:
+        if _PG_POOL is None:
+            _PG_POOL = ThreadedConnectionPool(
+                minconn=1,
+                maxconn=6,
+                dsn=_pg_dsn(),
+                cursor_factory=RealDictCursor,
+                connect_timeout=8,
+                keepalives=1,
+                keepalives_idle=30,
+                keepalives_interval=10,
+                keepalives_count=3,
+            )
+    return _PG_POOL
+
+
+def close_pg_pool():
+    global _PG_POOL
+    with _PG_POOL_LOCK:
+        if _PG_POOL is not None:
+            try:
+                _PG_POOL.closeall()
+            except Exception:
+                pass
+            _PG_POOL = None
+
+
+def get_pg_connection():
+    """Acquires a pooled persistent PostgreSQL connection (Render / Neon / Supabase)."""
+    pool = _get_pg_pool()
+    for _attempt in range(2):
+        raw_conn = pool.getconn()
+        if getattr(raw_conn, "closed", 0):
+            try:
+                pool.putconn(raw_conn, close=True)
+            except Exception:
+                pass
+            continue
+        return _PooledPGConnection(pool, raw_conn)
+    return _PooledPGConnection(pool, pool.getconn())
 
 def get_sqlite_connection() -> sqlite3.Connection:
     """Creates a thread-safe connection to SQLite with WAL mode."""
@@ -1130,37 +1229,89 @@ def create_admin_session(token: str, username: str, expires_in_hours: int = 4, i
     finally:
         conn.close()
 
+_ADMIN_SESSION_LOCK = threading.Lock()
+_ADMIN_SESSION_CACHE: Dict[str, Tuple[datetime, float]] = {}
+
+
 def validate_admin_session(token: str) -> bool:
-    """Validates session token existence and verifies it has not expired."""
+    """Validates session token existence & expiry, caching valid sessions briefly and throttling activity writes."""
     if not token:
         return False
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    now_dt = datetime.now()
+    now_mono = time.monotonic()
+
+    with _ADMIN_SESSION_LOCK:
+        cached = _ADMIN_SESSION_CACHE.get(token)
+        if cached:
+            exp_dt, last_check_mono = cached
+            if now_dt < exp_dt and (now_mono - last_check_mono) < 15.0:
+                return True
+
+    now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
 
     if is_postgres_configured():
-        try:
-            conn = get_pg_connection()
-            cur = conn.cursor()
-            cur.execute("SELECT * FROM admin_sessions WHERE token = %s AND expires_at > %s;", (token, now_str))
-            row = cur.fetchone()
-            if row:
-                cur.execute("UPDATE admin_sessions SET last_activity = %s WHERE token = %s;", (now_str, token))
-                conn.commit()
-                conn.close()
-                return True
-            conn.close()
-            return False
-        except Exception as e:
-            logger.error("Postgres validate_admin_session failed: %s", e)
+        for _attempt in range(2):
+            conn = None
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute("SELECT expires_at, last_activity FROM admin_sessions WHERE token = %s AND expires_at > %s;", (token, now_str))
+                row = cur.fetchone()
+                if row:
+                    # Throttle last_activity DB write to at most once every 60s
+                    should_touch = True
+                    try:
+                        prev_act = datetime.strptime(str(row.get("last_activity") or ""), "%Y-%m-%d %H:%M:%S")
+                        if (now_dt - prev_act).total_seconds() < 60:
+                            should_touch = False
+                    except Exception:
+                        pass
+                    if should_touch:
+                        cur.execute("UPDATE admin_sessions SET last_activity = %s WHERE token = %s;", (now_str, token))
+                        conn.commit()
+                    try:
+                        exp_dt = datetime.strptime(str(row["expires_at"]), "%Y-%m-%d %H:%M:%S")
+                        with _ADMIN_SESSION_LOCK:
+                            _ADMIN_SESSION_CACHE[token] = (exp_dt, now_mono)
+                    except Exception:
+                        pass
+                    return True
+                with _ADMIN_SESSION_LOCK:
+                    _ADMIN_SESSION_CACHE.pop(token, None)
+                return False
+            except Exception as e:
+                if conn and hasattr(conn, "mark_broken"):
+                    conn.mark_broken()
+                logger.error("Postgres validate_admin_session failed: %s", e)
+            finally:
+                if conn:
+                    conn.close()
 
     conn = get_sqlite_connection()
     try:
         cur = conn.cursor()
-        cur.execute("SELECT * FROM admin_sessions WHERE token = ? AND expires_at > ?;", (token, now_str))
+        cur.execute("SELECT expires_at, last_activity FROM admin_sessions WHERE token = ? AND expires_at > ?;", (token, now_str))
         row = cur.fetchone()
         if row:
-            cur.execute("UPDATE admin_sessions SET last_activity = ? WHERE token = ?;", (now_str, token))
-            conn.commit()
+            should_touch = True
+            try:
+                prev_act = datetime.strptime(str(row["last_activity"] or ""), "%Y-%m-%d %H:%M:%S")
+                if (now_dt - prev_act).total_seconds() < 60:
+                    should_touch = False
+            except Exception:
+                pass
+            if should_touch:
+                cur.execute("UPDATE admin_sessions SET last_activity = ? WHERE token = ?;", (now_str, token))
+                conn.commit()
+            try:
+                exp_dt = datetime.strptime(str(row["expires_at"]), "%Y-%m-%d %H:%M:%S")
+                with _ADMIN_SESSION_LOCK:
+                    _ADMIN_SESSION_CACHE[token] = (exp_dt, now_mono)
+            except Exception:
+                pass
             return True
+        with _ADMIN_SESSION_LOCK:
+            _ADMIN_SESSION_CACHE.pop(token, None)
         return False
     finally:
         conn.close()
@@ -1169,6 +1320,8 @@ def delete_admin_session(token: str):
     """Revokes an admin session token."""
     if not token:
         return
+    with _ADMIN_SESSION_LOCK:
+        _ADMIN_SESSION_CACHE.pop(token, None)
 
     if is_postgres_configured():
         try:
@@ -2717,17 +2870,23 @@ def seed_photos_if_empty():
 # ------------------------------------------------------------------------------
 
 def _db_exec(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> bool:
-    """Executes a write query against Postgres (with SQLite fallback)."""
+    """Executes a write query against pooled Postgres (with retry on stale socket and SQLite fallback)."""
     if is_postgres_configured():
-        try:
-            conn = get_pg_connection()
-            cur = conn.cursor()
-            cur.execute(pg_sql, params)
-            conn.commit()
-            conn.close()
-            return True
-        except Exception as e:
-            logger.error("Postgres write failed: %s", e)
+        for _attempt in range(2):
+            conn = None
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute(pg_sql, params)
+                conn.commit()
+                return True
+            except Exception as e:
+                if conn and hasattr(conn, "mark_broken"):
+                    conn.mark_broken()
+                logger.error("Postgres write failed (attempt %s): %s", _attempt + 1, e)
+            finally:
+                if conn:
+                    conn.close()
     conn = get_sqlite_connection()
     try:
         cur = conn.cursor()
@@ -2742,17 +2901,23 @@ def _db_exec(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> bool:
 
 
 def _db_fetchone(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> Optional[Dict[str, Any]]:
-    """Fetches a single row as dict from Postgres or SQLite."""
+    """Fetches a single row as dict from pooled Postgres (with retry) or SQLite."""
     if is_postgres_configured():
-        try:
-            conn = get_pg_connection()
-            cur = conn.cursor()
-            cur.execute(pg_sql, params)
-            row = cur.fetchone()
-            conn.close()
-            return dict(row) if row else None
-        except Exception as e:
-            logger.error("Postgres fetchone failed: %s", e)
+        for _attempt in range(2):
+            conn = None
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute(pg_sql, params)
+                row = cur.fetchone()
+                return dict(row) if row else None
+            except Exception as e:
+                if conn and hasattr(conn, "mark_broken"):
+                    conn.mark_broken()
+                logger.error("Postgres fetchone failed (attempt %s): %s", _attempt + 1, e)
+            finally:
+                if conn:
+                    conn.close()
     conn = get_sqlite_connection()
     try:
         cur = conn.cursor()
@@ -2764,17 +2929,23 @@ def _db_fetchone(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> Optional[D
 
 
 def _db_fetchall(pg_sql: str, sqlite_sql: str, params: Tuple = ()) -> List[Dict[str, Any]]:
-    """Fetches all rows as dicts from Postgres or SQLite."""
+    """Fetches all rows as dicts from pooled Postgres (with retry) or SQLite."""
     if is_postgres_configured():
-        try:
-            conn = get_pg_connection()
-            cur = conn.cursor()
-            cur.execute(pg_sql, params)
-            rows = cur.fetchall()
-            conn.close()
-            return [dict(r) for r in rows]
-        except Exception as e:
-            logger.error("Postgres fetchall failed: %s", e)
+        for _attempt in range(2):
+            conn = None
+            try:
+                conn = get_pg_connection()
+                cur = conn.cursor()
+                cur.execute(pg_sql, params)
+                rows = cur.fetchall()
+                return [dict(r) for r in rows]
+            except Exception as e:
+                if conn and hasattr(conn, "mark_broken"):
+                    conn.mark_broken()
+                logger.error("Postgres fetchall failed (attempt %s): %s", _attempt + 1, e)
+            finally:
+                if conn:
+                    conn.close()
     conn = get_sqlite_connection()
     try:
         cur = conn.cursor()
@@ -2880,31 +3051,78 @@ def update_student_profile(
     address: Optional[str] = None,
     bio_notes: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    existing = get_student_by_id(student_id)
-    if not existing:
+    if not student_id:
         return None
-    vals = {
-        "name": (name if name is not None else existing.get("name", "")).strip(),
-        "student_class": (student_class if student_class is not None else existing.get("student_class", "")).strip(),
-        "school_name": (school_name if school_name is not None else existing.get("school_name", "")).strip(),
-        "phone": (phone if phone is not None else existing.get("phone", "")).strip(),
-        "company_name": (company_name if company_name is not None else existing.get("company_name", "")).strip(),
-        "designation": (designation if designation is not None else existing.get("designation", "")).strip(),
-        "city": (city if city is not None else existing.get("city", "")).strip(),
-        "address": (address if address is not None else existing.get("address", "")).strip(),
-        "bio_notes": (bio_notes if bio_notes is not None else existing.get("bio_notes", "")).strip(),
+    fields = {
+        "name": name.strip() if name is not None else None,
+        "student_class": student_class.strip() if student_class is not None else None,
+        "school_name": school_name.strip() if school_name is not None else None,
+        "phone": phone.strip() if phone is not None else None,
+        "company_name": company_name.strip() if company_name is not None else None,
+        "designation": designation.strip() if designation is not None else None,
+        "city": city.strip() if city is not None else None,
+        "address": address.strip() if address is not None else None,
+        "bio_notes": bio_notes.strip() if bio_notes is not None else None,
     }
-    _db_exec(
-        """UPDATE students SET name = %s, student_class = %s, school_name = %s, phone = %s,
-           company_name = %s, designation = %s, city = %s, address = %s, bio_notes = %s WHERE id = %s;""",
-        """UPDATE students SET name = ?, student_class = ?, school_name = ?, phone = ?,
-           company_name = ?, designation = ?, city = ?, address = ?, bio_notes = ? WHERE id = ?;""",
-        (
-            vals["name"], vals["student_class"], vals["school_name"], vals["phone"],
-            vals["company_name"], vals["designation"], vals["city"], vals["address"], vals["bio_notes"], student_id,
-        ),
-    )
-    return get_student_by_id(student_id)
+    if is_postgres_configured():
+        conn = None
+        try:
+            conn = get_pg_connection()
+            cur = conn.cursor()
+            cur.execute(
+                """
+                UPDATE students SET
+                  name = COALESCE(%s, name),
+                  student_class = COALESCE(%s, student_class),
+                  school_name = COALESCE(%s, school_name),
+                  phone = COALESCE(%s, phone),
+                  company_name = COALESCE(%s, company_name),
+                  designation = COALESCE(%s, designation),
+                  city = COALESCE(%s, city),
+                  address = COALESCE(%s, address),
+                  bio_notes = COALESCE(%s, bio_notes)
+                WHERE id = %s
+                RETURNING *;
+                """,
+                (
+                    fields["name"], fields["student_class"], fields["school_name"], fields["phone"],
+                    fields["company_name"], fields["designation"], fields["city"], fields["address"], fields["bio_notes"],
+                    student_id,
+                ),
+            )
+            row = cur.fetchone()
+            conn.commit()
+            return dict(row) if row else None
+        except Exception as e:
+            if conn and hasattr(conn, "mark_broken"):
+                conn.mark_broken()
+            logger.error("Postgres update_student_profile failed, falling back: %s", e)
+        finally:
+            if conn:
+                conn.close()
+
+    conn = get_sqlite_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM students WHERE id = ?;", (student_id,))
+        row = cur.fetchone()
+        if not row:
+            return None
+        existing = dict(row)
+        vals = {k: (v if v is not None else (existing.get(k) or "")) for k, v in fields.items()}
+        cur.execute(
+            """UPDATE students SET name = ?, student_class = ?, school_name = ?, phone = ?,
+               company_name = ?, designation = ?, city = ?, address = ?, bio_notes = ? WHERE id = ?;""",
+            (
+                vals["name"], vals["student_class"], vals["school_name"], vals["phone"],
+                vals["company_name"], vals["designation"], vals["city"], vals["address"], vals["bio_notes"], student_id,
+            ),
+        )
+        conn.commit()
+        existing.update(vals)
+        return existing
+    finally:
+        conn.close()
 
 
 def touch_student_login(student_id: str):
@@ -2935,13 +3153,22 @@ def set_submission_unlocked(report_id: str, unlocked: bool = True) -> bool:
 
 
 def get_student_submissions(student_id: str, email: str = "") -> List[Dict[str, Any]]:
+    clean_id = (student_id or "").strip()
     clean_email = (email or "").strip().lower()
-    all_subs = get_all_submissions()
-    return [
-        s for s in all_subs
-        if (s.get("student_user_id") and s["student_user_id"] == student_id)
-        or (clean_email and (s.get("parent_email") or "").strip().lower() == clean_email)
-    ]
+    if not clean_id and not clean_email:
+        return []
+    rows = _db_fetchall(
+        """SELECT * FROM submissions
+           WHERE (student_user_id = %s AND %s != '')
+              OR (LOWER(parent_email) = %s AND %s != '')
+           ORDER BY created_at DESC;""",
+        """SELECT * FROM submissions
+           WHERE (student_user_id = ? AND ? != '')
+              OR (LOWER(parent_email) = ? AND ? != '')
+           ORDER BY created_at DESC;""",
+        (clean_id, clean_id, clean_email, clean_email),
+    )
+    return [_row_to_submission(r) for r in rows]
 
 
 def get_all_students(account_type: Optional[str] = None) -> List[Dict[str, Any]]:
@@ -2949,12 +3176,11 @@ def get_all_students(account_type: Optional[str] = None) -> List[Dict[str, Any]]
         "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, address, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
         "SELECT id, email, name, google_sub, avatar_url, plan_tier, student_class, school_name, phone, account_type, company_name, designation, city, address, bio_notes, created_at, last_login_at FROM students ORDER BY created_at DESC;",
     )
-    subs = get_all_submissions()
-    counts: Dict[str, int] = {}
-    for s in subs:
-        uid = s.get("student_user_id") or ""
-        if uid:
-            counts[uid] = counts.get(uid, 0) + 1
+    count_rows = _db_fetchall(
+        "SELECT student_user_id, COUNT(*) AS cnt FROM submissions WHERE student_user_id IS NOT NULL AND student_user_id != '' GROUP BY student_user_id;",
+        "SELECT student_user_id, COUNT(*) AS cnt FROM submissions WHERE student_user_id IS NOT NULL AND student_user_id != '' GROUP BY student_user_id;",
+    )
+    counts: Dict[str, int] = {str(cr["student_user_id"]): int(cr["cnt"] or 0) for cr in count_rows if cr.get("student_user_id")}
     result = []
     for r in rows:
         acct = (r.get("account_type") or "student").lower()
@@ -2982,19 +3208,26 @@ def validate_student_session(token: str) -> Optional[Dict[str, Any]]:
     if not token:
         return None
     row = _db_fetchone(
-        "SELECT student_id, expires_at FROM student_sessions WHERE token = %s;",
-        "SELECT student_id, expires_at FROM student_sessions WHERE token = ?;",
+        """SELECT s.*, sess.expires_at AS _sess_expires_at
+           FROM student_sessions sess
+           JOIN students s ON s.id = sess.student_id
+           WHERE sess.token = %s;""",
+        """SELECT s.*, sess.expires_at AS _sess_expires_at
+           FROM student_sessions sess
+           JOIN students s ON s.id = sess.student_id
+           WHERE sess.token = ?;""",
         (token,),
     )
     if not row:
         return None
+    exp_str = row.pop("_sess_expires_at", "")
     try:
-        if datetime.now() > datetime.strptime(row["expires_at"], "%Y-%m-%d %H:%M:%S"):
+        if datetime.now() > datetime.strptime(str(exp_str), "%Y-%m-%d %H:%M:%S"):
             delete_student_session(token)
             return None
     except Exception:
         return None
-    return get_student_by_id(row["student_id"])
+    return row
 
 
 def delete_student_session(token: str):
@@ -3166,22 +3399,38 @@ def get_student_habits(student_id: str, days: int = 14) -> Dict[str, Any]:
     }
 
 
+_ADMIN_SETTINGS_LOCK = threading.Lock()
+_ADMIN_SETTINGS_CACHE: Optional[Dict[str, str]] = None
+
+
+def invalidate_admin_settings_cache():
+    global _ADMIN_SETTINGS_CACHE
+    with _ADMIN_SETTINGS_LOCK:
+        _ADMIN_SETTINGS_CACHE = None
+
+
 def get_admin_setting(setting_key: str) -> str:
+    global _ADMIN_SETTINGS_CACHE
     if not setting_key:
         return ""
-    row = _db_fetchone(
-        "SELECT setting_value FROM admin_settings WHERE setting_key = %s;",
-        "SELECT setting_value FROM admin_settings WHERE setting_key = ?;",
-        (setting_key,),
+    with _ADMIN_SETTINGS_LOCK:
+        if _ADMIN_SETTINGS_CACHE is not None:
+            return _ADMIN_SETTINGS_CACHE.get(setting_key, "")
+    rows = _db_fetchall(
+        "SELECT setting_key, setting_value FROM admin_settings;",
+        "SELECT setting_key, setting_value FROM admin_settings;",
     )
-    return str(row.get("setting_value") or "") if row else ""
+    loaded = {str(r["setting_key"]): str(r.get("setting_value") or "") for r in rows if r.get("setting_key")}
+    with _ADMIN_SETTINGS_LOCK:
+        _ADMIN_SETTINGS_CACHE = loaded
+        return _ADMIN_SETTINGS_CACHE.get(setting_key, "")
 
 
 def set_admin_setting(setting_key: str, setting_value: str) -> bool:
     if not setting_key:
         return False
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    return _db_exec(
+    ok = _db_exec(
         """
         INSERT INTO admin_settings (setting_key, setting_value, updated_at)
         VALUES (%s, %s, %s)
@@ -3194,16 +3443,22 @@ def set_admin_setting(setting_key: str, setting_value: str) -> bool:
         """,
         (setting_key, setting_value, now_str),
     )
+    if ok:
+        invalidate_admin_settings_cache()
+    return ok
 
 
 def delete_admin_setting(setting_key: str) -> bool:
     if not setting_key:
         return False
-    return _db_exec(
+    ok = _db_exec(
         "DELETE FROM admin_settings WHERE setting_key = %s;",
         "DELETE FROM admin_settings WHERE setting_key = ?;",
         (setting_key,),
     )
+    if ok:
+        invalidate_admin_settings_cache()
+    return ok
 
 
 # ─────────────────────────────────────────────────────────────────────────────

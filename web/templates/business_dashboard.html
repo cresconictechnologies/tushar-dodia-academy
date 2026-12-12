@@ -305,7 +305,12 @@ document.getElementById('jumpBizFinderBtn')?.addEventListener('click', () => {
 });
 document.getElementById('bizProfileForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const form = e.currentTarget;
   const msg = document.getElementById('bpStatusMsg');
+  const btn = form?.querySelector('button[type="submit"]');
+  const origTxt = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+  if (msg) { msg.style.color = '#64748b'; msg.textContent = 'Saving...'; }
   try {
     const res = await fetch('/api/student/profile', {
       method: 'POST',
@@ -324,6 +329,8 @@ document.getElementById('bizProfileForm')?.addEventListener('submit', async (e) 
     if (msg) { msg.style.color = '#15803d'; msg.textContent = 'Saved!'; }
   } catch (err) {
     if (msg) { msg.style.color = '#b91c1c'; msg.textContent = err.message; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = origTxt || 'Save Business Profile'; }
   }
 });
 </script>

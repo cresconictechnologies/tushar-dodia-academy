@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const studentsView = document.getElementById('studentsViewSection');
   const cmsView = document.getElementById('cmsViewSection');
 
+  let lastStudentsLoadTs = 0;
+  let lastCmsLoadTs = 0;
+  const TAB_CACHE_TTL_MS = 30000;
+
   function switchMainTab(activeTab) {
     [tabSubmissionsBtn, tabBizReportsBtn, tabInquiriesBtn, tabStudentsBtn, tabCmsBtn].forEach(btn => {
       if (!btn) return;
@@ -55,18 +59,28 @@ document.addEventListener('DOMContentLoaded', () => {
       tabStudentsBtn.style.color = '#ffffff';
       tabStudentsBtn.style.border = 'none';
       tabStudentsBtn.style.boxShadow = '0 4px 10px rgba(37,99,235,0.2)';
-      loadAdminStudents();
-      loadAdminPortalItems();
-      loadAdminOAuthStatus();
-      loadCohortCodes();
-      loadMasterKeyStatus();
+      const nowTs = Date.now();
+      if (nowTs - lastStudentsLoadTs > TAB_CACHE_TTL_MS) {
+        lastStudentsLoadTs = nowTs;
+        Promise.all([
+          loadAdminStudents(),
+          loadAdminPortalItems(),
+          loadAdminOAuthStatus(),
+          loadCohortCodes(),
+          loadMasterKeyStatus(),
+        ]);
+      }
     } else if (activeTab === 'cms' && cmsView && tabCmsBtn) {
       cmsView.style.display = 'block';
       tabCmsBtn.style.background = 'linear-gradient(135deg, #1e3a8a, #d97706)';
       tabCmsBtn.style.color = '#ffffff';
       tabCmsBtn.style.border = 'none';
       tabCmsBtn.style.boxShadow = '0 4px 12px rgba(217,119,6,0.25)';
-      loadCmsData();
+      const nowTs = Date.now();
+      if (nowTs - lastCmsLoadTs > TAB_CACHE_TTL_MS) {
+        lastCmsLoadTs = nowTs;
+        loadCmsData();
+      }
     }
   }
 
@@ -590,10 +604,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 4000);
   };
 
-  // 1. Fetch & Hydrate All CMS Data
+  // 1. Fetch & Hydrate All CMS Data (in parallel for sub-second tab opens)
   async function loadCmsData() {
     try {
-      const res = await fetch('/api/admin/cms');
+      const [res] = await Promise.all([
+        fetch('/api/admin/cms'),
+        loadAdminVideos(),
+        loadAdminPhotos(),
+        loadAdminQuestionBank(),
+      ]);
       if (!res.ok) throw new Error('Failed to load CMS data');
       currentCms = await res.json();
       hydrateBrand(currentCms.brand || {});
@@ -613,10 +632,8 @@ document.addEventListener('DOMContentLoaded', () => {
       hydrateFooter(currentCms.footer || {});
       hydrateTrustedLeaders(currentCms.trusted_leaders || {});
       hydrateEventPopup(currentCms.event_popup || {});
-      loadAdminVideos();
-      loadAdminPhotos();
-      loadAdminQuestionBank();
     } catch (err) {
+      lastCmsLoadTs = 0;
       console.error(err);
       showCmsToast('Could not load website CMS settings', 'error');
     }

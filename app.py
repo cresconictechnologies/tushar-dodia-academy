@@ -48,6 +48,7 @@ from engine.database import (
     db_insert_or_replace_submission_raw,
     db_insert_or_replace_inquiry_raw,
     get_db_connection,
+    close_pg_pool,
     get_database_status,
     get_cms_section,
     save_cms_section,
@@ -160,6 +161,7 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     await close_pdf_browser()
+    close_pg_pool()
 
 
 _PENDING_PDF_TASKS: Dict[str, asyncio.Task] = {}

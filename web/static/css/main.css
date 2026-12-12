@@ -290,6 +290,13 @@ img {
   border: none;
 }
 
+.btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
 .btn-primary {
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff;
@@ -2143,6 +2150,12 @@ img {
   border-left: 4px solid #d97706;
 }
 
+#bizFinderSection,
+#bfQuizContainer,
+#bfResultsView {
+  scroll-margin-top: calc(var(--header-offset) + 18px);
+}
+
 .bf-q-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -2150,6 +2163,15 @@ img {
   border-radius: 14px;
   padding: 16px 18px;
   margin-bottom: 14px;
+  scroll-margin-top: calc(var(--header-offset) + 64px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.bf-q-card.bf-q-missing {
+  border-color: #f59e0b;
+  border-left-color: #d97706;
+  background: #fffbeb;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
 }
 
 .bf-q-card.bf-accent-gold { border-left-color: #d97706; }

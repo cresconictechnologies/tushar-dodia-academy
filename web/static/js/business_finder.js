@@ -152,7 +152,6 @@ function eh(x,f){return (EF[f]||[]).some(function(t){return x[0].indexOf(t)>-1})
 function eb(x){var c=0;ef.forEach(function(f){var w=EF[f]||[];if(w.some(function(t){return x[0].indexOf(t)>-1}))c+=(w[0]&&x[0].indexOf(w[0])>-1)?12:6;else if(x[8]&&x[8].indexOf(f)>-1)c+=3});var b=Math.min(24,c);if(b&&ans.lv!=="t12"&&x[2][3]>=4)b+=4;return b}
 var REG={mum:["फाइनेंस","बीमा","मीडिया","होटल","रियल एस्टेट","कंसल्टेंसी","ट्रेडिंग","होलसेल"],pun:["IT","सॉफ्टवेयर","ऐप","कोचिंग","स्कूल","ऑटो","इंजीनियरिंग","कंप्यूटर"],nas:["अंगूर","प्याज़","प्रोसेसिंग","पर्यटन","टूर","सब्ज़ी"],nag:["संतरा","लॉजिस्टिक्स","गोदाम","ट्रक","कोल्ड"],ama:["कपास","सोयाबीन","दाल","तेल मिल","जिनिंग","टेक्सटाइल","कपड़ा"],bul:["सोयाबीन","कपास","चना","दाल","बेसन","डेयरी","किराना","कोचिंग","फाइनेंस","क्रेडिट","निर्माण"],sam:["ऑटो","इंजीनियरिंग","फार्मा","पर्यटन","टूर","वर्कशॉप"],kol:["हल्दी","गुड़","अंगूर","किशमिश","इंजीनियरिंग","प्रोसेसिंग","कपड़ा"],sol:["टेक्सटाइल","कपड़ा","तौलिया","गारमेंट","सोलर"],jal:["केला","तेल","कपास","दाल","प्रोसेसिंग","लॉजिस्टिक्स"],lat:["सोयाबीन","दाल","प्रोसेसिंग","गोदाम","कोचिंग","क्लिनिक","स्कूल"],kon:["आम","काजू","मछली","पर्यटन","होमस्टे","होटल","रिसॉर्ट"],tha:["लॉजिस्टिक्स","गोदाम","केमिकल","निर्माण","रियल एस्टेट","कंसल्टेंसी","मछली","कपड़ा"]};
 function rb(x){var k=REG[ans.reg];if(!k)return 0;var c=k.filter(function(t){return x[0].indexOf(t)>-1}).length;return Math.min(8,c*4)}
-var ans={},sk=[],ql=[],ef=[],as=[],it=[];
 I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function(w){if(x[0].indexOf(w)>-1&&x[3].indexOf(k)<0)x[3].push(k)})})});
 
   var CP = ["बहुत कम", "कम", "मध्यम", "अधिक", "बहुत अधिक"];
@@ -188,6 +187,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       goBtn: "Show My Business Ideas · View Recommendations",
       loadingBtn: "Generating Recommendations...",
       resetBtn: "Reset",
+      incompleteFmt: function (rem, label) { return "Please complete " + rem + " remaining section(s) before viewing recommendations. Next unanswered: " + label; },
+      errMsg: "Could not generate recommendations right now. Please refresh once and try again.",
       progFmt: function (n, pct) { return n + " of 25 sections completed (" + pct + "%)"; },
       denom: "/100 Business Readiness",
       recBadge: "Instant Personal Recommendation · Report ",
@@ -246,6 +247,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       goBtn: "मेरा बिज़नेस आइडिया दिखाएँ · Show Recommendations",
       loadingBtn: "तैयार हो रहा है...",
       resetBtn: "फिर से चुनें · Reset",
+      incompleteFmt: function (rem, label) { return "सुझाव देखने से पहले कृपया बाकी " + rem + " भाग भी चुनें। अगला अधूरा सवाल: " + label; },
+      errMsg: "सुझाव तैयार करने में समस्या आई। कृपया पेज रिफ्रेश करके फिर प्रयास करें।",
       progFmt: function (n, pct) { return "25 में से " + n + " भाग पूरे (" + pct + "%)"; },
       denom: "/100 बिज़नेस तैयारी",
       recBadge: "तुरंत व्यक्तिगत अनुशंसा · रिपोर्ट ",
@@ -304,6 +307,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       goBtn: "माझ्या व्यवसाय कल्पना दाखवा · Show Recommendations",
       loadingBtn: "अहवाल तयार होत आहे...",
       resetBtn: "पुन्हा सुरू करा · Reset",
+      incompleteFmt: function (rem, label) { return "शिफारसी पाहण्यापूर्वी कृपया उर्वरित " + rem + " विभाग पूर्ण करा. पुढील अपूर्ण प्रश्न: " + label; },
+      errMsg: "शिफारसी तयार करताना अडचण आली. कृपया पेज रिफ्रेश करून पुन्हा प्रयत्न करा.",
       progFmt: function (n, pct) { return "25 पैकी " + n + " भाग पूर्ण (" + pct + "%)"; },
       denom: "/100 व्यवसाय तयारी",
       recBadge: "त्वरित वैयक्तिक शिफारस · अहवाल ",
@@ -635,15 +640,65 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
     if (rsBtn) rsBtn.textContent = t.resetBtn;
   }
 
+  function showValMsg(text, isError) {
+    var msgEl = document.getElementById("bfValMsg");
+    if (!msgEl) return;
+    if (!text) {
+      msgEl.style.display = "none";
+      msgEl.textContent = "";
+      return;
+    }
+    msgEl.style.display = "block";
+    msgEl.style.background = isError ? "#fef2f2" : "#fef3c7";
+    msgEl.style.border = isError ? "1.5px solid #ef4444" : "1.5px solid #f59e0b";
+    msgEl.style.color = isError ? "#991b1b" : "#92400e";
+    msgEl.textContent = text;
+  }
+
+  function clearMissingHighlights() {
+    document.querySelectorAll("#bfQuizContainer .bf-q-missing").forEach(function (el) {
+      el.classList.remove("bf-q-missing");
+    });
+  }
+
+  function getMissingSections() {
+    var missing = [];
+    function checkRadio(key, label) {
+      if (ans[key] === undefined || ans[key] === null || ans[key] === "") {
+        var inp = document.querySelector("#bfQuizContainer input[type=\"radio\"][data-k=\"" + key + "\"]");
+        var card = inp ? inp.closest(".bf-q-card") : null;
+        missing.push({ el: card, label: label });
+      }
+    }
+    function checkChips(list, chipContainerId, fallbackTitle) {
+      if (!list.length) {
+        var cont = document.getElementById(chipContainerId);
+        var card = cont ? cont.closest(".bf-q-card") : null;
+        var h3 = card ? card.querySelector("h3") : null;
+        missing.push({ el: card, label: h3 ? h3.textContent.trim() : fallbackTitle });
+      }
+    }
+    Q.slice(0, 8).forEach(function (q, idx) { checkRadio(q[0], (idx + 1) + ". " + tb(q[1])); });
+    X.forEach(function (q, idx) { checkRadio(q[0], (idx + 9) + ". " + tb(q[1])); });
+    checkChips(ef, "bfEf", ui().efTitle);
+    checkChips(sk, "bfSk", ui().skTitle);
+    checkChips(ql, "bfQl", ui().qlTitle);
+    checkChips(it, "bfIn", ui().inTitle);
+    ATT.forEach(function (a, idx) { checkRadio(a[0], (idx + 16) + ". " + tb(a[1])); });
+    return missing;
+  }
+
   function updateProgress() {
     var n = Object.keys(ans).length + (sk.length ? 1 : 0) + (ql.length ? 1 : 0) + (ef.length ? 1 : 0) + (it.length ? 1 : 0);
     var fillEl = document.getElementById("bfFill");
     var cntEl = document.getElementById("bfCnt");
-    var goEl = document.getElementById("bfGoBtn");
     var pct = Math.round((n / 25) * 100);
     if (fillEl) fillEl.style.width = (n / 25 * 100) + "%";
     if (cntEl) cntEl.textContent = ui().progFmt(n, pct);
-    if (goEl) goEl.disabled = n < 25;
+    if (n >= 25) {
+      clearMissingHighlights();
+      showValMsg("");
+    }
   }
 
   function renderQuizQuestions() {
@@ -721,13 +776,33 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       if (e.target && e.target.type === "radio" && e.target.dataset.k) {
         var v = e.target.value;
         ans[e.target.dataset.k] = isNaN(v) ? v : +v;
+        var card = e.target.closest(".bf-q-card");
+        if (card) card.classList.remove("bf-q-missing");
         updateProgress();
+      } else if (e.target && e.target.type === "checkbox") {
+        var cCard = e.target.closest(".bf-q-card");
+        if (cCard && cCard.querySelector("input[type=\"checkbox\"]:checked")) {
+          cCard.classList.remove("bf-q-missing");
+        }
       }
     });
 
     var goBtn = document.getElementById("bfGoBtn");
     if (goBtn) {
       goBtn.addEventListener("click", async function () {
+        var missing = getMissingSections();
+        if (missing.length > 0) {
+          clearMissingHighlights();
+          var first = missing[0];
+          if (first.el) {
+            first.el.classList.add("bf-q-missing");
+            first.el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          showValMsg(ui().incompleteFmt(missing.length, first.label), false);
+          return;
+        }
+        showValMsg("");
+        clearMissingHighlights();
         goBtn.disabled = true;
         goBtn.innerHTML = "<i class=\"fa-solid fa-spinner fa-spin\"></i> " + escapeHtml(ui().loadingBtn);
         try {
@@ -865,7 +940,11 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
           }
           var resEl = document.getElementById("bfResultsView");
           if (resEl) resEl.scrollIntoView({ behavior: "smooth" });
+        } catch (err) {
+          console.error("Business Finder recommendation error:", err);
+          showValMsg(ui().errMsg, true);
         } finally {
+          goBtn.disabled = false;
           applyStaticChromeLanguage();
           updateProgress();
         }
@@ -877,6 +956,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       rsBtn.addEventListener("click", function () {
         ans = {};
         sk.length = 0; ql.length = 0; ef.length = 0; as.length = 0; it.length = 0;
+        clearMissingHighlights();
+        showValMsg("");
         renderQuizQuestions();
         root.scrollIntoView({ behavior: "smooth" });
       });
@@ -900,7 +981,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
         if (histSel) {
           histSel.addEventListener("change", function () {
             var chosenId = histSel.value;
-            var found = hist.find(function (h) { return h.id === chosenId; });
+            var curHist = window.DODIA_FINDER_HISTORY || [];
+            var found = curHist.find(function (h) { return h.id === chosenId; });
             if (found) {
               var quizEl = document.getElementById("bfQuizContainer");
               if (quizEl) quizEl.style.display = "none";

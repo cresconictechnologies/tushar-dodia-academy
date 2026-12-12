@@ -200,8 +200,10 @@
         <p id="bfAttSub" class="bf-sub" style="margin: 0 4px 10px;">How true are these statements for you? Answer honestly.</p>
         <div id="bfQ4"></div>
 
-        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px;">
-          <button id="bfGoBtn" type="button" class="btn btn-primary" disabled style="padding: 13px 24px; font-size: 0.98rem; font-weight: 800;">
+        <div id="bfValMsg" role="alert" style="display: none; margin-top: 16px; padding: 12px 15px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; line-height: 1.45;"></div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px;">
+          <button id="bfGoBtn" type="button" class="btn btn-primary" style="padding: 13px 24px; font-size: 0.98rem; font-weight: 800;">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Show My Business Ideas · View Recommendations
           </button>
           <button id="bfResetBtn" type="button" class="btn btn-secondary" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 13px 18px; font-size: 0.9rem;">
@@ -296,7 +298,7 @@
   window.DODIA_WA_NUM = {{ wa_num | tojson }};
   window.DODIA_FINDER_HISTORY = {{ (my_finder_reports or []) | tojson }};
 </script>
-<script src="/static/js/business_finder.js?v=20261211b"></script>
+<script src="/static/js/business_finder.js?v=20261212a"></script>
 <script>
 document.getElementById('jumpBizFinderBtn')?.addEventListener('click', () => {
   document.getElementById('bizFinderSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

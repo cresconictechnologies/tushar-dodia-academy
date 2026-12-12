@@ -60,7 +60,7 @@
   function ensureBfDict() {
     if (bfDict) return Promise.resolve(bfDict);
     if (!bfDictPromise) {
-      bfDictPromise = loadJsonOnce("/static/i18n/bf_i18n.json?v=20261211a", function (d) { bfDict = d; });
+      bfDictPromise = loadJsonOnce("/static/i18n/bf_i18n.json?v=20261212a", function (d) { bfDict = d; });
     }
     return bfDictPromise;
   }

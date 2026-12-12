@@ -102,7 +102,15 @@ var I=[
 ["बिल्डिंग मटीरियल / टाइल्स-सैनिटरी शोरूम",["ret","rea"],[5,5,3,3,4,4,2,3],["sales"],["space","shed"],"निर्माण करने वालों को टाइल्स, सैनिटरी, पेंट और सीमेंट आदि बेचना।","इलाके के 10 ठेकेदार व आर्किटेक्ट से माँग व कमीशन की बात करें।","ts"],
 ["प्रॉपर्टी वैल्यूएशन / सर्वे और बिल्डिंग इंस्पेक्शन सेवा",["svc","rea"],[1,4,2,5,4,3,2,4],["build","legal"],[],"बैंक, खरीदार और मालिकों के लिए प्रॉपर्टी की जाँच, नाप-जोख और रिपोर्ट।","स्थानीय बैंक व वकीलों से संपर्क करके पहली रिपोर्ट की बात करें।","sf"],
 ["फिजियोथेरेपी / वेलनेस सेंटर",["hlt"],[3,4,3,4,4,4,2,3],["care","yoga"],["space"],"फिजियोथेरेपी, फिटनेस और वेलनेस सेवाएँ।","पंजीकरण के नियम जाँचकर 10 मरीज़ों के पायलट से शुरू करें।","ss"],
-["आयुर्वेद / हर्बल प्रोडक्ट्स निर्माण और बिक्री",["hlt","mfg"],[2,4,3,3,3,3,2,3],["care","cook"],[],"हर्बल और आयुर्वेदिक प्रोडक्ट; लाइसेंस और गुणवत्ता के नियम ज़रूरी।","ज़रूरी लाइसेंस व नियम जाँचें और छोटे बैच से शुरू करें।","mh"]
+["आयुर्वेद / हर्बल प्रोडक्ट्स निर्माण और बिक्री",["hlt","mfg"],[2,4,3,3,3,3,2,3],["care","cook"],[],"हर्बल और आयुर्वेदिक प्रोडक्ट; लाइसेंस और गुणवत्ता के नियम ज़रूरी।","ज़रूरी लाइसेंस व नियम जाँचें और छोटे बैच से शुरू करें।","mh"],
+["AI ऑटोमेशन और CRM कंसल्टेंसी (बिज़नेस वर्कफ़्लो)",["tec","svc"],[1,4,3,4,3,3,5,4],["computer","sales"],[],"दुकानों, क्लिनिक और संस्थाओं के लिए WhatsApp बॉट, CRM और AI वर्कफ़्लो सेटअप।","3 स्थानीय व्यवसायों का एक काम ऑटोमेट करके केस-स्टडी बनाएँ।","so",["it","mba","engg","math"]],
+["B2B लीड जनरेशन और आउटबाउंड सेल्स एजेंसी",["mkt","svc"],[1,4,3,3,4,5,4,4],["sales","social","computer"],[],"अन्य कंपनियों के लिए ग्राहक मीटिंग, लिंक्डइन व कॉलिंग से B2B लीड लाना।","2 कंपनियों को 'रिजल्ट-बेस्ड' 15 दिन का पायलट ऑफ़र दें।","so",["mkt","mba","com"]],
+["D2C ब्रांड और प्राइवेट लेबल ई-कॉमर्स प्रोडक्ट्स",["ret","mkt","mfg"],[3,4,4,3,3,3,4,3],["sales","computer","social"],[],"कॉन्ट्रैक्ट मैन्युफैक्चरर से उत्पाद बनवाकर अपने ब्रांड नाम से ऑनलाइन व रिटेल में बेचना।","एक समस्या चुनें, 50 यूनिट सैंपल पैक बनवाकर प्री-ऑर्डर टेस्ट करें।","to",["mkt","com","mba"]],
+["क्लाउड अकाउंटिंग, GST और वर्चुअल CFO सेवा",["fin","svc"],[1,4,2,4,4,4,4,4],["finance","computer"],[],"व्यवसायों का मासिक हिसाब, रिटर्न, कैशफ्लो डैशबोर्ड और प्रॉफिट सलाह।","10 MSME ग्राहकों को मासिक रिटेनर पैकेज दें।","ss",["acc","fin","com"]],
+["वीडियो प्रोडक्शन और रील्स मार्केटिंग स्टूडियो (व्यवसायों के लिए)",["mkt","ent","tec"],[2,4,2,3,3,4,4,4],["photo","edit","social"],["gear"],"शोरूम, डॉक्टर, कोचिंग और ब्रांड्स के लिए मासिक रील व विज्ञापन वीडियो पैकेज।","3 स्थानीय ब्रांड्स के लिए 4-4 डेमो रील शूट करके रिटेनर पक्का करें।","so",["media","mkt","arts"]],
+["कॉर्पोरेट टिफिन और हेल्दी मील सब्सक्रिप्शन (क्लाउड किचन)",["food"],[2,5,3,3,3,4,2,4],["cook","sales"],["space"],"ऑफिस कर्मचारियों व हॉस्टल छात्रों के लिए साप्ताहिक/मासिक हेल्दी मील प्लान।","एक इंडस्ट्रियल/ऑफिस बिल्डिंग में 15 मासिक सब्सक्राइबर से शुरुआत करें।","ss",["hosp"]],
+["B2B इंडस्ट्रियल पैकेजिंग और कस्टम प्रिंटिंग सप्लाई",["mfg","ret"],[4,5,3,3,4,4,2,3],["sales","build"],["shed"],"ई-कॉमर्स, फूड और फार्मा कंपनियों को कोरूगेटेड बॉक्स, पाउच और लेबल सप्लाई।","आसपास की 15 फैक्ट्रियों व बेकरी से मासिक पैकेजिंग ऑर्डर लें।","ms",["com","mba","engg"]],
+["फ़ार्मा मार्केटिंग / मेडिकल डिस्ट्रीब्यूशन एजेंसी",["hlt","ret","frn"],[4,5,3,4,4,4,2,3],["sales","care"],["space"],"आवश्यक ड्रग लाइसेंस लेकर मेडिकल स्टोर्स व क्लिनिक्स को दवाइयाँ सप्लाई करना।","ड्रग लाइसेंस की पात्रता जाँचें और 15 स्थानीय केमिस्ट से माँग समझें।","ts",["med","com"]]
 ];
 var G=[
 [["agr"],[3,5,3,3,3,2,1,3],["farm"],["land"],"af",["agr"],"कृषि क्षेत्र का अवसर; स्थानीय बाज़ार, खरीदार और सरकारी योजनाओं से जोड़कर बढ़ाया जा सकता है।","5 किसानों और 10 खरीदारों से बात करके माँग, लागत और मुनाफे का हिसाब निकालें।","सोयाबीन / कपास / दलहन की खेती|फलों की खेती (आम, केला, संतरा, अनार, अंगूर)|सब्ज़ी की खेती (प्याज़, टमाटर, मिर्च)|फूलों की खेती|औषधीय पौधों की खेती|पॉलीहाउस खेती|हाइड्रोपोनिक्स खेती|मशरूम की खेती|प्रमाणित बीज उत्पादन|कॉन्ट्रैक्ट फार्मिंग|वर्मीकम्पोस्ट / जैविक खाद|मधुमक्खी पालन|ड्रोन से कृषि छिड़काव|ड्रिप / स्प्रिंकलर सिंचाई सेवा|ट्रैक्टर / कृषि मशीन किराये पर|मृदा परीक्षण और फार्म मैनेजमेंट सलाह|बाँस / सागौन की खेती"],
@@ -147,7 +155,7 @@ var QT={explain:"लोगों को समझाने की कला",tal
 var XS={social:["डिजिटल मार्केटिंग","कंटेंट","ई-कॉमर्स"],edit:["फोटोग्राफी","कंटेंट"],legal:["प्रॉपर्टी","रियल एस्टेट","कंसल्टिंग","बीमा","CSC","प्लॉटिंग"],build:["प्रॉपर्टी बनाकर","CCTV","गैराज","प्लॉटिंग","सोलर"],garden:["नर्सरी","कृषि","डेयरी"],care:["योग","मेडिकल","ब्यूटी"]};
 var ATT=[["at1","असफल होने पर भी मैं दोबारा कोशिश करता/करती हूँ।","लगन"],["at2","मैं तय समय पर काम पूरा करने की कोशिश करता/करती हूँ।","अनुशासन"],["at3","नुकसान हो तब भी मैं ग्राहक से ईमानदारी रखता/रखती हूँ।","ईमानदारी"],["at4","मैं नई चीज़ें सीखने और गलती सुधारने के लिए तैयार रहता/रहती हूँ।","सीखने की इच्छा"],["at5","नाराज़ ग्राहक या मुश्किल हालात में मैं शांत रहता/रहती हूँ।","धैर्य"],["at6","अपने फैसलों की ज़िम्मेदारी मैं खुद लेता/लेती हूँ।","ज़िम्मेदारी"]];
 var EFL={fin:"वित्त / बैंकिंग",acc:"अकाउंट्स / CA / GST / टैक्स",hr:"HR / मैनेजमेंट",mkt:"मार्केटिंग / सेल्स",com:"कॉमर्स / व्यापार",mba:"MBA / BBA",arch:"आर्किटेक्चर / इंटीरियर डिज़ाइन",civil:"सिविल इंजीनियरिंग",engg:"मैकेनिकल / इलेक्ट्रिकल इंजीनियरिंग",it:"कंप्यूटर / IT",med:"डॉक्टर / नर्सिंग / फार्मेसी",sci:"विज्ञान (भौतिकी, रसायन, जीव)",math:"गणित / सांख्यिकी",arts:"कला / भाषा / साहित्य",psy:"मनोविज्ञान / समाजकार्य",pol:"राजनीति शास्त्र / लोक प्रशासन",law:"कानून",edu:"शिक्षा (B.Ed / शिक्षक)",agr:"कृषि / डेयरी / पशु विज्ञान",media:"पत्रकारिता / मीडिया / सोशल मीडिया",hosp:"होटल मैनेजमेंट / कैटरिंग",none:"औपचारिक डिग्री नहीं, सिर्फ अनुभव"};
-var EF={fin:["फाइनेंस","बीमा","कंसल्टिंग","अकाउंटिंग","CSC"],acc:["अकाउंटिंग","फाइनेंस","कंसल्टिंग","CSC"],hr:["HR","कंसल्टिंग","कोचिंग","काउंसलिंग"],mkt:["डिजिटल मार्केटिंग","कंटेंट","ई-कॉमर्स","होलसेल","मीडिया"],com:["किराना","होलसेल","ई-कॉमर्स","रिटेल","अकाउंटिंग"],mba:["कंसल्टिंग","HR","होलसेल","फ्रेंचाइज़ी","डिजिटल मार्केटिंग"],arch:["आर्किटेक्ट","ठेकेदारी","प्रॉपर्टी","प्लॉटिंग","डेकोरेशन","ग्राफ़िक","इंटीरियर","CAD","वास्तु","बिल्डिंग मटीरियल","प्रॉपर्टी वैल्यूएशन","मॉड्युलर"],civil:["ठेकेदारी","प्रॉपर्टी","प्लॉटिंग","हॉस्टल","आर्किटेक्ट","गोदाम","CAD","वास्तु","बिल्डिंग मटीरियल","प्रॉपर्टी वैल्यूएशन","मॉड्युलर","इंटीरियर"],engg:["वर्कशॉप","सोलर","CCTV","गैराज","निर्माण"],it:["IT सर्विस","ऐप","CCTV","कंप्यूटर","डिजिटल","ई-कॉमर्स"],med:["क्लिनिक","लैब","मेडिकल","योग","ब्यूटी","काउंसलिंग","फिजियोथेरेपी","हर्बल"],sci:["केमिकल","खाद्य प्रसंस्करण","कोचिंग","लैब","सोलर","हर्बल"],math:["कोचिंग","ट्यूशन","अकाउंटिंग","ऐप","फाइनेंस"],arts:["ट्रांसलेशन","कंटेंट","डांस","गायन","क्लासेस","आर्किटेक्ट","फोटोग्राफी","मेहंदी","क्राफ्ट","ग्राफ़िक"],psy:["काउंसलिंग","कोचिंग","स्कूल","HR","योग"],pol:["सामाजिक","CSC","कंसल्टिंग","इवेंट"],law:["कानूनी","प्रॉपर्टी","रियल एस्टेट","प्लॉटिंग","कंसल्टिंग"],edu:["स्कूल","कोचिंग","ट्यूशन","कंप्यूटर","क्लासेस","काउंसलिंग"],agr:["कृषि","डेयरी","नर्सरी","खाद्य प्रसंस्करण","मुर्गी"],media:["मीडिया","कंटेंट","फोटोग्राफी","डिजिटल"],hosp:["रेस्टोरेंट","होमस्टे","ट्रैवल","इवेंट","कैटरिंग","बेकरी","कैफे"],none:[]};
+var EF={fin:["फाइनेंस","बीमा","कंसल्टिंग","अकाउंटिंग","CSC"],acc:["अकाउंटिंग","फाइनेंस","कंसल्टिंग","CSC"],hr:["HR","कंसल्टिंग","कोचिंग","काउंसलिंग"],mkt:["डिजिटल मार्केटिंग","कंटेंट","ई-कॉमर्स","होलसेल","मीडिया"],com:["किराना","होलसेल","ई-कॉमर्स","रिटेल","अकाउंटिंग"],mba:["कंसल्टिंग","HR","होलसेल","फ्रेंचाइज़ी","डिजिटल मार्केटिंग"],arch:["आर्किटेक्ट","ठेकेदारी","प्रॉपर्टी","प्लॉटिंग","डेकोरेशन","ग्राफ़िक","इंटीरियर","CAD","वास्तु","बिल्डिंग मटीरियल","प्रॉपर्टी वैल्यूएशन","मॉड्युलर"],civil:["ठेकेदारी","प्रॉपर्टी","प्लॉटिंग","हॉस्टल","आर्किटेक्ट","गोदाम","CAD","वास्तु","बिल्डिंग मटीरियल","प्रॉपर्टी वैल्यूएशन","मॉड्युलर","इंटीरियर"],engg:["वर्कशॉप","सोलर","CCTV","गैराज","निर्माण"],it:["IT सर्विस","ऐप","CCTV","कंप्यूटर","डिजिटल","ई-कॉमर्स"],med:["क्लिनिक","लैब","मेडिकल","योग /","योग आदि","ब्यूटी","काउंसलिंग","फिजियोथेरेपी","हर्बल"],sci:["केमिकल","खाद्य प्रसंस्करण","कोचिंग","लैब","सोलर","हर्बल"],math:["कोचिंग","ट्यूशन","अकाउंटिंग","ऐप","फाइनेंस"],arts:["ट्रांसलेशन","कंटेंट","डांस","गायन","क्लासेस","आर्किटेक्ट","फोटोग्राफी","मेहंदी","क्राफ्ट","ग्राफ़िक"],psy:["काउंसलिंग","कोचिंग","स्कूल","HR","योग /","योग आदि"],pol:["सामाजिक","CSC","कंसल्टिंग","इवेंट"],law:["कानूनी","प्रॉपर्टी","रियल एस्टेट","प्लॉटिंग","कंसल्टिंग"],edu:["स्कूल","कोचिंग","ट्यूशन","कंप्यूटर","क्लासेस","काउंसलिंग"],agr:["कृषि","डेयरी","नर्सरी","खाद्य प्रसंस्करण","मुर्गी"],media:["मीडिया","कंटेंट","फोटोग्राफी","डिजिटल"],hosp:["रेस्टोरेंट","होमस्टे","ट्रैवल","इवेंट","कैटरिंग","बेकरी","कैफे"],none:[]};
 function eh(x,f){return (EF[f]||[]).some(function(t){return x[0].indexOf(t)>-1})||(x[8]&&x[8].indexOf(f)>-1)}
 function eb(x){var c=0;ef.forEach(function(f){var w=EF[f]||[];if(w.some(function(t){return x[0].indexOf(t)>-1}))c+=(w[0]&&x[0].indexOf(w[0])>-1)?12:6;else if(x[8]&&x[8].indexOf(f)>-1)c+=3});var b=Math.min(24,c);if(b&&ans.lv!=="t12"&&x[2][3]>=4)b+=4;return b}
 var REG={mum:["फाइनेंस","बीमा","मीडिया","होटल","रियल एस्टेट","कंसल्टेंसी","ट्रेडिंग","होलसेल"],pun:["IT","सॉफ्टवेयर","ऐप","कोचिंग","स्कूल","ऑटो","इंजीनियरिंग","कंप्यूटर"],nas:["अंगूर","प्याज़","प्रोसेसिंग","पर्यटन","टूर","सब्ज़ी"],nag:["संतरा","लॉजिस्टिक्स","गोदाम","ट्रक","कोल्ड"],ama:["कपास","सोयाबीन","दाल","तेल मिल","जिनिंग","टेक्सटाइल","कपड़ा"],bul:["सोयाबीन","कपास","चना","दाल","बेसन","डेयरी","किराना","कोचिंग","फाइनेंस","क्रेडिट","निर्माण"],sam:["ऑटो","इंजीनियरिंग","फार्मा","पर्यटन","टूर","वर्कशॉप"],kol:["हल्दी","गुड़","अंगूर","किशमिश","इंजीनियरिंग","प्रोसेसिंग","कपड़ा"],sol:["टेक्सटाइल","कपड़ा","तौलिया","गारमेंट","सोलर"],jal:["केला","तेल","कपास","दाल","प्रोसेसिंग","लॉजिस्टिक्स"],lat:["सोयाबीन","दाल","प्रोसेसिंग","गोदाम","कोचिंग","क्लिनिक","स्कूल"],kon:["आम","काजू","मछली","पर्यटन","होमस्टे","होटल","रिसॉर्ट"],tha:["लॉजिस्टिक्स","गोदाम","केमिकल","निर्माण","रियल एस्टेट","कंसल्टेंसी","मछली","कपड़ा"]};
@@ -382,45 +390,194 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
     return trPrefix + ": " + parts.join(", ");
   }
 
+  var HOBBY_TITLES = [
+    "मेहंदी और ब्राइडल आर्ट सर्विस",
+    "गायन / ऑर्केस्ट्रा ग्रुप और लाइव शो",
+    "डांस क्लासेस / नृत्य अकादमी"
+  ];
+
+  var STAGE_WHY_MAP = {
+    "विद्यार्थी": "विद्यार्थी / कम निवेश से तेज़ शुरुआत के अनुकूल",
+    "नौकरी": "नौकरी के साथ पार्ट-टाइम या प्लान्ड ट्रांज़िशन के अनुकूल",
+    "गृहिणी": "घर से या लचीले समय में चलाने के अनुकूल",
+    "व्यवसायी": "मौजूदा व्यापारिक अनुभव और विस्तार क्षमता के अनुकूल",
+    "किसान": "खेती, ग्रामीण संसाधन और वैल्यू-एडिशन से जुड़ाव",
+    "अन्य": "अनुभव-आधारित स्थिर और भरोसेमंद संचालन"
+  };
+
+  var PLAYBOOK_STEPS = {
+    o: {
+      d3060: "2–3 पायलट क्लाइंट्स को सशुल्क सेवा देकर केस-स्टडी, वर्कफ़्लो और मासिक रिटेनर दर तय करें।",
+      d6090: "रेफरल व लीड सिस्टम चलाकर कम से कम 5 नियमित ग्राहक जोड़ें और दोहराए जाने वाले काम ऑटोमेट करें।"
+    },
+    s: {
+      d3060: "पहले 5 सशुल्क ग्राहक लेकर सेवा की गुणवत्ता, स्टैंडर्ड चेकलिस्ट और तय शुल्क पैकेज पक्का करें।",
+      d6090: "पुराने ग्राहकों से रेफरल और रिपीट कॉन्ट्रैक्ट लें; काम बढ़ने पर 1 सहायक जोड़ें।"
+    },
+    t: {
+      d3060: "शीर्ष 20% तेज़ बिकने वाले उत्पादों पर ध्यान दें, उधार सीमित रखें और स्टॉक टर्नओवर मापें।",
+      d6090: "सप्लायर से बेहतर मार्जिन तय करें, नियमित खरीदारों की सूची बनाएँ और लाभकारी उत्पाद बढ़ाएँ।"
+    },
+    m: {
+      d3060: "छोटे बैच की उत्पादन लागत, वेस्टेज और पैकिंग मानक तय करके 5–10 दुकानों/ग्राहकों से रिपीट ऑर्डर लें।",
+      d6090: "थोक खरीदार जोड़ें, कच्चे माल की पक्की सप्लाई बनाएँ और लाभ मार्जिन 18–25% स्तर पर स्थिर करें।"
+    },
+    a: {
+      d3060: "पहले सीजन/बैच की लागत, नुकसान और मंडी-सीधे बिक्री रेट की तुलना करके पक्के खरीदार जोड़ें।",
+      d6090: "बिचौलियों पर निर्भरता कम कर वैल्यू-एडेड पैकिंग या सीधी सप्लाई से मुनाफा बढ़ाएँ।"
+    },
+    h: {
+      d3060: "सरकारी लाइसेंस/मानक पूरे कर 10 शुरुआती ग्राहकों को सेवा दें और भरोसा व समीक्षा (Reviews) जमा करें।",
+      d6090: "नियमित अपॉइंटमेंट व फॉलो-अप सिस्टम बनाएँ और आस-पास के क्षेत्र में पहचान मजबूत करें।"
+    },
+    e: {
+      d3060: "पहले बैच के परिणाम और अभिभावक/छात्र फीडबैक को रिकॉर्ड कर 2 नए बैच भरें।",
+      d6090: "सिलेबस, टेस्ट सिस्टम और रेफरल डिस्काउंट से हर तिमाही स्थायी छात्र संख्या बढ़ाएँ।"
+    }
+  };
+
+  function getPlaybook(x) {
+    var sec = x[1] || [];
+    var code = x[7] || "ss";
+    if (sec.indexOf("agr") > -1 || code[0] === "a") return PLAYBOOK_STEPS.a;
+    if (sec.indexOf("hlt") > -1) return PLAYBOOK_STEPS.h;
+    if (sec.indexOf("edu") > -1) return PLAYBOOK_STEPS.e;
+    if (code[1] === "o" || sec.indexOf("tec") > -1 || sec.indexOf("mkt") > -1) return PLAYBOOK_STEPS.o;
+    if (code[0] === "m" || sec.indexOf("mfg") > -1) return PLAYBOOK_STEPS.m;
+    if (code[0] === "t" || sec.indexOf("ret") > -1 || sec.indexOf("frn") > -1) return PLAYBOOK_STEPS.t;
+    return PLAYBOOK_STEPS.s;
+  }
+
   function qb(x) {
     function g(a) { return a.filter(function (t) { return ql.indexOf(t) > -1; }).length; }
     function h(a) { return x[1].some(function (t) { return a.indexOf(t) > -1; }); }
     var b = 0;
-    if (x[2][5] >= 4) b += Math.min(9, g(["explain", "talk", "sell", "nego", "mix", "calm"]) * 3);
-    if (x[2][1] >= 4 || x[7][1] === "f" || x[7][0] === "a") b += Math.min(6, g(["fit", "hard", "trav", "punct"]) * 2);
-    if (h(["fin", "ins", "svc", "edu", "hlt", "rea"])) b += Math.min(6, g(["honest", "serve", "pat"]) * 2);
-    if (h(["fin", "ins", "ret", "svc"])) b += g(["math"]) * 4;
-    if (h(["art", "ent", "mkt"])) b += g(["creat"]) * 4;
-    if (h(["tec", "edu"])) b += g(["learn"]) * 4;
-    if (x[2][0] >= 4) b += g(["lead"]) * 3;
-    if (h(["trv", "ent", "edu"])) b += g(["lang"]) * 3;
-    return b;
+    if (x[2][5] >= 4) b += Math.min(3, g(["explain", "talk", "sell", "nego", "mix", "calm"]));
+    if (x[2][1] >= 4 || (x[7] && (x[7][1] === "f" || x[7][0] === "a"))) b += Math.min(2, g(["fit", "hard", "trav", "punct"]));
+    if (h(["fin", "ins", "svc", "edu", "hlt", "rea"])) b += Math.min(2, g(["honest", "serve", "pat"]));
+    if (h(["fin", "ins", "ret", "svc"])) b += g(["math"]) * 1.5;
+    if (h(["art", "ent", "mkt"])) b += g(["creat"]) * 1.5;
+    if (h(["tec", "edu"])) b += g(["learn"]) * 1.5;
+    if (x[2][0] >= 4) b += g(["lead"]) * 1.5;
+    if (h(["trv", "ent", "edu"])) b += g(["lang"]);
+    return Math.min(8, b);
+  }
+
+  function stageFitDelta(x) {
+    var st = ans.st || "";
+    var team = ans.team || "";
+    var lv = ans.lv || "";
+    var reqCap = x[2][0];
+    var reqTime = x[2][1];
+    var reqExp = x[2][3];
+    var sec = x[1] || [];
+    var code = x[7] || "ss";
+    var delta = 0;
+    var stageMatched = false;
+
+    if (st === "विद्यार्थी") {
+      if (reqCap <= 2 || code[1] === "o" || sec.indexOf("tec") > -1 || sec.indexOf("edu") > -1 || sec.indexOf("mkt") > -1) {
+        delta += reqCap <= 2 ? 10 : 4;
+        stageMatched = true;
+      }
+      if (reqCap >= 4) delta -= 16;
+      if (reqCap === 3 && code[1] !== "o") delta -= 4;
+      if (reqTime === 5 && reqCap >= 3) delta -= 4;
+    } else if (st === "नौकरी") {
+      if (reqTime <= 4 || code[1] === "o" || code[0] === "s" || sec.indexOf("svc") > -1 || sec.indexOf("fin") > -1 || sec.indexOf("tec") > -1) {
+        delta += 9;
+        stageMatched = true;
+      }
+      if (reqTime === 5 && ans.time <= 3) delta -= 11;
+    } else if (st === "गृहिणी") {
+      if (code[1] === "h" || code[1] === "o" || sec.indexOf("food") > -1 || sec.indexOf("edu") > -1 || sec.indexOf("art") > -1 || sec.indexOf("hlt") > -1) {
+        delta += 10;
+        stageMatched = true;
+      }
+      if (code[1] === "f" || (reqCap >= 5 && sec.indexOf("rea") === -1)) delta -= 11;
+    } else if (st === "व्यवसायी") {
+      if (reqCap >= 3 || sec.indexOf("frn") > -1 || sec.indexOf("mfg") > -1 || sec.indexOf("ret") > -1 || sec.indexOf("svc") > -1 || sec.indexOf("rea") > -1) {
+        delta += 10;
+        stageMatched = true;
+      }
+      if (reqCap === 1 && sec.indexOf("tec") === -1 && sec.indexOf("svc") === -1 && sec.indexOf("fin") === -1 && sec.indexOf("mkt") === -1) delta -= 7;
+    } else if (st === "किसान") {
+      if (sec.indexOf("agr") > -1 || sec.indexOf("food") > -1 || code[0] === "a") {
+        delta += 12;
+        stageMatched = true;
+      }
+    } else if (st === "अन्य") {
+      if (sec.indexOf("svc") > -1 || sec.indexOf("fin") > -1 || sec.indexOf("edu") > -1 || sec.indexOf("rea") > -1) {
+        delta += 9;
+        stageMatched = true;
+      }
+      if (code[1] === "f" || (reqCap >= 4 && reqTime === 5 && sec.indexOf("rea") === -1)) delta -= 7;
+    }
+
+    if (team === "अकेले") {
+      if (code[1] === "o" || code[0] === "s" || reqCap <= 2) delta += 4;
+      if (sec.indexOf("mfg") > -1 && reqCap >= 4) delta -= 6;
+    } else if (team === "परिवार के साथ") {
+      if (sec.indexOf("food") > -1 || sec.indexOf("ret") > -1 || sec.indexOf("agr") > -1 || sec.indexOf("edu") > -1 || code[1] === "h") delta += 5;
+    } else if (team === "पार्टनर के साथ" || team === "टीम बनाकर") {
+      if (reqCap >= 3 || sec.indexOf("mfg") > -1 || sec.indexOf("frn") > -1 || sec.indexOf("svc") > -1 || sec.indexOf("mkt") > -1 || sec.indexOf("tec") > -1) delta += 5;
+    }
+
+    if ((lv === "pg" || lv === "pro") && (sec.indexOf("svc") > -1 || sec.indexOf("fin") > -1 || sec.indexOf("hlt") > -1 || sec.indexOf("tec") > -1)) {
+      delta += 3;
+    } else if (lv === "t12" && reqExp >= 5 && (sec.indexOf("hlt") > -1 || sec.indexOf("svc") > -1)) {
+      delta -= 5;
+    }
+
+    if (HOBBY_TITLES.indexOf(x[0]) > -1) {
+      var explicitHobbySkill = x[3].some(function (t) { return sk.indexOf(t) > -1; });
+      if (!explicitHobbySkill) delta -= 12;
+    }
+
+    return { delta: delta, stageMatched: stageMatched };
   }
 
   function pen(i, h, n) {
-    return i === 7 ? Math.max(0, h - n) : Math.max(0, n - h) + 0.25 * Math.max(0, h - n);
+    if (i === 0) {
+      // Capital is a hard feasibility constraint: lacking money hurts much more than extra money
+      if (n > h) return (n - h) * 1.65;
+      return 0.15 * (h - n);
+    }
+    return i === 7 ? Math.max(0, h - n) : Math.max(0, n - h) + 0.2 * Math.max(0, h - n);
   }
 
   function pk(l, n) {
-    var c = {}, out = [];
+    var gCount = {}, sCount = {}, out = [];
     l.forEach(function (o) {
+      if (out.length >= n) return;
       var g = o.x[9];
       if (g !== undefined) {
-        c[g] = (c[g] || 0) + 1;
-        if (c[g] > 2) return;
+        gCount[g] = (gCount[g] || 0) + 1;
+        if (gCount[g] > 1) return;
       }
-      if (out.length < n) out.push(o);
+      var prim = (o.x[1] && o.x[1][0]) || "gen";
+      sCount[prim] = (sCount[prim] || 0) + 1;
+      if (sCount[prim] > 2) return;
+      out.push(o);
     });
+    if (out.length < n) {
+      l.forEach(function (o) {
+        if (out.length >= n) return;
+        if (out.indexOf(o) === -1) out.push(o);
+      });
+    }
     return out;
   }
 
   function serializeIdea(o) {
     var x = o.x;
+    var pb = getPlaybook(x);
     var why = [];
     if (o.fm.length) why.push("शिक्षा/क्षेत्र: " + o.fm.map(function (f) { return EFL[f]; }).join(", "));
     if (o.sm.length) why.push("कौशल: " + o.sm.map(function (k) { return SK[k]; }).join(", "));
     if (o.im.length) why.push("रुचि: " + o.im.map(function (k) { return IN[k]; }).join(", "));
     if (o.am.length) why.push("साधन: " + o.am.map(function (k) { return AS[k]; }).join(", "));
+    if (o.stMatched && ans.st && STAGE_WHY_MAP[ans.st]) why.push(STAGE_WHY_MAP[ans.st]);
     if (o.q >= 3) why.push("आपके गुण इस काम में मदद करेंगे");
     if (o.r) why.push("आपके क्षेत्र की स्थानीय माँग से मेल");
     return {
@@ -431,8 +588,8 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
       capital_label: CP[x[2][0] - 1] || "",
       speed_label: SP[x[2][7] - 1] || "",
       day_1_30: x[6],
-      day_31_60: "पहला पेड ग्राहक या ऑर्डर लें और कीमत व लागत का हिसाब बनाएँ।",
-      day_61_90: "नतीजे देखकर तय करें कि बढ़ाना है, बदलना है या रुकना है।",
+      day_31_60: pb.d3060,
+      day_61_90: pb.d6090,
       gaps: o.g || []
     };
   }
@@ -844,31 +1001,61 @@ I.forEach(function(x){Object.keys(XS).forEach(function(k){XS[k].forEach(function
           ef.forEach(function (k) { selectedTags.push({ kind: "edu", label: EFL[k] }); });
           ql.forEach(function (k) { selectedTags.push({ kind: "quality", label: QT[k] }); });
 
-          var r = I.map(function (x) {
-            var s = 0, g = [];
+          var r = I.map(function (x, idx) {
+            var penSum = 0, g = [];
             K.forEach(function (k, i) {
               var hv = (k === "cap" && ans.loan === "y") ? Math.min(5, ans[k] + 1) : ans[k];
-              s += pen(i, hv, x[2][i]);
+              penSum += pen(i, hv, x[2][i]);
               if (i < 7 && x[2][i] - ans[k] >= 2) g.push(L[k]);
               if (i === 7 && ans[k] - x[2][i] >= 2) g.push("कमाई की गति");
             });
-            var ks2 = x[3].filter(function (t) { return sk.indexOf(t) > -1; }).length;
-            var as2 = x[4].filter(function (t) { return as.indexOf(t) > -1; }).length;
-            var in2 = x[1].filter(function (t) { return it.indexOf(t) > -1; }).length;
-            var sc = 100 - (s / 8) * 30 + Math.min(18, ks2 * 6) + Math.min(12, as2 * 8) + Math.min(12, in2 * 8) + ((x[7] && ans.cat !== "x" && x[7][0] === ans.cat) ? 10 : 0) + ((x[7] && x[7][1] === ans.place) ? 6 : 0) + qb(x) + eb(x) + rb(x);
+
+            // 1. Resource feasibility (0..32 pts)
+            var resPts = Math.max(0, 32 - penSum * 2.45);
+
+            // 2. Skills, Assets & Qualities (0..25 pts)
+            var matchedSkills = x[3].filter(function (t) { return sk.indexOf(t) > -1; });
+            var ks2 = matchedSkills.length;
+            var skillPts = x[3].length === 0 ? 4.5 : (ks2 > 0 ? Math.min(15, 9 + (ks2 - 1) * 4) : 0);
+            var matchedAssets = x[4].filter(function (t) { return as.indexOf(t) > -1; });
+            var as2 = matchedAssets.length;
+            var assetPts = as2 > 0 ? Math.min(6, as2 * 4.5) : (x[4].length && ans.cap < 4 ? -4.5 : 0);
+            var qPts = qb(x);
+
+            // 3. Sector / Interest Fit (0..15 pts)
+            var matchedInt = x[1].filter(function (t) { return it.indexOf(t) > -1; });
+            var inPts = it.length === 0 ? 0 : (matchedInt.length > 0 ? (it.indexOf(x[1][0]) > -1 ? 11 : 7) + Math.min(4, (matchedInt.length - 1) * 3) : -4);
+
+            // 4. Education & Experience Fit (0..14 pts)
+            var eRaw = eb(x);
+            var eduPts = Math.min(14, eRaw * 0.56);
+
+            // 5. Status, Team, Category, Workplace & Commercial Realism (-20..+24 pts)
+            var stFit = stageFitDelta(x);
+            var catPts = ans.cat === "x" ? 3 : (x[7] && x[7][0] === ans.cat ? 6.5 : -3.5);
+            var placePts = (x[7] && x[7][1] === ans.place) ? 5 : -2;
+            var rRaw = rb(x);
+            var regPts = Math.min(6, rRaw * 0.75);
+            var detailBonus = x[9] === undefined ? 4.2 : 0; // Prefer curated full business profiles over generic group variants
+
+            var rawScore = 16 + resPts + skillPts + assetPts + qPts + inPts + eduPts + stFit.delta + catPts + placePts + regPts + detailBonus;
+            var calibratedPct = Math.max(42, Math.min(95, Math.round(rawScore * 0.84)));
+
             return {
               x: x,
-              sc: Math.max(0, Math.min(99, Math.round(sc * 0.8))),
+              raw: rawScore - idx * 0.001,
+              sc: calibratedPct,
               g: g,
-              q: qb(x),
-              e: eb(x),
-              r: rb(x),
+              q: qPts,
+              e: eRaw,
+              r: rRaw,
+              stMatched: stFit.stageMatched,
               fm: ef.filter(function (f) { return eh(x, f); }),
-              sm: x[3].filter(function (t) { return sk.indexOf(t) > -1; }),
-              im: x[1].filter(function (t) { return it.indexOf(t) > -1; }),
-              am: x[4].filter(function (t) { return as.indexOf(t) > -1; })
+              sm: matchedSkills,
+              im: matchedInt,
+              am: matchedAssets
             };
-          }).sort(function (a, b) { return b.sc - a.sc; });
+          }).sort(function (a, b) { return b.raw - a.raw; });
 
           var ed = pk(r.filter(function (o) { return o.e > 0; }), 5);
           var seen = ed.map(function (o) { return o.x[0]; });

@@ -342,7 +342,7 @@
           </div>
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <span style="font-size: 0.82rem; color: #047857; font-weight: 700;">
-              Showing <span id="bizVisibleRowCount">{{ business_submissions|length }}</span> of <span id="bizTotalRowCount">{{ business_submissions|length }}</span> Business Reports
+              Showing <span id="bizVisibleRowCount">{{ business_submissions|length }}</span> of <span id="bizTotalRowCount">{{ business_submissions|length }}</span> 75-Q Business Reports (+ {{ (business_finder_submissions or [])|length }} Finder Reports below = {{ business_submissions|length + (business_finder_submissions or [])|length }} Total)
             </span>
           </div>
         </div>
@@ -381,8 +381,15 @@
                   <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">{{ item.student_class }} &middot; {{ item.school_name }}</div>
                 </td>
                 <td style="padding: 16px 20px; white-space: nowrap;">
+                  {% set raw_ph = (item.parent_phone or '')|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') %}
+                  {% set clean_ph = ('91' ~ raw_ph[-10:]) if raw_ph|length >= 10 else raw_ph %}
                   <div style="font-weight: 700; color: #1e293b;">{{ item.parent_phone }}</div>
-                  <div style="font-size: 0.78rem; color: #64748b;">{{ item.parent_email }}</div>
+                  <div style="font-size: 0.78rem; color: #64748b;">{{ item.parent_name }}</div>
+                  {% if clean_ph %}
+                  <a href="https://wa.me/{{ clean_ph }}?text={{ ('Namaste ' ~ item.student_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy. I have reviewed your Business Psychometric Assessment (' ~ item.id ~ ' · ' ~ (item.school_name or 'Executive Track') ~ '). Idea: ' ~ item.idea_score ~ '% | Completion: ' ~ item.completion_score ~ '% | Execution Gap: ' ~ item.execution_gap ~ '% (' ~ item.consistency_risk ~ '). Let us connect for your 1-on-1 executive report debrief.') | urlencode }}" target="_blank" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; color: #15803d; font-weight: 700; margin-top: 4px; text-decoration: none;">
+                    <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+                  </a>
+                  {% endif %}
                 </td>
                 <td style="padding: 16px 20px; white-space: nowrap;">
                   <div style="font-size: 0.82rem; color: #334155;">Idea: <strong>{{ item.idea_score }}%</strong> &rarr; Comp: <strong>{{ item.completion_score }}%</strong></div>
@@ -403,6 +410,8 @@
                   </select>
                 </td>
                 <td style="padding: 12px 14px; text-align: right;">
+                  {% set raw_ph2 = (item.parent_phone or '')|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') %}
+                  {% set clean_ph2 = ('91' ~ raw_ph2[-10:]) if raw_ph2|length >= 10 else raw_ph2 %}
                   <div style="display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
                     <button type="button" class="btn btn-secondary view-details-btn" data-id="{{ item.id }}" style="padding: 6px 10px; font-size: 0.8rem; background: #ffffff; color: #065f46; border: 1px solid #059669;">
                       <i class="fa-solid fa-eye"></i> Details
@@ -410,6 +419,11 @@
                     <a href="/api/admin/reports/{{ item.id }}/pdf" target="_blank" class="btn btn-primary" style="padding: 6px 10px; font-size: 0.8rem; background: #065f46; border-color: #065f46; color: #ffffff; text-decoration: none;">
                       <i class="fa-solid fa-file-pdf"></i> PDF
                     </a>
+                    {% if clean_ph2 %}
+                    <a href="https://wa.me/{{ clean_ph2 }}?text={{ ('Namaste ' ~ item.student_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy. Your Executive Business Psychometric Report (' ~ item.id ~ ') is ready. Consistency: ' ~ item.consistency_score ~ '% (' ~ item.consistency_risk ~ '), Execution Gap: ' ~ item.execution_gap ~ '%. Sharing your diagnostic summary & report debrief details here.') | urlencode }}" target="_blank" class="btn btn-primary" style="padding: 6px 10px; font-size: 0.8rem; background: #15803d; border-color: #15803d; color: #ffffff; text-decoration: none;">
+                      <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                    </a>
+                    {% endif %}
                     <button type="button" class="btn btn-secondary delete-report-btn" data-id="{{ item.id }}" data-name="{{ item.student_name }}" style="padding: 6px 10px; font-size: 0.8rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
                       <i class="fa-solid fa-trash"></i> Delete
                     </button>
@@ -485,10 +499,18 @@
                   {% endif %}
                 </td>
                 <td style="padding: 12px 14px; text-align: right; white-space: nowrap;">
-                  <div style="display: inline-flex; gap: 6px; align-items: center;">
+                  {% set bf_raw_ph = (bf.phone or '')|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') %}
+                  {% set bf_clean_ph = ('91' ~ bf_raw_ph[-10:]) if bf_raw_ph|length >= 10 else bf_raw_ph %}
+                  {% set bf_top_idea = bf.top_education_ideas[0].title if bf.top_education_ideas else (bf.top_other_ideas[0].title if bf.top_other_ideas else 'Matched Venture Options') %}
+                  <div style="display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
                     <button type="button" class="btn btn-secondary view-bf-details-btn" data-id="{{ bf.id }}" style="padding: 6px 10px; font-size: 0.78rem; background: #ffffff; color: #92400e; border: 1px solid #f59e0b;">
                       <i class="fa-solid fa-eye"></i> View Ideas
                     </button>
+                    {% if bf_clean_ph %}
+                    <a href="https://wa.me/{{ bf_clean_ph }}?text={{ ('Namaste ' ~ bf.participant_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy regarding your Find Your Right Business report (' ~ bf.id ~ '). Readiness Score: ' ~ bf.readiness_score ~ '/100 | Attitude: ' ~ bf.attitude_score ~ '/100 | Top Match: ' ~ bf_top_idea ~ '. Let us discuss your 90-day business launch plan.') | urlencode }}" target="_blank" class="btn btn-primary" style="padding: 6px 10px; font-size: 0.78rem; background: #15803d; border-color: #15803d; color: #ffffff; text-decoration: none;">
+                      <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                    </a>
+                    {% endif %}
                     <button type="button" class="btn btn-secondary delete-bf-btn" data-id="{{ bf.id }}" data-name="{{ bf.participant_name }}" style="padding: 6px 10px; font-size: 0.78rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
                       <i class="fa-solid fa-trash"></i> Delete
                     </button>
@@ -2571,8 +2593,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pdfLink) pdfLink.style.display = 'none';
         if (emailLink) emailLink.style.display = 'none';
         if (waLink) {
-          const cleanPh = (entry.phone || '').replace(/[^0-9]/g, '');
-          waLink.href = `https://wa.me/${cleanPh}?text=${encodeURIComponent(`Hello ${entry.participant_name || ''}, regarding your Business Finder evaluation (${entry.id}, Readiness Score ${entry.readiness_score}/100) at Dodia Academy.`)}`;
+          const digits = (entry.phone || '').replace(/[^0-9]/g, '');
+          const cleanPh = digits.length >= 10 ? ('91' + digits.slice(-10)) : digits;
+          const topIdea = (topEdu[0]?.title || topOth[0]?.title || 'Matched Business Ideas');
+          waLink.href = `https://wa.me/${cleanPh}?text=${encodeURIComponent(`Namaste ${entry.participant_name || ''} Ji, this is Mr. Tushar Dodia from Dodia Academy regarding your Find Your Right Business report (${entry.id}). Readiness Score: ${entry.readiness_score}/100 | Attitude: ${entry.attitude_score}/100 | Top Match: ${topIdea}.`)}`;
           waLink.style.display = cleanPh ? 'inline-flex' : 'none';
         }
 
@@ -2797,9 +2821,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Configure WhatsApp & Email sharing links
-        const cleanPhone = (data.parent_phone || '').replace(/[^0-9]/g, '');
-        const waMsg = encodeURIComponent(`Hello ${data.parent_name || 'Parent'}, this is Mr. Tushar Dodia from Dodia Academy. We have evaluated the Psychometric Assessment for ${data.student_name} (Report ID: ${data.id}). Execution Gap: ${data.execution_gap}% (${data.consistency_risk}). You can access the official 8-page developmental dossier here: https://tushar-dodia-academy.onrender.com/api/reports/${data.id}/pdf . Kindly let me know a convenient time for our 1-on-1 clinical debrief session.`);
-        document.getElementById('modalWhatsAppShareLink').href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+        const rawDigits = (data.parent_phone || '').replace(/[^0-9]/g, '');
+        const cleanPhone = rawDigits.length >= 10 ? ('91' + rawDigits.slice(-10)) : rawDigits;
+        const isBizReport = String(data.tier || '').toLowerCase() === 'business';
+        const waMsg = isBizReport
+          ? encodeURIComponent(`Namaste ${data.student_name || 'Founder'} Ji, this is Mr. Tushar Dodia from Dodia Academy. We have evaluated your Executive Business Psychometric Report (${data.id}, ${data.school_name || ''}). Consistency: ${data.consistency_score}% (${data.consistency_risk}) | Execution Gap: ${data.execution_gap}%. Let us schedule our 1-on-1 executive debrief session.`)
+          : encodeURIComponent(`Hello ${data.parent_name || 'Parent'}, this is Mr. Tushar Dodia from Dodia Academy. We have evaluated the Psychometric Assessment for ${data.student_name} (Report ID: ${data.id}). Execution Gap: ${data.execution_gap}% (${data.consistency_risk}). You can access the official 8-page developmental dossier here: https://consultwithtushardodia.com/api/reports/${data.id}/pdf . Kindly let me know a convenient time for our 1-on-1 debrief session.`);
+        const modalWaEl = document.getElementById('modalWhatsAppShareLink');
+        if (modalWaEl) {
+          modalWaEl.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+          modalWaEl.style.display = cleanPhone ? 'inline-flex' : 'none';
+        }
 
         const emailSubject = encodeURIComponent(`Official Psychometric Diagnostic Report - ${data.student_name} | Dodia Academy`);
         const emailBody = encodeURIComponent(`Dear ${data.parent_name || 'Parent'},\n\nGreetings from Mr. Tushar Dodia and Dodia Academy.\n\nWe have completed the psychometric evaluation for ${data.student_name} (${data.student_class}, ${data.school_name}).\n\nOfficial Report ID: ${data.id}\nExecution Gap: ${data.execution_gap}%\nConsistency Risk: ${data.consistency_risk}\nAcademic Aptitude: ${data.academic_score}%\n\nYour official 8-page developmental report is ready for download at:\nhttps://tushar-dodia-academy.onrender.com/api/reports/${data.id}/pdf\n\nPlease reply to this email or message me directly on WhatsApp at +91 77418 23212 to schedule our 1-on-1 clinical parent debrief session.\n\nWarm Regards,\nMr. Tushar Dodia\nFounder & Chief Assessor, Dodia Academy`);

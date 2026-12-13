@@ -372,36 +372,36 @@
               {% endif %}
               {% for item in business_submissions %}
               <tr class="biz-report-row" data-id="{{ item.id }}" data-status="{{ item.status }}" data-text="{{ item.student_name }} {{ item.school_name }} {{ item.student_class }} {{ item.parent_phone }} {{ item.id }}" style="border-bottom: 1px solid #ecfdf5;">
-                <td style="padding: 16px 20px; font-weight: 800; color: #065f46; white-space: nowrap;">
+                <td style="padding: 12px 10px; font-weight: 800; color: #065f46; white-space: nowrap;">
                   <code>{{ item.id }}</code>
                   <div style="font-size: 0.72rem; color: #64748b; font-weight: 600;">{{ item.created_at[:10] }}</div>
                 </td>
-                <td style="padding: 16px 20px;">
-                  <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.95rem;">{{ item.student_name }}</div>
-                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">{{ item.student_class }} &middot; {{ item.school_name }}</div>
+                <td style="padding: 12px 10px; max-width: 190px;">
+                  <div style="font-weight: 800; color: var(--royal-navy); font-size: 0.92rem;">{{ item.student_name }}</div>
+                  <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">{{ item.student_class }} &middot; {{ item.school_name }}</div>
                 </td>
-                <td style="padding: 16px 20px; white-space: nowrap;">
+                <td style="padding: 12px 10px; max-width: 190px; word-break: break-word;">
                   {% set raw_ph = (item.parent_phone or '')|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') %}
                   {% set clean_ph = ('91' ~ raw_ph[-10:]) if raw_ph|length >= 10 else raw_ph %}
                   <div style="font-weight: 700; color: #1e293b;">{{ item.parent_phone }}</div>
-                  <div style="font-size: 0.78rem; color: #64748b;">{{ item.parent_name }}</div>
+                  <div style="font-size: 0.75rem; color: #64748b;">{{ item.parent_email }}</div>
                   {% if clean_ph %}
-                  <a href="https://wa.me/{{ clean_ph }}?text={{ ('Namaste ' ~ item.student_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy. I have reviewed your Business Psychometric Assessment (' ~ item.id ~ ' · ' ~ (item.school_name or 'Executive Track') ~ '). Idea: ' ~ item.idea_score ~ '% | Completion: ' ~ item.completion_score ~ '% | Execution Gap: ' ~ item.execution_gap ~ '% (' ~ item.consistency_risk ~ '). Let us connect for your 1-on-1 executive report debrief.') | urlencode }}" target="_blank" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; color: #15803d; font-weight: 700; margin-top: 4px; text-decoration: none;">
+                  <a href="https://wa.me/{{ clean_ph }}?text={{ ('Namaste ' ~ item.student_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy. I have reviewed your Business Psychometric Assessment (' ~ item.id ~ ' · ' ~ (item.school_name or 'Executive Track') ~ '). Idea: ' ~ item.idea_score ~ '% | Completion: ' ~ item.completion_score ~ '% | Execution Gap: ' ~ item.execution_gap ~ '% (' ~ item.consistency_risk ~ '). Let us connect for your 1-on-1 executive report debrief.') | urlencode }}" target="_blank" style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; color: #15803d; font-weight: 700; margin-top: 3px; text-decoration: none;">
                     <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
                   </a>
                   {% endif %}
                 </td>
-                <td style="padding: 16px 20px; white-space: nowrap;">
-                  <div style="font-size: 0.82rem; color: #334155;">Idea: <strong>{{ item.idea_score }}%</strong> &rarr; Comp: <strong>{{ item.completion_score }}%</strong></div>
-                  <div style="font-size: 0.82rem; font-weight: 800; color: #dc2626; margin-top: 2px;">Gap: {{ item.execution_gap }}%</div>
+                <td style="padding: 12px 10px; white-space: nowrap;">
+                  <div style="font-size: 0.8rem; color: #334155;">Idea: <strong>{{ item.idea_score }}%</strong> &rarr; Comp: <strong>{{ item.completion_score }}%</strong></div>
+                  <div style="font-size: 0.8rem; font-weight: 800; color: #dc2626; margin-top: 2px;">Gap: {{ item.execution_gap }}%</div>
                 </td>
-                <td style="padding: 16px 20px; white-space: nowrap;">
-                  <span style="background: {{ '#fee2e2' if 'HIGH' in item.consistency_risk|upper else ('#fef3c7' if 'MODERATE' in item.consistency_risk|upper else '#dcfce7') }}; color: {{ '#991b1b' if 'HIGH' in item.consistency_risk|upper else ('#92400e' if 'MODERATE' in item.consistency_risk|upper else '#166534') }}; font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: var(--radius-full); display: inline-block;">
+                <td style="padding: 12px 10px; white-space: nowrap;">
+                  <span style="background: {{ '#fee2e2' if 'HIGH' in item.consistency_risk|upper else ('#fef3c7' if 'MODERATE' in item.consistency_risk|upper else '#dcfce7') }}; color: {{ '#991b1b' if 'HIGH' in item.consistency_risk|upper else ('#92400e' if 'MODERATE' in item.consistency_risk|upper else '#166534') }}; font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: var(--radius-full); display: inline-block;">
                     {{ item.consistency_risk }} ({{ item.consistency_score }}%)
                   </span>
                 </td>
-                <td style="padding: 16px 20px;">
-                  <select class="status-selector" data-id="{{ item.id }}" style="font-size: 0.82rem; font-weight: 700; padding: 6px 10px; border-radius: 4px; border: 1px solid #d1fae5; background: #ffffff; color: #064e3b;">
+                <td style="padding: 12px 10px;">
+                  <select class="status-selector" data-id="{{ item.id }}" style="font-size: 0.78rem; font-weight: 700; padding: 5px 8px; border-radius: 4px; border: 1px solid #d1fae5; background: #ffffff; color: #064e3b; max-width: 145px;">
                     <option value="New Submission" {% if item.status == 'New Submission' %}selected{% endif %}>New Submission</option>
                     <option value="Evaluated by Tushar Sir" {% if item.status == 'Evaluated by Tushar Sir' %}selected{% endif %}>Evaluated by Tushar Sir</option>
                     <option value="Debrief Scheduled" {% if item.status == 'Debrief Scheduled' %}selected{% endif %}>Debrief Scheduled</option>
@@ -409,22 +409,22 @@
                     <option value="Completed" {% if item.status == 'Completed' %}selected{% endif %}>Completed</option>
                   </select>
                 </td>
-                <td style="padding: 12px 14px; text-align: right;">
+                <td style="padding: 10px 10px; text-align: right;">
                   {% set raw_ph2 = (item.parent_phone or '')|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') %}
                   {% set clean_ph2 = ('91' ~ raw_ph2[-10:]) if raw_ph2|length >= 10 else raw_ph2 %}
-                  <div style="display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end;">
-                    <button type="button" class="btn btn-secondary view-details-btn" data-id="{{ item.id }}" style="padding: 6px 10px; font-size: 0.8rem; background: #ffffff; color: #065f46; border: 1px solid #059669;">
+                  <div style="display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 185px;">
+                    <button type="button" class="btn btn-secondary view-details-btn" data-id="{{ item.id }}" style="padding: 5px 8px; font-size: 0.74rem; background: #ffffff; color: #065f46; border: 1px solid #059669;">
                       <i class="fa-solid fa-eye"></i> Details
                     </button>
-                    <a href="/api/admin/reports/{{ item.id }}/pdf" target="_blank" class="btn btn-primary" style="padding: 6px 10px; font-size: 0.8rem; background: #065f46; border-color: #065f46; color: #ffffff; text-decoration: none;">
+                    <a href="/api/admin/reports/{{ item.id }}/pdf" target="_blank" class="btn btn-primary" style="padding: 5px 8px; font-size: 0.74rem; background: #065f46; border-color: #065f46; color: #ffffff; text-decoration: none;">
                       <i class="fa-solid fa-file-pdf"></i> PDF
                     </a>
                     {% if clean_ph2 %}
-                    <a href="https://wa.me/{{ clean_ph2 }}?text={{ ('Namaste ' ~ item.student_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy. Your Executive Business Psychometric Report (' ~ item.id ~ ') is ready. Consistency: ' ~ item.consistency_score ~ '% (' ~ item.consistency_risk ~ '), Execution Gap: ' ~ item.execution_gap ~ '%. Sharing your diagnostic summary & report debrief details here.') | urlencode }}" target="_blank" class="btn btn-primary" style="padding: 6px 10px; font-size: 0.8rem; background: #15803d; border-color: #15803d; color: #ffffff; text-decoration: none;">
+                    <a href="https://wa.me/{{ clean_ph2 }}?text={{ ('Namaste ' ~ item.student_name ~ ' Ji, this is Mr. Tushar Dodia from Dodia Academy. Your Executive Business Psychometric Report (' ~ item.id ~ ') is ready. Consistency: ' ~ item.consistency_score ~ '% (' ~ item.consistency_risk ~ '), Execution Gap: ' ~ item.execution_gap ~ '%. Sharing your diagnostic summary & report debrief details here.') | urlencode }}" target="_blank" class="btn btn-primary" style="padding: 5px 8px; font-size: 0.74rem; background: #15803d; border-color: #15803d; color: #ffffff; text-decoration: none;">
                       <i class="fa-brands fa-whatsapp"></i> WhatsApp
                     </a>
                     {% endif %}
-                    <button type="button" class="btn btn-secondary delete-report-btn" data-id="{{ item.id }}" data-name="{{ item.student_name }}" style="padding: 6px 10px; font-size: 0.8rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
+                    <button type="button" class="btn btn-secondary delete-report-btn" data-id="{{ item.id }}" data-name="{{ item.student_name }}" style="padding: 5px 8px; font-size: 0.74rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
                       <i class="fa-solid fa-trash"></i> Delete
                     </button>
                   </div>

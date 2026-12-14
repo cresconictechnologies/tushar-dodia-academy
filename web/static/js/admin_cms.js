@@ -2877,4 +2877,153 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ── Bulk Section Download All PDFs (Client-side ZIP packer to avoid server HTTP timeout) ──
+  const crc32Table = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32Bytes(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) crc = crc32Table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZipBlob(entries) {
+    const enc = new TextEncoder();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+    for (const item of entries) {
+      const nameBytes = enc.encode(item.name);
+      const data = item.bytes;
+      const crc = crc32Bytes(data);
+
+      const lh = new ArrayBuffer(30 + nameBytes.length);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0x5421, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      new Uint8Array(lh, 30).set(nameBytes);
+
+      const ch = new ArrayBuffer(46 + nameBytes.length);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      new Uint8Array(ch, 46).set(nameBytes);
+
+      locals.push(lh, data);
+      centrals.push(ch);
+      offset += lh.byteLength + data.length;
+    }
+    const cdSize = centrals.reduce((acc, b) => acc + b.byteLength, 0);
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...locals, ...centrals, eocd], { type: 'application/zip' });
+  }
+
+  async function downloadAllSectionPdfs(rowSelector, zipFilename, btn) {
+    const rows = Array.from(document.querySelectorAll(rowSelector));
+    if (!rows.length) {
+      showCmsToast('No reports available in this section to download.', 'error');
+      return;
+    }
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    const items = rows.map(r => {
+      const id = r.getAttribute('data-id') || '';
+      const rawName = (r.getAttribute('data-text') || id).split(/\s+/).slice(0, 3).join('_').replace(/[^a-zA-Z0-9_-]/g, '');
+      return { id, filename: `${rawName || 'Report'}_${id}.pdf` };
+    }).filter(x => x.id);
+
+    const files = [];
+    let failed = 0;
+    let done = 0;
+    const queue = items.slice();
+    async function worker() {
+      while (queue.length) {
+        const job = queue.shift();
+        try {
+          const res = await fetch(`/api/admin/reports/${encodeURIComponent(job.id)}/pdf`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const buf = await res.arrayBuffer();
+          files.push({ name: job.filename, bytes: new Uint8Array(buf) });
+        } catch (_) {
+          failed += 1;
+        } finally {
+          done += 1;
+          btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Building ZIP (${done}/${items.length})...`;
+        }
+      }
+    }
+    try {
+      await Promise.all([worker(), worker()]);
+      if (!files.length) throw new Error('No PDFs could be generated');
+      const zipBlob = buildZipBlob(files);
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = zipFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showCmsToast(
+        failed
+          ? `Downloaded ${files.length} PDFs in ZIP (${failed} skipped).`
+          : `Downloaded all ${files.length} PDFs in ${zipFilename}!`,
+        failed ? 'info' : 'success'
+      );
+    } catch (err) {
+      showCmsToast(err.message || 'Bulk PDF ZIP download failed', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+
+  document.getElementById('downloadAllStudentPdfsBtn')?.addEventListener('click', (e) => {
+    downloadAllSectionPdfs('#submissionsTableBody .submission-row', 'Dodia_Student_Reports_All_PDFs.zip', e.currentTarget);
+  });
+  document.getElementById('downloadAllBizPdfsBtn')?.addEventListener('click', (e) => {
+    downloadAllSectionPdfs('#bizReportsTableBody .biz-report-row', 'Dodia_Business_Reports_All_PDFs.zip', e.currentTarget);
+  });
+
 });

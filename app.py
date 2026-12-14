@@ -7,6 +7,8 @@ import os
 import re
 import sys
 import csv
+import html as html_lib
+import io
 import json
 import random
 import asyncio
@@ -1640,6 +1642,81 @@ async def api_admin_inquiries(request: Request):
         raise HTTPException(status_code=403, detail="Unauthorized")
     return load_inquiries()
 
+def _safe_csv_cell(val: Any) -> str:
+    s = str(val or "").strip()
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+def _build_csv_response(headers: List[str], rows: List[List[Any]], filename: str) -> Response:
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(headers)
+    for row in rows:
+        writer.writerow([_safe_csv_cell(c) if not isinstance(c, int) else c for c in row])
+    csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
+    return Response(
+        content=csv_bytes,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@app.get("/api/admin/reports/export")
+async def api_admin_export_reports_csv(request: Request, section: Optional[str] = "all"):
+    """Exports Student or Business Psychometric Reports summary as UTF-8 CSV."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    sec = (section or "all").lower().strip()
+    all_subs = load_submissions()
+    if sec == "student":
+        filtered = [s for s in all_subs if (s.get("tier") or "").lower() != "business"]
+        fname = "dodia_student_reports.csv"
+    elif sec == "business":
+        filtered = [s for s in all_subs if (s.get("tier") or "").lower() == "business"]
+        fname = "dodia_business_reports.csv"
+    else:
+        filtered = all_subs
+        fname = "dodia_all_reports.csv"
+
+    rows = []
+    for s in filtered:
+        strengths_txt = " | ".join(str(x) for x in (s.get("strengths") or [])[:5])
+        risks_txt = " | ".join(str(x) for x in (s.get("risks") or [])[:5])
+        rows.append([
+            s.get("id"),
+            (s.get("tier") or "").upper(),
+            s.get("student_name"),
+            s.get("student_class"),
+            s.get("school_name"),
+            s.get("parent_name"),
+            s.get("parent_phone"),
+            s.get("parent_email"),
+            int(s.get("academic_score") or 0),
+            int(s.get("consistency_score") or 0),
+            s.get("consistency_risk"),
+            int(s.get("idea_score") or 0),
+            int(s.get("completion_score") or 0),
+            int(s.get("execution_gap") or 0),
+            s.get("status"),
+            strengths_txt,
+            risks_txt,
+            s.get("notes") or "",
+            s.get("created_at"),
+        ])
+    return _build_csv_response(
+        [
+            "Report ID", "Tier", "Participant Name", "Class / Role", "School / Organization",
+            "Parent / Contact Name", "Phone", "Email", "Academic / Clarity %",
+            "Consistency %", "Risk Tier", "Idea %", "Completion %", "Execution Gap %",
+            "Status", "Top Strengths", "Top Risks", "Clinical Notes", "Submitted At",
+        ],
+        rows,
+        fname,
+    )
+
+
 @app.get("/api/admin/reports/{report_id}")
 async def api_admin_get_report(report_id: str, request: Request):
     if not is_admin_authenticated(request):
@@ -1733,6 +1810,101 @@ async def api_admin_list_business_finder(request: Request):
     return {"success": True, "items": get_all_business_finder_submissions()}
 
 
+@app.get("/api/admin/business-finder/export")
+async def api_admin_export_business_finder_csv(request: Request):
+    """Exports all Business Finder assessments and top matched business recommendations as CSV."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    entries = get_all_business_finder_submissions()
+    rows = []
+    for bf in entries:
+        summary = bf.get("result_summary") or {}
+        edu_txt = " | ".join(f"{i.get('title')} ({i.get('match_pct')}%)" for i in (bf.get("top_education_ideas") or [])[:5])
+        oth_txt = " | ".join(f"{i.get('title')} ({i.get('match_pct')}%)" for i in (bf.get("top_other_ideas") or [])[:6])
+        rows.append([
+            bf.get("id"),
+            bf.get("participant_name"),
+            bf.get("company_name"),
+            bf.get("designation"),
+            bf.get("phone"),
+            bf.get("email"),
+            bf.get("city"),
+            bf.get("address"),
+            int(bf.get("readiness_score") or 0),
+            int(bf.get("attitude_score") or 0),
+            bf.get("education_level"),
+            bf.get("current_status"),
+            bf.get("region"),
+            " | ".join(summary.get("strengths") or []),
+            " | ".join(summary.get("improvements") or []),
+            edu_txt,
+            oth_txt,
+            bf.get("created_at"),
+        ])
+    return _build_csv_response(
+        [
+            "Finder ID", "Participant Name", "Company / Organization", "Designation",
+            "Phone", "Email", "City", "Address", "Readiness Score (/100)", "Attitude Score (/100)",
+            "Education Level", "Current Status", "Region", "Strengths", "Focus Areas",
+            "Top Education-Matched Ideas", "Top Skill/Interest-Matched Ideas", "Evaluated At",
+        ],
+        rows,
+        "dodia_business_finder_reports.csv",
+    )
+
+
+@app.get("/api/admin/business-finder/export-pack")
+async def api_admin_export_business_finder_pack(request: Request):
+    """Downloads a printable standalone HTML compilation of all Business Finder recommendation reports."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    entries = get_all_business_finder_submissions()
+    cards = []
+    for bf in entries:
+        summary = bf.get("result_summary") or {}
+        edu_items = "".join(
+            f"<li><strong>{html_lib.escape(str(it.get('title') or ''))}</strong> ({int(it.get('match_pct') or 0)}%) — {html_lib.escape(str(it.get('capital_label') or ''))} · {html_lib.escape(str(it.get('day_1_30') or ''))}</li>"
+            for it in (bf.get("top_education_ideas") or [])
+        )
+        oth_items = "".join(
+            f"<li><strong>{html_lib.escape(str(it.get('title') or ''))}</strong> ({int(it.get('match_pct') or 0)}%) — {html_lib.escape(str(it.get('capital_label') or ''))} · {html_lib.escape(str(it.get('day_1_30') or ''))}</li>"
+            for it in (bf.get("top_other_ideas") or [])
+        )
+        cards.append(
+            f"<section class='report-card'>"
+            f"<div class='head'><div><span class='badge'>{html_lib.escape(str(bf.get('id') or ''))}</span> "
+            f"<h2>{html_lib.escape(str(bf.get('participant_name') or 'Participant'))}</h2>"
+            f"<div class='meta'>{html_lib.escape(str(bf.get('company_name') or 'Independent'))} · {html_lib.escape(str(bf.get('phone') or '-'))} · {html_lib.escape(str(bf.get('city') or '-'))} · {html_lib.escape(str(bf.get('created_at') or ''))}</div></div>"
+            f"<div class='scores'>Readiness: <b>{int(bf.get('readiness_score') or 0)}/100</b><br>Attitude: <b>{int(bf.get('attitude_score') or 0)}/100</b></div></div>"
+            f"<p class='headline'>{html_lib.escape(str(summary.get('readiness_headline') or ''))}</p>"
+            f"<h3>1. Education-Matched Business Ideas</h3><ul>{edu_items or '<li>None selected</li>'}</ul>"
+            f"<h3>2. Skills &amp; Interest-Matched Business Ideas</h3><ul>{oth_items or '<li>None</li>'}</ul>"
+            f"</section>"
+        )
+    doc = (
+        "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>"
+        "<title>Dodia Academy — Business Finder All Reports</title>"
+        "<style>body{font-family:Segoe UI,Arial,sans-serif;background:#f8fafc;color:#0f172a;margin:24px auto;max-width:960px;padding:0 16px;}"
+        "h1{color:#0f172a;margin-bottom:4px;} .sub{color:#475569;margin-bottom:20px;}"
+        ".report-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:18px;page-break-inside:avoid;}"
+        ".head{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f1f5f9;padding-bottom:10px;margin-bottom:10px;}"
+        ".badge{background:#fef3c7;color:#92400e;font-family:monospace;font-weight:700;padding:2px 8px;border-radius:6px;font-size:12px;}"
+        "h2{margin:4px 0 2px;font-size:18px;color:#1e3a8a;} .meta{font-size:13px;color:#475569;}"
+        ".scores{text-align:right;font-size:13px;background:#eff6ff;padding:8px 12px;border-radius:8px;white-space:nowrap;}"
+        "h3{font-size:14px;color:#065f46;margin:10px 0 6px;} ul{margin:0 0 8px 18px;padding:0;} li{font-size:13px;margin-bottom:4px;line-height:1.45;}"
+        "@media print{body{background:#fff;margin:0;} .noprint{display:none;}}</style></head>"
+        f"<body><div class='noprint' style='margin-bottom:14px;'><button onclick='window.print()' style='padding:8px 16px;background:#1e3a8a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;'>Print / Save All as PDF</button></div>"
+        f"<h1>Dodia Academy — Business Finder All Reports ({len(entries)})</h1>"
+        f"<p class='sub'>Generated on {datetime.now().strftime('%Y-%m-%d %H:%M')} · Executive Admin Compilation</p>"
+        f"{''.join(cards) if cards else '<p>No Business Finder submissions found.</p>'}</body></html>"
+    )
+    return Response(
+        content=doc.encode("utf-8"),
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=dodia_business_finder_all_reports.html"},
+    )
+
+
 @app.get("/api/admin/business-finder/{entry_id}")
 async def api_admin_get_business_finder(entry_id: str, request: Request):
     if not is_admin_authenticated(request):
@@ -1769,56 +1941,65 @@ async def api_admin_list_students(request: Request, account_type: Optional[str] 
     }
 
 
+@app.get("/api/admin/inquiries/export")
+async def api_admin_export_inquiries_csv(request: Request):
+    """Exports all Institutional & Client Inquiries as UTF-8 CSV."""
+    if not is_admin_authenticated(request):
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    inquiries = load_inquiries()
+    rows = [
+        [
+            inq.get("id"), inq.get("name"), inq.get("org"), inq.get("phone"),
+            inq.get("email"), inq.get("program_name"), inq.get("message"),
+            inq.get("status"), inq.get("created_at"),
+        ]
+        for inq in inquiries
+    ]
+    return _build_csv_response(
+        ["Inquiry ID", "Client Name", "Organization", "Phone", "Email", "Program", "Message", "Status", "Created At"],
+        rows,
+        "dodia_client_inquiries.csv",
+    )
+
+
 @app.get("/api/admin/students/export")
 async def api_admin_export_students_csv(request: Request, account_type: Optional[str] = "all"):
     """Exports separate or combined Student / Business Person contacts (Name, Email, Phone, Profession, Business Name) as CSV."""
     if not is_admin_authenticated(request):
         raise HTTPException(status_code=403, detail="Unauthorized")
-    import io
     acct_filter = None if (not account_type or account_type == "all") else account_type.lower().strip()
     rows = get_all_students(account_type=acct_filter)
-
-    def _safe_csv_cell(val: Any) -> str:
-        s = str(val or "").strip()
-        if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
-            return "'" + s
-        return s
-
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    writer.writerow([
-        "Account ID", "Account Type", "Full Name", "Email", "Phone",
-        "Profession / Designation", "Business / Organization Name",
-        "City", "Address", "Class / Grade", "School / College", "Plan Tier",
-        "Login Method", "Tests Taken", "Registered At", "Last Login",
-    ])
+    csv_rows = []
     for u in rows:
         acct = (u.get("account_type") or "student").lower()
-        writer.writerow([
-            _safe_csv_cell(u.get("id")),
-            _safe_csv_cell("Business" if acct == "business" else "Student"),
-            _safe_csv_cell(u.get("name")),
-            _safe_csv_cell(u.get("email")),
-            _safe_csv_cell(u.get("phone")),
-            _safe_csv_cell(u.get("designation")),
-            _safe_csv_cell(u.get("company_name")),
-            _safe_csv_cell(u.get("city")),
-            _safe_csv_cell(u.get("address")),
-            _safe_csv_cell(u.get("student_class")),
-            _safe_csv_cell(u.get("school_name")),
-            _safe_csv_cell((u.get("plan_tier") or "free").upper()),
-            _safe_csv_cell(u.get("auth_provider") or ("Google" if u.get("google_sub") else "Email")),
+        csv_rows.append([
+            u.get("id"),
+            "Business" if acct == "business" else "Student",
+            u.get("name"),
+            u.get("email"),
+            u.get("phone"),
+            u.get("designation"),
+            u.get("company_name"),
+            u.get("city"),
+            u.get("address"),
+            u.get("student_class"),
+            u.get("school_name"),
+            (u.get("plan_tier") or "free").upper(),
+            u.get("auth_provider") or ("Google" if u.get("google_sub") else "Email"),
             int(u.get("assessments_count") or 0),
-            _safe_csv_cell(u.get("created_at")),
-            _safe_csv_cell(u.get("last_login_at")),
+            u.get("created_at"),
+            u.get("last_login_at"),
         ])
-
-    csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
     fname = f"dodia_{acct_filter or 'all'}_contacts.csv"
-    return Response(
-        content=csv_bytes,
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f"attachment; filename={fname}"},
+    return _build_csv_response(
+        [
+            "Account ID", "Account Type", "Full Name", "Email", "Phone",
+            "Profession / Designation", "Business / Organization Name",
+            "City", "Address", "Class / Grade", "School / College", "Plan Tier",
+            "Login Method", "Tests Taken", "Registered At", "Last Login",
+        ],
+        csv_rows,
+        fname,
     )
 
 

@@ -178,10 +178,18 @@
           <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
             Confidential Diagnostic Records (Restricted Admin Access)
           </h2>
-          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
               Showing <span id="visibleRowCount">{{ student_submissions|length }}</span> of <span id="totalRowCount">{{ student_submissions|length }}</span> Student Records
             </span>
+            {% if student_submissions %}
+            <a href="/api/admin/reports/export?section=student" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; text-decoration: none;">
+              <i class="fa-solid fa-file-csv"></i> Download All CSV
+            </a>
+            <button type="button" id="downloadAllStudentPdfsBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.78rem;">
+              <i class="fa-solid fa-file-zipper"></i> Download All PDFs (ZIP)
+            </button>
+            {% endif %}
             {% if submissions %}
             <button type="button" id="clearAllReportsBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
               <i class="fa-solid fa-trash-can"></i> Delete All Reports
@@ -340,10 +348,18 @@
             </h2>
             <p style="font-size: 0.8rem; color: #047857; margin: 3px 0 0;">All 75-Q Business &amp; Executive assessments — hidden from participants and viewable solely in this Admin Desk.</p>
           </div>
-          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 0.82rem; color: #047857; font-weight: 700;">
               Showing <span id="bizVisibleRowCount">{{ business_submissions|length }}</span> of <span id="bizTotalRowCount">{{ business_submissions|length }}</span> 75-Q Business Reports (+ {{ (business_finder_submissions or [])|length }} Finder Reports below = {{ business_submissions|length + (business_finder_submissions or [])|length }} Total)
             </span>
+            {% if business_submissions %}
+            <a href="/api/admin/reports/export?section=business" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; background: #ffffff; color: #065f46; border: 1px solid #059669; text-decoration: none;">
+              <i class="fa-solid fa-file-csv"></i> Download All CSV
+            </a>
+            <button type="button" id="downloadAllBizPdfsBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.78rem; background: #065f46; border-color: #065f46;">
+              <i class="fa-solid fa-file-zipper"></i> Download All PDFs (ZIP)
+            </button>
+            {% endif %}
           </div>
         </div>
 
@@ -445,9 +461,19 @@
             </h2>
             <p style="font-size: 0.8rem; color: #92400e; margin: 3px 0 0;">Instant recommendations shown directly inside each Business Leader's Portal — full scores, answers &amp; matched ideas are also logged here for Admin review.</p>
           </div>
-          <span style="font-size: 0.82rem; color: #92400e; font-weight: 700;">
-            Showing <span id="bfVisibleCount">{{ (business_finder_submissions or [])|length }}</span> of <span id="bfTotalCount">{{ (business_finder_submissions or [])|length }}</span> Finder Reports
-          </span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.82rem; color: #92400e; font-weight: 700;">
+              Showing <span id="bfVisibleCount">{{ (business_finder_submissions or [])|length }}</span> of <span id="bfTotalCount">{{ (business_finder_submissions or [])|length }}</span> Finder Reports
+            </span>
+            {% if business_finder_submissions %}
+            <a href="/api/admin/business-finder/export" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; background: #ffffff; color: #92400e; border: 1px solid #f59e0b; text-decoration: none;">
+              <i class="fa-solid fa-file-csv"></i> Download All CSV
+            </a>
+            <a href="/api/admin/business-finder/export-pack" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.78rem; background: #b45309; border-color: #b45309; color: #ffffff; text-decoration: none;">
+              <i class="fa-solid fa-file-lines"></i> Download All Reports (HTML)
+            </a>
+            {% endif %}
+          </div>
         </div>
 
         <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
@@ -551,13 +577,20 @@
       <!-- Inquiries Table Card -->
       <div style="background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm);">
         
-        <div style="padding: 18px 24px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--royal-navy); margin: 0;">
             Institutional &amp; Client Inquiries (Direct Desk Leads)
           </h2>
-          <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
-            Showing <span id="visibleInqCount">{{ inquiries|length }}</span> of {{ inquiries|length }} Inquiries
-          </span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
+              Showing <span id="visibleInqCount">{{ inquiries|length }}</span> of {{ inquiries|length }} Inquiries
+            </span>
+            {% if inquiries %}
+            <a href="/api/admin/inquiries/export" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.78rem; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; text-decoration: none;">
+              <i class="fa-solid fa-file-csv"></i> Download All CSV
+            </a>
+            {% endif %}
+          </div>
         </div>
 
         <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
@@ -3034,5 +3067,5 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
 </div>
 
-<script src="/static/js/admin_cms.js?v=20261212a"></script>
+<script src="/static/js/admin_cms.js?v=20261214a"></script>
 {% endblock %}
